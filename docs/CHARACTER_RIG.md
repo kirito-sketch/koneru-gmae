@@ -18,7 +18,7 @@ Review: `#intro`, then Skeleton, Joints, Joint names or Bounds. The pose buttons
 
 Rebuilt from his turnaround sheet by `python3 tools/vinay/build.py`, which writes `assets/vinay.json` and `vinay.webp`: head with profile, eyelids and brows, curls, sleeves, belt, boots, a free satchel and hands with a thumb and two-part fingers. 11,936 triangles, 1,652 for shadows. **28 bones**: the 24 below plus finger ends and thumbs. `tests/animation.py` measures the soles of this shape: 0.7 cm of slide for each metre walked, 54 of 54 checks.
 
-Work poses live in `src/vinay/motion.js`: `WORK` (lift, lower, haul, dip, pour, raise, press, brush, point, tie) says where the hands go and how far he bends, `HOLDS` (pot, rope, board, cup, coil) how he carries a thing. For a lift he bends, closes his hands on it, takes the weight and only then stands.
+Work poses live in `src/vinay/motion.js`: `WORK` (lift, lower, haul, dip, pour, raise, press, brush, point, tie) says where the hands go and how far he bends, `HOLDS` (pot, rope, board, cup, coil) how he carries a thing. For a lift he bends, closes his hands on it, takes the weight and only then stands. When he bends, the satchel slides in along its strap; the check on limb lengths leaves that one bone out.
 
 ## Vinay, first version
 
