@@ -86,3 +86,19 @@ body::after{content:"";position:fixed;inset:0;z-index:4;background:rgba(6,4,2,.5
 .film .hud,.film #prompt,.film #say{opacity:0!important;visibility:hidden!important}
 #mNote,#paceWarn{font-size:16px;opacity:.85;max-width:24em;margin:0}#notes .sketch{width:100%;height:auto;border-radius:3px;margin:0 0 8px;display:block}
 @media(max-width:760px){#page img{height:72%;top:0;transform:translate(-50%,0)}#ptxt{top:60%;padding:40px 22px 84px;background:linear-gradient(0deg,#d6be92 82%,transparent)}#btext{font-size:23px}}
+
+/* ---------- campaign ---------- */
+#lpic{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s}#lpic.on{opacity:.62;animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:scale(1.03)}to{transform:scale(1.10) translate(-1.5%,1%)}}#loading>*:not(#lpic){position:relative}
+#loading.lit::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(11,8,6,.80),rgba(11,8,6,.35) 60%,rgba(11,8,6,.75))}#loading.lit>*:not(#lpic){z-index:1}
+#lcard{display:grid;gap:4px;text-shadow:0 2px 12px #000c}#lcard b{font:24px/1.2 var(--brush);font-variant-caps:small-caps;letter-spacing:.06em;color:var(--gold)}#lcard strong{font:400 clamp(40px,5.4vw,66px)/1.05 var(--brush);letter-spacing:.02em}#lcard span{font-size:19px;color:var(--chalk);max-width:34em;text-wrap:balance}#loading.lit #ltext{color:var(--chalk)}
+/* someone is speaking: their portrait, their name, one line at a time */
+#talk{position:fixed;z-index:6;left:50%;bottom:max(18px,3.4vh);width:min(900px,calc(100vw - 28px));transform:translate(-50%,12px);opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility 0s .22s;padding:22px 34px 14px 236px;min-height:172px;isolation:isolate}#talk.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s,transform .22s}
+#talk::before{content:"";position:absolute;inset:0;background:var(--panel) center/100% 100%;z-index:-2}
+#tkFace{position:absolute;left:14px;bottom:8px;width:212px;height:236px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 12px #0009)}
+#tkName{font:29px/1.15 var(--brush);font-variant-caps:small-caps;letter-spacing:.04em;color:var(--gold)}#tkLine{font-size:21px;line-height:1.45;margin-top:4px;min-height:2.9em;text-wrap:pretty}#talk.on #tkLine.new{animation:rise .35s both}
+#tkPick{display:grid;gap:2px;margin-top:4px}#tkPick .item{font-size:24px;text-align:left;padding:5px 18px;margin-left:-18px}#tkPick .item.done{opacity:.6}
+#tkFoot{display:flex;justify-content:space-between;margin-top:2px}#tkFoot .key{font-size:16px;opacity:.85}
+.talking .hud,.talking #prompt,.talking #say{opacity:0!important;visibility:hidden!important}
+#page.leaf{transition:opacity .6s,visibility 0s .6s}.page #page.leaf #ptxt p{animation-duration:.8s;animation-delay:.3s}.page #page.leaf #ptxt p:nth-child(2){animation-delay:1.7s}.page #page.leaf #ptxt p:nth-child(3){animation-delay:3.1s}
+@media(max-width:760px){#talk{padding:16px 18px 10px 118px;min-height:150px;bottom:10px}#tkFace{width:106px;height:130px;left:6px}#tkLine{font-size:18px}#tkName{font-size:25px}#tkPick .item{font-size:21px}#lcard span{font-size:17px}}
+@media(max-height:560px){#talk{padding-top:12px;min-height:120px}#tkFace{height:150px}#tkLine{font-size:18px;min-height:1.5em}}

@@ -11,14 +11,14 @@ export function makeUI(G) {
     shut() { if (!panel) return; $(panel).classList.remove('on'); panel = null; body.remove('paused'); from?.focus?.({ preventScroll: true }); if (G.playing) $('view').focus({ preventScroll: true }); },
     say(t, s = 5) { const e = $('say'); e.firstChild.textContent = t; e.className = t ? 'on' : ''; clearTimeout(toast); toast = setTimeout(() => e.className = '', s * 1000); },
     quiet() { clearTimeout(toast); $('say').className = ''; },
-    goal() { const { text, done } = G.chapter.goal(); $('task').textContent = text; $('tick').className = done ? 'ok' : ''; },
+    goal() { const { text, done, title } = G.chapter.goal(); $('goalName').textContent = title || 'Restore the Waters'; $('task').textContent = text; $('tick').className = done ? 'ok' : ''; },
     options() { $('oS').textContent = opt.sound ? 'On' : 'Off'; $('oV').textContent = opt.voice; $('oG').textContent = opt.gfx; $('oM').textContent = opt.motion; options.set(opt); },
     pick(d) { const s = panel ? $(panel) : $('menu'), l = [...s.querySelectorAll('.item:not([hidden])')]; if (!l.length) return; const i = l.indexOf(document.activeElement); l[(i + d + l.length) % l.length].focus(); snd.tick(); },
     // grandfather's page first, then whatever this chapter has shown him
     journal() {
       const n = $('notes'); n.replaceChildren(); const add = (h, t, extra) => { const d = document.createElement('article'), a = document.createElement('h3'), p = document.createElement('p'); a.textContent = h; p.textContent = t; d.append(a, p); extra?.(d); n.append(d); };
-      add(...NOTEBOOK, d => { const i = new Image(); i.src = base + 'assets/notebook.webp'; i.alt = 'A pencil drawing of three round stones in a court, with three crooked dots beneath'; i.className = 'sketch'; d.prepend(i); });
-      $('count').textContent = G.chapter.journal(add, ui.signs) || '';
+      if (!G.chapter.ownPages) add(...NOTEBOOK, d => { const i = new Image(); i.src = base + 'assets/notebook.webp'; i.alt = 'A pencil drawing of three round stones in a court, with three crooked dots beneath'; i.className = 'sketch'; d.prepend(i); });
+      $('count').textContent = G.chapter.journal(add, ui.signs, NOTEBOOK) || ''; if (!n.children.length) add('Nothing yet', 'The pages are blank so far.');
     },
     // small drawings of the carved signs, by their place on the carvings sheet
     signs: list => d => { const r = document.createElement('div'); r.className = 'syms'; for (const [k, name] of list) { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(G.art.carve.image, (k % 4) * 512, (k >> 2) * 512, 512, 512, 0, 0, 128, 128); c.setAttribute('role', 'img'); c.setAttribute('aria-label', name); r.append(c); } d.append(r); },

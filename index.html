@@ -12,11 +12,12 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
 </head>
 <body>
-<canvas id="view" tabindex="-1" aria-label="A sunlit temple court with pools, a banyan tree and three carved pillars"></canvas>
+<canvas id="view" tabindex="-1" aria-label="The game world"></canvas>
 
-<section id="loading" aria-label="Loading">
+<section id="loading" aria-label="Loading"><div id="lpic"></div>
   <div class="logo"><img src="assets/logo.webp" alt="Koneru, కోనేరు"></div>
   <div class="track"><i></i><i id="lbar"></i></div>
+  <div id="lcard" hidden><b></b><strong></strong><span></span></div>
   <p id="ltext" role="status">Unpacking the satchel</p>
 </section>
 
@@ -26,6 +27,7 @@
     <button class="item" id="mAgain" data-do="again" hidden>Continue</button>
     <button class="item" id="mNew" data-do="new">New Journey</button>
     <button class="item" id="mChap" data-do="chapters" hidden>Chapters</button>
+    <button class="item" id="mCourt" data-do="classic" hidden>The Stepwell Court</button>
     <button class="item" data-do="options">Options</button>
     <button class="item" data-do="about">About</button>
   </nav>
@@ -64,7 +66,10 @@
 <section class="panel" id="journal" role="dialog" aria-label="Journal"><h2>Journal</h2><hr><div id="notes"></div><hr><div class="foot"><span id="count"></span><button class="key" data-do="back"><kbd>Esc</kbd>Close</button></div></section>
 <section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
 
-<div id="quest" class="hud"><i></i><h2>Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
+<section class="panel" id="level" role="dialog" aria-label="Level finished"><h2 id="lvName"></h2><hr><p id="lvText"></p><hr><button class="item" id="lvNext" data-do="onward" hidden>Continue</button><button class="item" data-do="resume">Keep Exploring</button><button class="item" data-do="title">Return to Title</button></section>
+
+<section id="talk" role="dialog" aria-label="Conversation"><img id="tkFace" alt=""><div id="tkBody"><h2 id="tkName"></h2><p id="tkLine" role="status"></p><div id="tkPick"></div></div><div id="tkFoot"><button class="key" id="tkLeave" data-do="leave"><kbd>Esc</kbd>Walk away</button><button class="key" id="tkNext" data-do="more"><kbd>Enter</kbd>Continue</button></div></section>
+<div id="quest" class="hud"><i></i><h2 id="goalName">Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
 <button id="pauseB" class="hud" aria-label="Pause"><i></i><i></i></button>
 <button id="bag" class="hud" aria-label="Open the journal"><img src="assets/journal.webp" alt=""><kbd>I</kbd></button>
 <div id="stick" class="hud"><div id="knob"></div></div>

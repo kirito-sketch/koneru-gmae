@@ -5,9 +5,8 @@ import { lerp } from './kit.js';
 const push = (a, v) => { let i = a.push(v) - 1; while (i) { const p = (i - 1) >> 1; if (a[p][0] <= v[0]) break; a[i] = a[p]; i = p; } a[i] = v; };
 const pop = a => { const top = a[0][1], v = a.pop(), n = a.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && a[c + 1][0] < a[c][0]) c++; if (a[c][0] >= v[0]) break; a[i] = a[c]; i = c; } a[i] = v; } return top; };
 
-export function makeWorld({ grid, floors = [5, -10], water = null, shade = { x: 0, y: 0, z: 0, w: 27, h: 24 }, terrain = null, outside = null } = {}) {
+export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, water = null, shade = { x: 0, y: 0, z: 0, w: 27, h: 24 }, terrain = null, outside = null } = {}) {
   const pads = [], walls = [], discs = [], blocks = [];
-  const { cell: CELL, nx: NX, nz: NZ, ox: OX, oz: OZ } = grid;
 
   function groundAt(x, z, y) { let g = -99; if (terrain) { const t = terrain(x, z); if (t <= y + .45) g = t; } for (const b of pads) if (b.t <= y + .45 && b.t > g && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && (!b.turn || turned(b.turn, x, z, 0))) g = b.t; return g; }
   // is a point inside a box that is turned about its own middle?
@@ -21,7 +20,9 @@ export function makeWorld({ grid, floors = [5, -10], water = null, shade = { x: 
   }
 
   // the shortest walkable path on a grid, or as close as he can get, with needless corners removed
+  // rooms: smaller grids for places that stand apart from the main one
   function route(pos, tx, tz) {
+    const { cell: CELL, nx: NX, nz: NZ, ox: OX, oz: OZ } = rooms.find(r => pos.x > r.ox && pos.z > r.oz && pos.x < r.ox + r.nx * r.cell && pos.z < r.oz + r.nz * r.cell) || grid;
     const id = (x, z) => Math.round((x - OX) / CELL) + Math.round((z - OZ) / CELL) * NX, X = i => OX + (i % NX) * CELL, Z = i => OZ + Math.floor(i / NX) * CELL, h = i => Math.hypot(X(i) - tx, Z(i) - tz);
     const s = id(pos.x, pos.z), g = new Float32Array(NX * NZ).fill(1e9), prev = new Int32Array(NX * NZ).fill(-1), hy = new Float32Array(NX * NZ), open = [[0, s]], seen = new Uint8Array(NX * NZ);
     g[s] = 0; hy[s] = pos.y; let best = s, bh = h(s);
@@ -42,10 +43,11 @@ export function makeWorld({ grid, floors = [5, -10], water = null, shade = { x: 
     return path;
   }
 
-  // the floor under a ray from the camera, nearest first
+  // the floor under a ray from the camera, nearest first. levels: the heights there are; without them, every stair from floors[0] down to floors[1]
+  const heights = levels || Array.from({ length: floors[0] - floors[1] + 1 }, (_, i) => (floors[0] - i) * .3);
   function floorUnder({ origin: o, direction: d }) {
     let best = null, bd = 1e9;
-    for (let i = floors[0]; i >= floors[1]; i--) { const y = i * .3, k = (y - o.y) / d.y; if (k < 0) continue; const x = o.x + d.x * k, z = o.z + d.z * k; if (Math.abs(groundAt(x, z, y) - y) < .02 && k < bd) { bd = k; best = [x, z, y]; } }
+    for (const y of heights) { const k = (y - o.y) / d.y; if (k < 0) continue; const x = o.x + d.x * k, z = o.z + d.z * k; if (Math.abs(groundAt(x, z, y) - y) < .02 && k < bd) { bd = k; best = [x, z, y]; } }
     return best;
   }
   // open water, or its dry bed, under the same ray
@@ -58,6 +60,8 @@ export function makeWorld({ grid, floors = [5, -10], water = null, shade = { x: 
     // a wall, or a floor, turned by `ry` about its middle. w and d are full sizes
     block(x, z, w, d, ry, y0 = -9, y1 = 9) { const b = { x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry), y0, y1 }; blocks.push(b); return b; },
     deck(x, z, w, d, ry, t) { const b = { x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry) }, e = Math.abs(b.c), f = Math.abs(b.s), X = b.w * e + b.d * f, Z = b.w * f + b.d * e; pads.push({ x0: x - X, x1: x + X, z0: z - Z, z1: z + Z, t, turn: b }); },
-    disc(x, z, r) { discs.push({ x, z, r }); },
+    disc(x, z, r) { const d = { x, z, r }; discs.push(d); return d; },
+    // is this point in the air inside a wall? The camera asks, so it can move in front of it
+    solid(x, y, z) { for (const b of blocks) if (y > b.y0 && y < b.y1 && turned(b, x, z, .22)) return true; return false; },
   };
 }

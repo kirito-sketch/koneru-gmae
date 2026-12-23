@@ -7,12 +7,12 @@ import { loadSeen } from './seen.js';
 export const puppets = art => [['pup', 'assets/puppets.webp'], ['nerali', 'assets/puppets/nerali.webp'], ['boy', 'assets/puppets/boy.webp']].map(([k, f]) => new Promise((r, e) => { const i = art[k] = new Image(); i.onload = r; i.onerror = e; i.src = base + f; }));
 
 // surfaces, plants, carvings and puppets that every place can use
-export function shared(art) {
+export function shared(art, withPuppets = true) {
   const surfaces = [['uStoneA', 'stone'], ['uGrassA', 'grass'], ['uEarthA', 'earth'], ['uWoodA', 'wood'], ['uBarkA', 'bark']];
   return [
     ...surfaces.flatMap(([k, f]) => [loadTexture(`assets/${f}.jpg`, { repeat: true }).then(t => U[k].value = t), loadTexture(`assets/${f}_n.jpg`, { repeat: true }).then(t => U[k.slice(0, -1) + 'N'].value = t)]),
     loadTexture('assets/plants.webp', { srgb: true }).then(t => art.plants = t), loadTexture('assets/carvings.webp', { srgb: true }).then(t => art.carve = t), loadTexture('assets/carvings_h.webp').then(t => art.bump = t), pixels('assets/carvings_h.webp').then(p => Object.assign(art, p)),
-    ...puppets(art),
+    ...(withPuppets ? puppets(art) : []),
     document.fonts?.load('30px Macondo').catch(() => { }),
   ].filter(Boolean);
 }

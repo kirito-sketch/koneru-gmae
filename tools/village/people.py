@@ -39,7 +39,7 @@ def along(P, chain):                                         # nearest place on 
         A, B = np.array(a[:2], float), np.array(b[:2], float); t = np.clip(((P - A) @ (B - A)) / ((B - A) @ (B - A)), 0, 1); d = np.linalg.norm(P - A - t[..., None] * (B - A), axis=-1); k = d < best; best = np.where(k, d, best); rad = np.where(k, a[2] + (b[2] - a[2]) * t, rad)
     return best, rad
 
-def sculpt(name, faces=7000):
+def sculpt(name, faces=7000, only=''):                    # only: a lighter shape for people who are just passing the time, sharing the same picture
     w = WHO[name]; im = cv2.imread(DOC + w['sheet'], cv2.IMREAD_UNCHANGED); x0, x1 = w['x']; H, W = 887, x1 - x0; mid = w['mid']; M, front = clean(im[:, x0:x1]); ys, xs = np.mgrid[0:H, 0:W].astype(float); X = xs + x0 - mid; PX = np.dstack([xs + x0, ys]); th = np.radians(w['turn']); st, ct = np.sin(th), np.cos(th)
     # an oval body a wide and b deep, turned by th: where its middle lies along our line of sight, and how thick it looks
     def oval(ab): a, b = ab, 1.; q = a * a * ct * ct + b * b * st * st; return -(a * a - b * b) * st * ct / q, a * b / q
@@ -136,12 +136,15 @@ def sculpt(name, faces=7000):
     if w['hair']: tint[(yy2 < w['chin'] + 6) & (hsv[..., 1] < 70)] = 128
     tint = cv2.GaussianBlur(tint, (0, 0), 1.2); pic = np.dstack([np.clip(both, 0, 255), np.where(tint > 0, 255 - tint * .5, 255)]).astype(np.uint8)   # alpha: 255 leave, 191 hair, 127 cloth that may take another colour
     if w.get('side'): _, sd = clean(im[:, w['side'][0]:w['side'][1]]); pic = np.hstack([pic, np.dstack([np.clip(sd, 0, 255), np.full(sd.shape[:2], 255)]).astype(np.uint8)])
-    cv2.imwrite(OUT + name + '_skin.webp', pic, [cv2.IMWRITE_WEBP_QUALITY, 86])
+    if only: name += only
+    else: cv2.imwrite(OUT + name + '_skin.webp', pic, [cv2.IMWRITE_WEBP_QUALITY, 86])
     bones = [[b, (UP[b] if b in UP else UP[b[:-1]] + (b[-1] if UP[b[:-1]] in ('cl', 'ua', 'fa', 'ha', 'th', 'sh', 'ft') else '')) if b != 'hips' else None] + [round(float(v), 4) for v in J[b]] for b in NAMES]
     head = json.dumps(dict(n=n, t=len(T), bones=bones, view=dict(turn=w['turn'], s=sc, mid=mid - x0, floor=w['floor'], w=W, h=H, all=pic.shape[1], side=w['side'][2] - w['side'][0] + 2 * W if w.get('side') else 0, face=round(fx, 4) if w['turn'] else None)), separators=(',', ':')).encode(); head += b' ' * (-len(head) % 4 + 0)
     with open(OUT + name + '.bin', 'wb') as f:
         f.write(np.array([len(head)], '<u4').tobytes() + head)
         for a in (np.round(P * 16000).astype('<i2'), T.astype('<u2'), o.astype('u1'), b8.astype('u1'), np.round(N * 127).astype('i1')): f.write(a.tobytes()); 
         # the reader takes them in this order: positions, triangles, bone numbers, weights, normals
-    print(name, 'face', round(fx, 4), n, 'points', len(T), 'triangles', os.path.getsize(OUT + name + '.bin') // 1024, 'KB +', os.path.getsize(OUT + name + '_skin.webp') // 1024, 'KB', {k: [round(float(q_), 2) for q_ in J[k]] for k in ('hips', 'uaL', 'uaR', 'haL', 'haR', 'head', 'shL')}, 'box', P.min(0).round(2), P.max(0).round(2))
-if __name__ == '__main__': [sculpt(p) for p in (sys.argv[1:] or WHO)]
+    print(name, 'face', round(fx, 4), n, 'points', len(T), 'triangles', os.path.getsize(OUT + name + '.bin') // 1024, 'KB +', 0 if only else os.path.getsize(OUT + name + '_skin.webp') // 1024, 'KB', {k: [round(float(q_), 2) for q_ in J[k]] for k in ('hips', 'uaL', 'uaR', 'haL', 'haR', 'head', 'shL')}, 'box', P.min(0).round(2), P.max(0).round(2))
+if __name__ == '__main__':
+    [sculpt(p) for p in (sys.argv[1:] or WHO)]
+    if len(sys.argv) < 2: sculpt('lakshmi', 2600, '_far'); sculpt('suri', 2600, '_far')

@@ -1,6 +1,7 @@
 // Progress and options, kept in the browser. Version 2 has one entry per chapter; older saves are read and converted.
-import { CHAPTERS } from './chapters/index.js';
-const KEY = 'koneru.save';
+import { CHAPTERS, classic } from './chapters/index.js';
+// The campaign has its own slot. The save of the first Stepwell Court prototype is never read or written by it, only by #court.
+const KEY = classic ? 'koneru.save' : 'koneru.campaign';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 // timing, test and review pages must never touch a player's progress
@@ -23,4 +24,5 @@ export function clean(d) { // anything odd in a save falls back to a safe value 
   // progress in a chapter this version does not know is carried along untouched
   for (const k in d) if (!(k in n) && plain(d[k])) n[k] = d[k]; return n;
 }
+export const older = () => !classic && !!read('koneru.save');
 export const load = () => clean(read(KEY)), save = d => write(KEY, d);

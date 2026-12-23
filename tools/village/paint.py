@@ -121,10 +121,15 @@ def trees(W=1024, H=512):
                 q = [dark[j] + (light[j] - dark[j]) * lit * (.35 + .65 * k) for j in range(3)]; c.set_source_rgb(*q); c.save(); c.translate(ox + px, py); c.rotate(r.uniform(0, 6.283)); c.scale(size * r.uniform(.7, 1.3), size * .42); c.arc(0, 0, 1, 0, 6.283); c.restore(); c.fill()
     crown(0, [(190, 120, 92), (110, 170, 78), (275, 165, 84), (190, 205, 92), (70, 235, 52), (320, 235, 50), (140, 262, 58), (250, 265, 60)], [(190, 508, 186, 250, 26), (188, 380, 110, 230, 14), (188, 360, 275, 220, 14)], (.13, .17, .06), (.62, .66, .28), 5.2)
     crown(384, [(190, 160, 110), (90, 215, 74), (292, 210, 78), (185, 240, 90), (120, 120, 60), (262, 110, 56)], [(192, 508, 190, 260, 30), (190, 400, 90, 250, 15), (190, 390, 290, 240, 15)], (.12, .15, .07), (.55, .56, .25), 4.2)
-    c.reset_clip(); c.rectangle(770, 256, 252, 256); c.clip()                # hedge: 252 wide at 770,256
-    for i in range(3600):
-        x = r.uniform(0, 252); h = 150 + 40 * np.sin(x / 252 * 6.283) + 22 * np.sin(x / 252 * 25.1); y = r.uniform() ** .7 * h; lit = np.clip(y / h * .8 + r.normal(0, .16), 0, 1)
-        q = [(.16, .16, .08)[j] + ((.60, .58, .30)[j] - (.16, .16, .08)[j]) * lit for j in range(3)]; c.set_source_rgb(*q); c.save(); c.translate(770 + x, 508 - y); c.rotate(r.uniform(0, 6.28)); c.scale(5 * r.uniform(.6, 1.3), 2.1); c.arc(0, 0, 1, 0, 6.283); c.restore(); c.fill()
+    c.reset_clip(); c.rectangle(770, 256, 252, 256); c.clip()                # hedge of thorn and milk-bush: low uneven clumps, bare sticks showing through
+    c.set_line_width(2.2)
+    for i in range(60): x = r.uniform(0, 252); t = r.uniform(-60, 60); h = r.uniform(70, 150); c.set_source_rgb(*(lambda k: [(.42, .33, .24)[j] * k for j in range(3)])(r.uniform(.6, 1.25))); [(c.move_to(770 + x + o, 510), c.curve_to(770 + x + o, 470, 770 + x + o + t, 470, 770 + x + o + t, 510 - h), c.stroke()) for o in (-252, 0, 252)]
+    for x, y, R in sorted([(r.uniform(0, 252), r.uniform(30, 118), r.uniform(20, 44)) for _ in range(26)], key=lambda q: -q[1]):
+        tone = r.uniform(0, 1)
+        for i in range(int(R * R * .34)):
+            a, d = r.uniform(0, 6.283), np.sqrt(r.uniform()) * R * r.uniform(.8, 1.25); px, py = x + np.cos(a) * d * 1.25, y + np.sin(a) * d * .8; lit = np.clip(.42 + .4 * (np.sin(a) * d + np.cos(a) * d * .4) / R + py / 420 + r.normal(0, .17), 0, 1); k = i / (R * R * .34)
+            q = [(.17, .17, .09)[j] + ((.58, .56, .30)[j] * (1 - tone * .35) + (.62, .50, .26)[j] * tone * .35 - (.17, .17, .09)[j]) * lit * (.4 + .6 * k) for j in range(3)]; c.set_source_rgb(*q)
+            for o in (-252, 0, 252): c.save(); c.translate(770 + px + o, 508 - py); c.rotate(r.uniform(0, 6.28)); c.scale(5.6 * r.uniform(.6, 1.3), 2.2); c.arc(0, 0, 1, 0, 6.283); c.restore(); c.fill()
     a = np.ndarray((H, W, 4), np.uint8, S.get_data()).copy().astype(np.float32); al = a[..., 3:] / 255; rgb = np.where(al > .02, a[..., :3] / np.maximum(al, .02), 0)
     blur = cv2.GaussianBlur(rgb * al, (0, 0), 9) / np.maximum(cv2.GaussianBlur(al, (0, 0), 9)[..., None], .004); fill = np.where(al > .5, rgb, blur)      # colour carried past the edge, so mipmaps do not darken it
     save('trees.webp', fill[..., ::-1], 82, al[..., 0] * 255)

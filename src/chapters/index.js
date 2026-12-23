@@ -18,7 +18,16 @@ const court = {
 const V = 'assets/village/', village = {
   id: 'village', name: 'Velaneri', load: () => import('./village.js'),
   files: { tile: [V + 'tile.webp', { srgb: true, repeat: true }], tile_n: [V + 'tile_n.webp', { repeat: true }], wash: [V + 'wash.webp', { repeat: true }], wash_n: [V + 'wash_n.webp', { repeat: true }], leaves: [V + 'leaves.webp', { srgb: true }], trees: [V + 'trees.webp', { srgb: true }] },
-  fresh: () => ({ opened: false }), clean: c => ({ opened: !!c.opened }), status: () => 'Not finished.', finished: () => false,
+  // step: 0 has not met her, 1 carrying, 2 set the pot down on the way, 3 it stands by the last door. walked: how far along the lane she has got
+  fresh: () => ({ opened: false, arrived: false, step: 0, pot: null, walked: 0, note: false, called: false, done: false, seen: {}, said: {} }),
+  clean(c) {
+    const n = v => Number.isFinite(v) ? v : 0, map = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, pot = Array.isArray(c.pot) && c.pot.length === 3 && c.pot.every(Number.isFinite) ? [...c.pot] : null;
+    const o = { opened: !!c.opened, arrived: !!c.arrived, step: Math.min(3, Math.max(0, n(c.step) | 0)), pot, walked: Math.max(0, n(c.walked)), note: !!c.note, called: !!c.called, done: !!c.done, seen: {}, said: {} };
+    for (const k in map(c.seen)) if (c.seen[k]) o.seen[k] = true; for (const k in map(c.said)) { const s = c.said[k]; if (s && typeof s === 'object') o.said[k] = { at: typeof s.at === 'string' ? s.at : null, asked: Array.isArray(s.asked) ? s.asked.filter(q => typeof q === 'string') : [], over: !!s.over }; }
+    if (o.step === 2 && !o.pot) o.step = 1; if (o.done) { o.step = 3; o.note = o.called = true; } return o;
+  },
+  status: c => c.done ? 'Finished.' : c.arrived ? 'Not finished.' : 'Not started.', finished: c => c.done,
+  card: ['Level 1', 'Homecoming', 'The last bus of the day, and a village waiting beside a dry well.'], picture: V + 'load.webp',
 };
 
 // A bare yard for testing chapter changes. It only exists when the address ends in #rooms, and it is not part of the story.

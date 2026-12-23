@@ -11,14 +11,14 @@ export function makePlayer(G) {
   const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
   const P = {
-    pos, vel, key: {}, stick: null, jump: 0, busy: 0, path: [], after: null, near: null, mark,
+    pos, vel, key: {}, stick: null, jump: 0, busy: 0, path: [], after: null, near: null, mark, cap: 0, // cap: the fastest he can go with his hands full
     get face() { return body.face; }, set face(a) { body.face = a; }, get speed() { return body.speed; }, get air() { return body.air; }, get steered() { return P.stick || P.path.length || KEYS.some(k => P.key[k]); },
     halt() { P.path = []; }, look(t) { P.face = Math.atan2(t.x - pos.x, t.z - pos.z); },
     route(x, z) { P.path = G.chapter.world.route(pos, x, z); },
     // put him somewhere at once
     set([x, y, z], face) { pos.set(x, y, z); P.face = face; body.still(); hero.reset(); },
     stand(x, y, z, a) { pos.set(x, y, z); P.face = a; body.still(); P.path = []; P.after = null; hero.root.rotation.y = a; hero.root.position.copy(pos); hero.reset(); },
-    calm() { P.path = []; P.after = P.near = null; body.still(); P.busy = 0; mark.userData.t = 0; for (const k in P.key) P.key[k] = false; },
+    calm() { P.path = []; P.after = P.near = null; body.still(); P.busy = P.cap = 0; mark.userData.t = 0; for (const k in P.key) P.key[k] = false; },
     point(l, y) { mark.position.set(l[0], G.chapter.world.groundAt(l[0], l[1], y + .2) + .05, l[1]); mark.userData.t = 1; },
 
     move(dt, t, live) {
@@ -31,14 +31,14 @@ export function makePlayer(G) {
           if (d < .14 + (path.length > 1 ? P.speed * .05 : 0)) path.shift(); else { mx = dx / d; mz = dz / d; steer = true; want = Math.min(L > 4.5 || (P.speed > 2.6 && L > 1.4) ? PACE.run : PACE.walk, .5 + L * 3.2); if (path.length > 1) { const q = path[1], bend = 1 - (dx * (q[0] - p[0]) + dz * (q[1] - p[1])) / (d * Math.hypot(q[0] - p[0], q[1] - p[1]) || 1); want = Math.min(want, 1.7 + d * 3 + 3.4 * Math.max(0, 1 - bend * 1.4)); } } if (P.after && Math.hypot(P.after.x - pos.x, P.after.z - pos.z) < P.after.r * .8) P.path = [];
         }
         if (P.after && !P.path.length) { const a = P.after; P.after = null; if (Math.hypot(a.x - pos.x, a.z - pos.z) < a.r + .25) { P.look(a); a.f(); } }
-        if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
+        if (P.cap) { want = Math.min(want, P.cap); P.jump = 0; } if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
       }
       body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked });
       if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { P.path = []; stuck = 0; } } else stuck = 0;
       if (body.landed) { hero.land(body.landed); phys.puff(pos.x, pos.y + .05, pos.z, 8, 0xcbb59a, .8, .25, .1); }
       vel.copy(pos).sub(old).divideScalar(Math.max(dt, .001)); if (vel.length() > 12) vel.set(0, 0, 0);
       const root = hero.root; root.position.copy(pos); root.rotation.y = P.face; root.updateMatrixWorld();
-      hero.update(dt, { air: P.air, ground: (x, z) => { const g = groundAt(x, z, pos.y + .25); return g < -90 ? pos.y : g; } }); U.uFeet.value.copy(pos);
+      hero.update(dt, { air: P.air, look: P.glance || 0, ground: (x, z) => { const g = groundAt(x, z, pos.y + .25); return g < -90 ? pos.y : g; } }); U.uFeet.value.copy(pos);
     },
     before(dt) { P.busy = Math.max(0, P.busy - dt); P.jump = Math.max(0, P.jump - dt); old.copy(pos); },
     fadeMark(dt) { const m = mark.userData; m.t = Math.max(0, (m.t || 0) - dt * (P.path.length ? .5 : 2.5)); mark.visible = m.t > 0; mark.material.opacity = m.t; mark.scale.setScalar(1.5 - m.t * .5); },

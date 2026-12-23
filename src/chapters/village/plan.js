@@ -3,9 +3,9 @@
 export const MARK = { at: [0, 1.92, 14.2], look: [0, 1.67, 7], fov: 35 };            // the arrival view. Level 15 must use the same one
 export const ROAD = [[-44, -84], [-34, -66], [-25.5, -47], [-18.4, -32], [-12.4, -20], [-8.1, -10], [-5.4, -4], [-3.6, 2], [-2.5, 7], [-2.5, 13], [-3.8, 22], [-7.4, 34], [-13, 48], [-20, 62]], WIDE = 4.7;
 export const RILL = [[-39, -84], [-29.5, -66], [-21, -47], [-13.6, -31], [-8.0, -19], [-4.45, -10], [-2.5, -5], [-1.25, -1], [-.6, 2.8], [.05, 5.6], [.95, 8.5], [1.95, 12.5], [3.1, 18], [5.0, 24.5], [8.2, 30.6], [12.4, 35], [17.4, 37.4]];
-export const BED = .42, CURB = .78, CURB_H = .3, BED_Y = -.3;                       // half widths of the dry bed and of bed plus kerb
+export const BED = .42, CURB = .78, CURB_H = .26, BED_Y = -.18;                       // half widths of the dry bed and of bed plus kerb
 export const SLABS = [[-2.6, -5.3, 1.7], [-.62, 2.7, 1.5], [1.5, 10.7, 1.5], [4.1, 21.6, 1.4], [15.0, 36.5, 1.6]];     // x, z, length along the rill
-export const LANE = [[1.4, 9.4], [3.6, 12.8], [4.9, 18.4], [6.8, 23.8], [9.8, 28.9], [13.4, 32.8], [17.2, 34.9]];
+export const LANE = [[2.5, 3.9], [2.85, 6.4], [3.1, 9.4], [4.2, 12.8], [5.4, 18.4], [7.2, 23.8], [10.0, 28.6], [13.4, 32.1], [16.0, 33.2]];
 export const WELL = [3.95, .55], NEEM = [6.5, -2.9];
 // w along the front, d deep, h to the eaves. ry turns the front (local +z). base: height of the plinth
 export const HOUSES = [
@@ -24,7 +24,7 @@ export const POLES = [[-4.75, -9.4], [-13.4, -30.5], [-22.6, -50], [-.9, 16.6], 
 export const PALMS = [[-15.2, -17.5, 10.6, .3], [-13.6, -18.8, 9.2, 1.3], [-22, -26, 8, 2], [-19, -34, 7, 4], [-27, -40, 8.4, 5], [-31, -30, 7.6, 3], [-14, 25, 9, 2.4], [-19, 12, 9.8, .8], [12.5, -26, 10, 1.6], [4, -34, 8.6, 3.3], [25, 26, 9.2, 2.1], [28, 8, 10, 4.1]];
 // where he may walk: inside this outline
 export const EDGE = [[-13.2, -26], [-7.6, -13], [-6.6, -6], [-5.9, 1], [-5.1, 8], [-5.2, 14], [-6.6, 22.5], [-10.6, 34], [-6.4, 36], [-1.6, 26.4], [1.0, 21.2], [2.2, 24], [4.6, 29], [9, 34.6], [14, 38.6], [19.5, 39.6], [24, 36.2], [25.5, 30], [16.5, 27], [14.6, 21], [14.5, 12], [13.6, 2], [12.8, -6], [5, -13.4], [-1.6, -13.4], [-6.6, -26]];
-export const LEDGE = [16.35, 33.75];                                                 // the ring by the last door where the pot is set down. Level 15 needs this exact place
+export const LEDGE = [17.0, 33.95];                                                 // the ring by the last door where the pot is set down. Level 15 needs this exact place
 export const START = [-2.35, 0, 7.05], FACE = Math.PI + .02, IN = [200, 0, 0];           // IN: the inside of Raghava's house stands far off to the side
 
 const seg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz))); return [Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t), t]; };

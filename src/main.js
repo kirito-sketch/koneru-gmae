@@ -12,10 +12,11 @@ import { makePlayer } from './player.js';
 import { makeOpening } from './opening.js';
 import { makeInput } from './input.js';
 import { makeUI } from './ui.js';
+import { makeTalk } from './talk.js';
 import { setPool } from './water.js';
 import { shared, own } from './files.js';
-import { CHAPTERS, chapter } from './chapters/index.js';
-import { storage, options, fresh, load as readSave, save as writeSave, clean } from './save.js';
+import { CHAPTERS, chapter, classic } from './chapters/index.js';
+import { storage, options, fresh, load as readSave, save as writeSave, clean, older } from './save.js';
 
 const $ = i => document.getElementById(i), touch = matchMedia('(pointer:coarse)').matches, body = document.body.classList, wait = ms => new Promise(r => setTimeout(r, ms));
 const opt = { sound: true, voice: 'English', gfx: touch ? 'Medium' : 'High', motion: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'Reduced' : 'Full', ...options.get() };
@@ -26,6 +27,7 @@ function loading() { shownP = wantP = 0; const f = () => { shownP = lerp(shownP,
 const breathe = () => new Promise(r => { let d = false; const go = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 120); });
 const fetching = (jobs, text = 'Unpacking the satchel') => { let done = 0; jobs.forEach(j => j.then(() => bar(.04 + .40 * ++done / jobs.length, text), () => { })); return Promise.all(jobs); };
 loading();
+function cover(def) { const c = def.card, box = $('lcard'); $('loading').classList.toggle('lit', !!def.picture); $('lpic').classList.toggle('on', !!def.picture); if (def.picture) $('lpic').style.backgroundImage = `url(${def.picture})`; box.hidden = !c; if (c) [...box.children].forEach((e, i) => { e.textContent = c[i]; }); }
 
 // ---------- what lasts the whole visit ----------
 // G is the one object the parts share: engine, Vinay, camera, interface, progress, and whichever chapter is open.
@@ -36,9 +38,12 @@ const G = {
   place() { state.at = state.spots[G.chapter.id] = P.pos.toArray(); }, save() { G.place(); writeSave(state); }, play, travel, step,
 };
 const E = G.E = makeEngine(G), { PU } = E, V = G.V = makeCamera(G), saved = readSave(), first = chapter(saved?.chapter);
-let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shared(art), ...coming[1]]), coming[0]]);
+cover(first);
+let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shared(art, classic), ...coming[1]]), coming[0]]);
 bar(.45, 'Waking the explorer'); await breathe(); const hero = G.hero = await makeHero(); E.scene.add(hero.root); E.shade.moving(hero.root);
-const story = G.story = makeStory($('puppets'), art.pup, art), ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = makeOpening(G); makeInput(G);
+// the shadow play belongs to Level 3. Until that is built it only runs in the first prototype
+const quiet = { telling: false, reading: false, begin() { }, end() { }, arrive() { }, step() { }, seek() { }, at() { }, prepare: async () => { } };
+const story = G.story = classic ? makeStory($('puppets'), art.pup, art) : null, ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = classic ? makeOpening(G) : quiet, talk = G.talk = makeTalk(G); makeInput(G);
 const kept = new Set([art.plants, art.carve, art.bump]);
 
 // ---------- chapters ----------
@@ -55,30 +60,30 @@ async function enter(def, module, files) {
   bar(.93, 'Letting the light in'); await breathe(); E.auto = 1; E.size(); arrange(); step(.016); await E.prepare(ch, breathe, bar);
 }
 function leave() {
-  const { ch, root, files, waiting } = here; waiting.forEach(k => clearTimeout(k.id)); waiting.clear(); ch.leave(); snd.leave(); ui.quiet(); P.calm(); E.shade.clear();
+  const { ch, root, files, waiting } = here; waiting.forEach(k => clearTimeout(k.id)); waiting.clear(); talk.stop(); ch.leave(); snd.leave(); ui.quiet(); P.calm(); E.shade.clear();
   if (ch.near) discard(ch.near, kept); discard(root, kept); files.dispose(); neutral(); E.rip.clear(); E.R.renderLists.dispose(); here = G.chapter = null;
 }
 // put the place and Vinay where the save says
-function arrange() { const { chapter: ch } = G, at = state.at; ch.reset(); ch.restore(); P.set(at && ch.world.groundAt(at[0], at[2], at[1] + .3) > -90 ? at : ch.start.at, ch.start.face); ui.goal(); }
+function arrange() { const { chapter: ch } = G, at = state.at; talk.stop(); ch.reset(); ch.restore(); P.set(at && ch.world.groundAt(at[0], at[2], at[1] + .3) > -90 ? at : ch.start.at, ch.start.face); ui.goal(); }
 function reset(seek) { Object.assign(state, fresh(seek ? 'seek' : 'wander'), { chapter: G.chapter.id }); arrange(); }
 function load(d) { if (!d) return; Object.assign(state, d); arrange(); }
 
 // Go to another chapter. Its files arrive first, so a failed download leaves him standing where he was.
 async function travel(id, then = play) {
   if (G.moving) return; const def = chapter(id); if (def.id === G.chapter.id) { then(); return; }
-  G.moving = true; const was = G.playing, t0 = performance.now(); was ? G.save() : G.place(); G.playing = false; ui.shut(); ui.quiet(); snd.court(false); body.remove('loaded', 'play', 'film'); loading(); await wait(window.__still ? 0 : 480);
+  G.moving = true; cover(def); const was = G.playing, t0 = performance.now(); was ? G.save() : G.place(); G.playing = false; ui.shut(); ui.quiet(); snd.court(false); body.remove('loaded', 'play', 'film'); loading(); await wait(window.__still ? 0 : 480);
   try { const [jobs, files] = own(def), module = await Promise.all([def.load(), fetching(jobs)]).then(([m]) => m.default); leave(); state.chapter = def.id; state.at = state.spots[def.id] || null; await enter(def, module, files); if (!window.__still) await E.measure(breathe); }
   catch (e) { if (here) { console.warn('Koneru could not open the chapter.', e); G.moving = false; body.add('loaded'); if (was) play(); ui.say('That place could not be reached. Check your connection, then try again or reload the page.', 6); return; } throw e; }
   G.took[def.id] = performance.now() - t0; bar(1, 'Ready'); await wait(window.__still ? 0 : 350); G.moving = false; last = performance.now(); body.add('loaded'); then();
 }
 function play(isFirst) {
-  const ch = G.chapter, v = ch.view, { pos } = P; G.playing = true; state[ch.id].opened = true; G.save(); snd.court(true); body.add('play'); if (ch.resume()) return;
-  V.C.d = Math.min(V.C.d, 60); V.shot([[pos.x, pos.y + 1, pos.z], v.yaw, v.pit, v.dist], G.calm() ? .1 : isFirst ? 3.2 : 1.4); V.free = true; ui.goal(); $('view').focus({ preventScroll: true }); ch.welcome(isFirst);
+  const ch = G.chapter, v = ch.view, { pos } = P; G.playing = true; state[ch.id].opened = true; G.save(); snd.court(true); body.add('play'); V.pit = v.pit; if (ch.view.follow) V.behind(); if (ch.resume(isFirst)) return;
+  V.C.d = Math.min(V.C.d, 60); V.shot(v.follow ? [[pos.x + v.look[0], pos.y + v.look[1], pos.z + v.look[2]], V.C.yaw + Math.atan2(Math.sin(V.yaw - V.C.yaw), Math.cos(V.yaw - V.C.yaw)), v.pit, v.dist] : [[pos.x, pos.y + 1, pos.z], v.yaw, v.pit, v.dist], G.calm() ? .1 : isFirst ? 3.2 : 1.4); V.free = true; ui.goal(); $('view').focus({ preventScroll: true }); ch.welcome(isFirst);
 }
 
 // ---------- menus ----------
-const cyc = (a, v) => a[(a.indexOf(v) + 1) % a.length], begin = seek => { ui.shut(); const go = () => { reset(seek); opening.begin(); }; G.chapter.id === CHAPTERS[0].id ? go() : travel(CHAPTERS[0].id, go); };
-function menu(old = true) { $('mAgain').hidden = !old; $('mChap').hidden = !CHAPTERS.some(c => c.test || c.finished(state[c.id])); }
+const cyc = (a, v) => a[(a.indexOf(v) + 1) % a.length], begin = seek => { ui.shut(); const go = () => { reset(seek); classic ? opening.begin() : play(true); }; G.chapter.id === CHAPTERS[0].id ? go() : travel(CHAPTERS[0].id, go); };
+function menu(old = true) { $('mAgain').hidden = !old; const c = $('mCourt'); c.hidden = false; c.textContent = classic ? 'Back to the Village' : 'The Stepwell Court'; $('mChap').hidden = !CHAPTERS.some(c => c.test || c.finished(state[c.id])); }
 function chapters() {
   $('chapList').replaceChildren(...CHAPTERS.filter(c => c.test || state[c.id].opened).map(c => { const b = document.createElement('button'), over = c.finished(state[c.id]); b.className = 'item'; b.textContent = c.name; b.dataset.do = 'chapter'; b.dataset.id = c.id; b.dataset.note = c.status(state[c.id]) + (over ? ' Play it again from the start. Only this chapter goes back to how you found it.' : ' Go on from where you stopped.'); return b; }));
   ui.open('chapters');
@@ -86,7 +91,9 @@ function chapters() {
 const click = {
   again() { ui.shut(); play(); }, options() { ui.open('options'); }, about() { ui.open('about'); }, new() { if (opt.sound) voice.ready(opt.voice); $('paceWarn').hidden = $('mAgain').hidden; ui.open('pace'); }, wander() { begin(false); }, seek() { begin(true); }, chapters,
   chapter(b) { const def = chapter(b.dataset.id), again = def.finished(state[def.id]); ui.shut(); if (again) state.spots[def.id] = null; travel(def.id, () => { if (again) { state[def.id] = def.fresh(); state.at = null; arrange(); } play(again); }); },
-  turn() { opening.arrive(); }, beat() { G.chapter.next(); }, back() { ui.shut(); }, resume() { ui.shut(); }, skip() { opening.end(); },
+  turn() { talk.on ? talk.next() : opening.arrive(); }, more() { talk.next(); }, leave() { talk.leave(); }, pick(b) { talk.pick(b.dataset.to); }, onward() { const i = CHAPTERS.findIndex(c => c.id === G.chapter.id), n = CHAPTERS[i + 1]; ui.shut(); if (n) travel(n.id, () => play(true)); },
+  // the first prototype and the campaign are two addresses of one page, each with its own save
+  classic() { if (G.playing) G.save(); location.hash = classic ? '' : '#court'; }, beat() { G.chapter.next(); }, back() { ui.shut(); }, resume() { ui.shut(); }, skip() { opening.end(); },
   sound() { opt.sound = !opt.sound; snd.set(opt.sound); ui.options(); }, voice() { opt.voice = cyc(voice.names, opt.voice); ui.options(); }, gfx() { E.bad = 0; opt.gfx = cyc(['Low', 'Medium', 'High'], opt.gfx); E.auto = 1; E.size(); ui.options(); }, motion() { opt.motion = cyc(['Full', 'Reduced'], opt.motion); ui.options(); },
   title() { ui.shut(); G.playing = false; snd.court(false); G.save(); body.remove('play'); menu(); $('mAgain').focus(); },
 };
@@ -95,7 +102,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 // ---------- each frame ----------
 let saveT = 0;
 function step(dt) {
-  const t = U.uTime.value += dt, ch = G.chapter; P.before(dt); if (V.free && V.cut && P.steered) V.clearCut(); const live = G.playing && !V.cut && !ui.panel && !ch.filming;
+  const t = U.uTime.value += dt, ch = G.chapter; P.before(dt); if (V.free && V.cut && P.steered) V.clearCut(); const live = G.playing && !V.cut && !ui.panel && !ch.filming && !talk.on;
   ch.before(dt, !!ui.panel); P.move(dt, t, live); if (!ui.panel || !G.playing) ch.phys.step(dt, P.pos, P.vel, t); ch.step(dt, t);
   P.fadeMark(dt); P.notice(live); V.step(dt, t); P.movePrompt();
   if (live && (saveT += dt) > 4) { saveT = 0; if (!P.air) G.save(); } PU.fade.value = Math.min(ch.fade ?? 1, PU.fade.value + dt * 1.1); PU.sat.value = lerp(PU.sat.value, ui.panel && !G.playing ? .6 : 1, .1);
@@ -108,7 +115,7 @@ function loop(now) {
 
 // ---------- start ----------
 if (saved) Object.assign(state, saved); ui.options(); $('mNote').hidden = storage;
-await enter(first, (await coming[0]).default, coming[2]); coming = null; menu(!!saved);
+await enter(first, (await coming[0]).default, coming[2]); coming = null; menu(!!saved); $('mCourt').dataset.old = older() ? 1 : '';
 await opening.prepare(breathe); if (!window.__still) await E.measure(breathe);
 step(.016); E.draw(); bar(1, 'Ready'); await wait(window.__still ? 0 : 650);
 
