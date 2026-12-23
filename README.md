@@ -1,74 +1,143 @@
-# Koneru (కోనేరు)
+<h1 align="center">KONERU &nbsp;·&nbsp; కోనేరు</h1>
 
-A small playable adventure in the browser. A river used to live in this temple court. Find out why she left, and bring her home.
+<p align="center">
+  <strong>The Forgotten Waters</strong><br>
+  A short, single-player 3D adventure in your browser.
+</p>
 
-You guide an explorer through a ruined South Indian stepwell court, read the carvings, turn three pillars, pull a brass lever and watch the water come back.
+<p align="center">
+  <a href="#play-locally">Play locally</a> &nbsp; · &nbsp;
+  <a href="#controls">Controls</a> &nbsp; · &nbsp;
+  <a href="#art-and-story">Art and story</a> &nbsp; · &nbsp;
+  <a href="#inside-the-game">Inside the game</a>
+</p>
 
-## Run it
+![Concept art of the river goddess reflected in the water of the stepped temple tank](docs/koneru/reference/locations/nerali-at-the-tank.png)
 
-There is no build step. Any static server works:
+<p align="center"><em>“Build me a house with steps,” she said, “and I will stay.”</em></p>
 
-```
+For a hundred years, no well in the kingdom ran dry. Then the king carved his own name over the river’s. By morning she was gone, and nobody remembered what to call her.
+
+The steps are still there.
+
+Explore a ruined South Indian temple court beneath a banyan tree. Climb to the old hall and touch the one pool that still holds water. What you see there might help you turn three carved pillars and open the sluice. Three palm-leaf pages tell the rest of the story, if you can find them.
+
+## Play locally
+
+With [Node.js](https://nodejs.org/) and Git installed, run these commands in a terminal.
+
+```sh
+git clone https://github.com/kirito-sketch/koneru-gmae.git
+cd koneru-gmae
 npx serve .
 ```
 
-Then open the address it prints. Opening `index.html` straight from the folder will not work, because browsers block modules loaded from `file://`.
+Open the local address printed in the terminal and choose **New Journey**. The game runs without a build step. Use the server because the browser loads JavaScript modules over HTTP. The first load needs an internet connection for three.js and cannon-es.
 
-## Put it online
+| Choose your path | How clues work |
+| --- | --- |
+| **Wanderer** | Get hints when you need them and see what each stone depicts. |
+| **Seeker** | Read the carvings and follow the clues without extra hints. |
 
-**Vercel:** import this repository, choose "Other" as the framework, leave the build command empty and deploy.
-**GitHub Pages:** Settings, Pages, deploy from the `main` branch, root folder.
+Progress is saved in the browser. Choose **Continue** on the same device, browser and local address to return. Under **Options** you can adjust sound, graphics and camera motion.
 
 ## Controls
 
-| | |
-|---|---|
-| Walk | Click the ground, or W A S D |
-| Run, jump | Shift, Space |
-| Use | E, or click the object |
-| Journal, pause | I, Esc |
-| Look, zoom | Drag, scroll |
+| Action | Keyboard and mouse |
+| --- | --- |
+| Walk | Click the ground, use the arrow keys or press <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> |
+| Run / jump | Hold <kbd>Shift</kbd> while moving / press <kbd>Space</kbd> |
+| Look / zoom | Drag / scroll |
+| Interact | Click an object or press <kbd>E</kbd> nearby |
 | Throw a stone | Click the water |
+| Journal / pause | <kbd>I</kbd> / <kbd>Esc</kbd> |
 
-On a phone, use the stick or tap the ground.
+**On a touchscreen**, tap the ground or use the stick to move. Drag to look around, pinch to zoom and tap an object or its prompt to interact.
 
-## What is where
+## Art and story
 
-| File | What it does |
-|---|---|
-| `index.html`, `style.css` | Menus, panels and lettering |
-| `src/main.js` | Loading, menus, controls, camera, puzzle |
-| `src/story.js` | The opening, told with leather shadow puppets |
-| `src/place.js` | The court: stone, vines, trees, valley, and where you can walk |
-| `src/kit.js` | Shared materials, including stone, moss, wet edges and bounce light |
-| `src/water.js` | Ripple simulation, refraction and traced reflections |
-| `src/shadow.js` | Sun shadows, still and moving |
-| `src/post.js` | Contact shade, light shafts, bloom, soft focus, colour |
-| `src/physics.js` | Pots, stones, crates, bells, splashes |
-| `src/hero.js`, `src/hero-mesh.js` | The explorer and how he moves |
-| `src/sound.js` | All sound, made in code |
+![Four painted shadow puppet designs for the river, the boy king, the builder and the elder king](docs/koneru/reference/puppets/nerali-boy-king-aadhirai-elder-king.png)
 
-## How the light works
+The story opens with 43 seconds of shadow puppetry inspired by *tholu bommalata*, the leather puppet theatre of Andhra. The kingdom and its river are fictional. The stepped tank, palm-leaf books and lion-bodied yali draw on South Indian traditions.
 
-Sunlight is live, with a shadow map. Bounced light is ray traced ahead of time: `tools/bake/bake.py` opens the game, exports about 700,000 triangles, traces rays through them and stores the result in `assets/light_*.png`. Run it again after moving walls or trees:
+**Playable today** · One temple court, one water puzzle and three optional pages. You can keep exploring after the gate opens.
 
+**In the design documents** · Vinay’s family history, a forest of pillars, a drowned street and an optional duel with the Gilt King. These are proposed additions. Both illustrations on this page are concept art.
+
+<details>
+<summary><strong>Explore the game bible and all 20 art sheets</strong> · Contains story and puzzle spoilers</summary>
+
+- [Illustrated game bible · 32 pages, PDF](docs/KONERU-Game-Bible.pdf)
+- [Full art index with page references](docs/koneru/README.md)
+- [Characters](docs/koneru/reference/characters/) · [Antagonists](docs/koneru/reference/antagonists/) · [NPCs](docs/koneru/reference/npcs/) · [Puppets](docs/koneru/reference/puppets/)
+- [Locations](docs/koneru/reference/locations/) · [Environments](docs/koneru/reference/environments/) · [Props](docs/koneru/reference/props/) · [Weapons](docs/koneru/reference/weapons/)
+- [Image dimensions and checksums](docs/koneru/manifest.json) · [Proposed English captions](docs/koneru/court.en.json)
+
+The PNG sheets are visual references. The game loads its runtime assets from [assets/](assets/).
+
+</details>
+
+## Inside the game
+
+The court is built in JavaScript, stone by stone. Bounced sunlight is calculated in advance, while the moving shadows and water respond as you play. The browser synthesizes the sounds of birds, footsteps, splashes and a bamboo flute in raga Mohana.
+
+<details>
+<summary><strong>Find your way around the source</strong></summary>
+
+| Area | Files |
+| --- | --- |
+| Menus, panels and lettering | [index.html](index.html) · [style.css](style.css) |
+| Loading, controls, camera, saves and puzzle logic | [main.js](src/main.js) |
+| Shadow-puppet opening and captions | [story.js](src/story.js) |
+| Architecture, vegetation, paths and materials | [place.js](src/place.js) · [kit.js](src/kit.js) |
+| Ripples, refraction and reflections | [water.js](src/water.js) |
+| Shadows, light shafts, bloom and colour | [shadow.js](src/shadow.js) · [post.js](src/post.js) |
+| Pots, stones, crates, bells and splashes | [physics.js](src/physics.js) |
+| Explorer mesh and movement | [hero-mesh.js](src/hero-mesh.js) · [hero.js](src/hero.js) |
+| Procedural sound and music | [sound.js](src/sound.js) |
+| Frame timing and effect costs | [bench.js](src/bench.js) |
+
+</details>
+
+<details>
+<summary><strong>Profile the browser build</strong></summary>
+
+The game targets 60 fps. It measures frame times while loading, picks a starting resolution and can reduce it during play. Static shadows are cached. Moving objects update separately, and soft effects run at a lower resolution.
+
+Append a fragment to the local game URL to start a diagnostic run.
+
+| Fragment | Test |
+| --- | --- |
+| `#record` | Run a scripted minute of play and list slow frames with the action taking place. |
+| `#parts` | Measure the cost of individual effects on the current device. |
+
+An earlier project benchmark on an Apple M4 at 1654 × 947 recorded a change from 18.4 ms to 6.6 ms per frame. Use a fresh run on the target device when comparing changes.
+
+</details>
+
+<details>
+<summary><strong>Rebuild the lighting and art</strong></summary>
+
+After moving walls or trees, rerun [the light baker](tools/bake/bake.py). It opens the game in a headless browser, exports the scene geometry, traces indirect light and writes `assets/light_*.png`.
+
+The baker needs Playwright, NumPy, SciPy, OpenCV and GCC. Pass the directory containing `node_modules/` with `three@0.180.0` and `cannon-es@0.20.0`.
+
+```sh
+python3 tools/bake/bake.py /path/to/dependency-folder
 ```
-python3 tools/bake/bake.py <folder that contains node_modules with three@0.180.0 and cannon-es@0.20.0>
-```
 
-`tools/art` holds the scripts that sculpted the explorer and lifted the carvings and plants from the concept sheets. To run them, put the four sheets in `tools/art/sheets` as `hero.png`, `props.png`, `plants.png` and `ruins.png`, and run them from inside `tools/art`.
+The art scripts in `tools/art/` use four source sheets in `tools/art/sheets/` named `hero.png`, `props.png`, `plants.png` and `ruins.png`. Run the scripts from `tools/art/`. The painted title has its own [logo tools](tools/logo/).
 
-## Keeping it smooth
+</details>
 
-The target is 60 frames a second with room to spare. While loading, the game times itself on the visitor's machine and picks a resolution it can hold, then steps down further if frames start dropping. Two hidden pages help when changing things:
+<details>
+<summary><strong>Deploy a static copy</strong></summary>
 
-- add `#record` to the address to run a scripted minute of play and list every slow frame
-- add `#parts` to see what each effect costs on that machine
+- **Vercel** — Import the repository, select **Other** as the framework preset and leave the build command empty.
+- **GitHub Pages** — Under **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/(root)**.
 
-On an Apple M4 at 1654 x 947, a frame went from 18.4 ms to 6.6 ms. The rules that got it there: shadows of things that never move are drawn once (`src/shadow.js`), only what moves is redrawn, soft effects are worked out small, no live SVG filters in the interface, and everything is prepared behind the loading screen.
+</details>
 
 ## Credits
 
-Built with [three.js](https://threejs.org) and [cannon-es](https://github.com/pmndrs/cannon-es), both MIT. Fonts: Macondo and Noto Sans, plus Caesar Dressing and Akaya Telivigala for the painted logo (`tools/logo`), all under the SIL Open Font License (`assets/fonts/OFL.txt`).
-
-The kingdom and the river's story are invented. Stepped temple tanks, palm leaf books, the yali and tholu bommalata puppet theatre are real.
+Built with [three.js](https://threejs.org/) and [cannon-es](https://github.com/pmndrs/cannon-es), both MIT licensed. The lettering uses Macondo, Noto Sans, Caesar Dressing and Akaya Telivigala under the [SIL Open Font License](assets/fonts/OFL.txt).
