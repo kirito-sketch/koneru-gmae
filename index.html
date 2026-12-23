@@ -28,16 +28,19 @@
     <button class="item" data-do="options">Options</button>
     <button class="item" data-do="about">About</button>
   </nav>
+  <p id="mNote" hidden>This browser is not saving progress. Your journey lasts until you close the page.</p>
 </section>
 
 <section class="panel" id="pace" role="dialog" aria-label="Choose your path"><h2>Choose Your Path</h2><hr>
   <button class="item" data-do="wander" data-note="The court gives you hints when you need them, and tells you what each stone shows.">Wanderer</button>
   <button class="item" data-do="seek" data-note="No hints. Read the carvings, find the pages and trust your eyes.">Seeker</button><hr>
   <p id="paceNote">The court gives you hints when you need them, and tells you what each stone shows.</p>
+  <p id="paceWarn" hidden>This replaces your saved journey.</p>
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="options" role="dialog" aria-label="Options"><h2>Options</h2><hr>
   <button class="item two" data-do="sound"><span>Sound</span><span id="oS">On</span></button>
+  <button class="item two" data-do="voice"><span>Narration</span><span id="oV">English</span></button>
   <button class="item two" data-do="gfx"><span>Graphics</span><span id="oG">High</span></button>
   <button class="item two" data-do="motion"><span>Camera Motion</span><span id="oM">Full</span></button><hr>
   <p>Lower the graphics if the court runs slowly. It also adjusts by itself while you play.</p>
@@ -45,7 +48,7 @@
 
 <section class="panel" id="about" role="dialog" aria-label="About"><h2>About</h2><hr>
   <p>The kingdom, the river and her story are invented. Stepped temple tanks, palm leaf books and the lion-bodied yali are real parts of South India, and the opening is told in the manner of tholu bommalata, the leather shadow puppet theatre of Andhra.</p>
-  <p>Built with three.js and cannon-es. Lettering: Caesar Dressing, Macondo, Akaya Telivigala and Noto Sans, all under the SIL Open Font License.</p><hr>
+  <p>Built with three.js and cannon-es. Footsteps, stone, water and wood are public domain recordings from Freesound; the flute, drums and birds are made in your browser. Lettering: Caesar Dressing, Macondo, Akaya Telivigala and Noto Sans, all under the SIL Open Font License.</p><hr>
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="pause" role="dialog" aria-label="Paused"><h2>Paused</h2><hr>
@@ -53,7 +56,7 @@
   <p class="keys"><kbd>W A S D</kbd> or click to walk<br><kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>E</kbd> use <kbd>I</kbd> journal<br>Click the water to throw a stone</p></section>
 
 <section class="panel" id="journal" role="dialog" aria-label="Journal"><h2>Journal</h2><hr><div id="notes"></div><hr><div class="foot"><span id="count"></span><button class="key" data-do="back"><kbd>Esc</kbd>Close</button></div></section>
-<section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p>The gate is open, the channel is full, and the lotuses have started to bloom. By evening someone from the village will hear the water and come to see.</p><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
+<section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
 
 <div id="quest" class="hud"><i></i><h2>Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
 <button id="pauseB" class="hud" aria-label="Pause"><i></i><i></i></button>
@@ -62,6 +65,8 @@
 <button id="prompt"><kbd>E</kbd><span id="ptext"></span></button>
 <p id="say" role="status"><span></span></p>
 
+<section id="page" aria-label="Grandfather’s notebook"><img src="assets/notebook.webp" alt="A pencil drawing of three round stones in a dry court. Underneath, three crooked dots." decoding="async"><div id="ptxt" role="status"><p></p><p></p><p></p></div><button class="key" id="turn" data-do="turn"><kbd>Enter</kbd>Continue</button></section>
+<section id="beat" aria-label="The river returns"><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="btext" role="status"></p><button class="key" data-do="beat"><kbd>Enter</kbd><span class="sk">Skip</span><span class="co">Continue</span></button></section>
 <section id="tale" aria-label="The story"><canvas id="puppets"></canvas><p id="line" role="status"></p><button class="key" id="skip" data-do="skip"><kbd>Enter</kbd>Skip</button></section>
 <script type="module" src="src/main.js"></script>
 </body>

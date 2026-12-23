@@ -16,7 +16,7 @@ with sync_playwright() as p:
         if not f: return r.abort()
         if not os.path.exists(f): return r.fulfill(status=404, body='')
         r.fulfill(body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
-    g.route('**/*', serve); g.add_init_script('window.__still=1'); g.goto('http://k.test/'); g.wait_for_function('document.body.classList.contains("loaded")', timeout=300000); open(HERE + '/tris.bin', 'wb').write(base64.b64decode(g.evaluate(EXPORT))); b.close()
+    g.route('**/*', serve); g.add_init_script('window.__still=1;window.__full=1'); g.goto('http://k.test/'); g.wait_for_function('document.body.classList.contains("loaded")', timeout=300000); open(HERE + '/tris.bin', 'wb').write(base64.b64decode(g.evaluate(EXPORT))); b.close()
 lo, hi, n = [-20, -5, -12], [29, 10, 19], [98, 30, 62]
 subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', 'bake.c', '-o', 'bake', '-lm', '-lpthread'], cwd=HERE); subprocess.check_call(['./bake', *map(str, n), os.environ.get('RAYS', '220'), *map(str, lo + hi), '.60', '.60', '.32'], cwd=HERE)
 L = np.fromfile(HERE + '/light.bin', np.float32).reshape(n[2], n[1], n[0], 7); bad = L[..., 6] > .30                                   # points buried in stone borrow from the nearest open one

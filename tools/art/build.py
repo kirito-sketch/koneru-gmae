@@ -50,7 +50,7 @@ lab,n=ni.label(np.ones(1));
 E=np.r_[Fc[:,[0,1]],Fc[:,[1,2]],Fc[:,[2,0]]]
 for w in(.5,-.52,.5,-.52): 
     s=np.zeros_like(V); k=np.zeros(len(V)); np.add.at(s,E[:,0],V[E[:,1]]); np.add.at(k,E[:,0],1); V=V+w*(s/np.maximum(k,1)[:,None]-V)
-print('raw',len(V),len(Fc)); V,Fc=fs.simplify(V.astype(np.float32),Fc.astype(np.int64),target_count=26000)
+print('raw',len(V),len(Fc)); V,Fc=fs.simplify(V.astype(np.float32),Fc.astype(np.int64),target_count=12500)
 S0=1.80/(812-14); P=np.c_[V[:,0]*S0,(812-V[:,1])*S0,V[:,2]*S0]
 fn=np.cross(P[Fc[:,1]]-P[Fc[:,0]],P[Fc[:,2]]-P[Fc[:,0]]); 
 vol=(P[Fc[:,0]]*np.cross(P[Fc[:,1]],P[Fc[:,2]])).sum()
