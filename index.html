@@ -86,6 +86,6 @@
 <section id="page" aria-label="Grandfather’s notebook"><img src="assets/notebook.webp" alt="A pencil drawing of three round stones in a dry court. Underneath, three crooked dots." decoding="async"><div id="ptxt" role="status"><p></p><p></p><p></p></div><button class="key" id="turn" data-do="turn"><kbd>Enter</kbd>Continue</button></section>
 <section id="beat" aria-label="The river returns"><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="btext" role="status"></p><button class="key" data-do="beat"><kbd>Enter</kbd><span class="sk">Skip</span><span class="co">Continue</span></button></section>
 <section id="tale" aria-label="The story"><canvas id="puppets"></canvas><p id="line" role="status"></p><button class="key" id="skip" data-do="skip"><kbd>Enter</kbd>Skip</button></section>
-<script type="module">import({ '#intro': './src/review/intro.js', '#animations': './src/review/animations.js' }[location.hash] || './src/main.js'); addEventListener('hashchange', () => location.reload());</script>
+<script type="module">import({ '#intro': './src/review/intro.js', '#animations': './src/review/animations.js', '#legend': './src/review/legend.js' }[location.hash] || './src/main.js'); addEventListener('hashchange', () => location.reload());</script>
 </body>
 </html>
