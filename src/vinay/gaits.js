@@ -7,8 +7,8 @@ const loop = keys => { const f = track([...keys.map(([t, v]) => [t - 1, v]), ...
 const every = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 
 // how far one full stride (two steps) carries him at each speed, and for what share of it each boot is on the ground
-export const stride = track([[0, .72], [.6, 1.02], [1.2, 1.32], [1.75, 1.52], [2.4, 1.84], [3.2, 2.36], [4.0, 2.92], [4.8, 3.42], [6.2, 4.0]]);
-export const duty = track([[0, .72], [1.0, .64], [1.75, .605], [2.4, .53], [3.2, .40], [4.0, .325], [4.8, .29], [6.2, .26]]);
+export const stride = track([[0, .72], [.6, 1.02], [1.2, 1.32], [1.75, 1.42], [2.4, 1.78], [3.2, 2.36], [4.0, 2.92], [4.8, 3.42], [6.2, 4.0]]);
+export const duty = track([[0, .72], [1.0, .63], [1.75, .59], [2.4, .53], [3.2, .40], [4.0, .325], [4.8, .29], [6.2, .26]]);
 
 export const WALK = {
   body: every({
@@ -21,7 +21,7 @@ export const WALK = {
   arm: every({ // of the left arm: back when the left foot is forward
     swing: [[.03, 21], [.28, 0], [.53, -19], [.78, 3]], out: [[.03, 1], [.28, -1], [.53, 2], [.78, -1]], elbow: [[.05, -10], [.30, -17], [.57, -34], [.80, -21]], wrist: [[.08, 4], [.38, -6], [.62, 3], [.88, -3]], shoulder: [[.05, 3], [.55, -4]], twist: [[.05, 4], [.55, -10]] }, loop),
   // of one boot: positive lifts the toes, negative the heel. stand: 0 heel strike .. 1 push-off. swing: 0 push-off .. 1 heel strike
-  stand: track([[0, 18], [.15, 0], [.60, 0], [.84, -15], [1, -38]]), swing: track([[0, -38], [.14, -47], [.45, -10], [.74, 13], [1, 18]]), carry: track([[0, 0], [.18, .10], [.5, .55], [.82, .965], [1, 1]]), clear: track([[0, 0], [.28, .034], [.55, .026], [.80, .020], [1, 0]]), front: .455, wide: .088, curl: 24,
+  stand: track([[0, 18], [.15, 0], [.56, 0], [.78, -15], [.91, -34], [1, -53]]), swing: track([[0, -53], [.13, -58], [.45, -12], [.74, 13], [1, 18]]), carry: track([[0, 0], [.18, .10], [.5, .55], [.82, .965], [1, 1]]), clear: track([[0, 0], [.28, .034], [.55, .026], [.80, .020], [1, 0]]), front: .455, wide: .088, curl: 24,
 };
 export const RUN = {
   body: every({

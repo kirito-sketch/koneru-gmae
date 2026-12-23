@@ -3,11 +3,13 @@
 export const PACE = { walk: 1.9, run: 4.8, stairs: .95, stairsRun: 1.9 };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+// how much the ground rises or falls from just behind him to a good step ahead
+export const slope = (ground, x, z, dx, dz) => { const b = ground(x - dx * .2, z - dz * .2); let m = 0; for (const k of [.3, .6, .9]) m = Math.max(m, Math.abs(ground(x + dx * k, z + dz * k) - b)); return m; };
+
 export function makeBody(pos) {
-  let vy = 0, slope = 0;
+  let vy = 0, near = 0;
   const B = {
     pos, face: 0, go: 0, speed: 0, vx: 0, vz: 0, air: false, hit: false, landed: 0,
-    get steep() { return slope; },
     still() { B.speed = B.vx = B.vz = vy = 0; B.go = B.face; B.air = false; },
     leap() { if (B.air) return false; vy = 4.7; B.air = true; return true; },
     // o: { x, z } the way he is told to go, want: how fast, ground(x, z, y), blocked(x, z, y), steer: following a path closely
@@ -16,8 +18,8 @@ export function makeBody(pos) {
   function tick(dt, { x = 0, z = 0, want = 0, ground, blocked, steer = false }) {
     const sp = B.speed, run = clamp((sp - 2.2) / 2.2);
     if (want > 0 && !B.air) { // a steep stair is taken slower, a tread or two at a time
-      const c = Math.sin(B.go), s = Math.cos(B.go), a = ground(pos.x + c * .55, pos.z + s * .55, pos.y + .1), b = ground(pos.x - c * .25, pos.z - s * .25, pos.y + .1), k = a > -90 && b > -90 ? Math.abs(a - b) / .8 : 0; slope += ((k > .3 ? 1 : 0) - slope) * (1 - Math.exp(-dt * (k > .3 ? 16 : 5)));
-      const cap = want > 3 ? PACE.stairsRun : PACE.stairs; if (want > cap) want += (cap - want) * slope;
+      const k = slope((x, z) => { const g = ground(x, z, pos.y + .25); return g < -90 ? pos.y : g; }, pos.x, pos.z, Math.sin(B.go), Math.cos(B.go)); near += ((k > .22 ? 1 : 0) - near) * (1 - Math.exp(-dt * (k > .22 ? 12 : 5)));
+      const cap = want > 3 ? PACE.stairsRun : PACE.stairs; if (want > cap) want += (cap - want) * near;
     }
     if (want > 0) {
       const to = Math.atan2(x, z); if (sp < .25) B.go = to; const d = wrap(to - B.go);

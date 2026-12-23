@@ -17,7 +17,7 @@ export async function makeHero() {
       { vec2 p=vec2(vBP.x,-vBP.y)/${DATA.s.toFixed(8)}+vec2(190.,812.); vec3 n=normalize(vBN); float z=vBP.z/${DATA.s.toFixed(8)}+110.;
         float side=max(smoothstep(1.49,1.53,vBP.y),1.-smoothstep(.60,.68,vBP.y)); vec3 w=vec3(max(n.z,0.),max(-n.z,0.),abs(n.x)*side*.95); w=w*w*w; w+=vec3(.0001); w/=w.x+w.y+w.z;
         vec2 k=vec2(980.,820.); vec4 a=texture2D(uArt,vec2(p.x,820.-p.y)/k), b=texture2D(uArt,vec2(760.-p.x,820.-p.y)/k), c=texture2D(uArt,vec2(760.+z,820.-p.y)/k);
-        diffuseColor.rgb=(a*w.x+b*w.y+c*w.z).rgb; diffuseColor.rgb*=1.5; }` });
+        diffuseColor.rgb=(a*w.x+b*w.y+c*w.z).rgb; diffuseColor.rgb*=1.5; diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.76); }` });
   const bones = {}, list = DATA.bones.map(b => { const o = new THREE.Bone(); o.name = b.n; o.userData = b; bones[b.n] = o; return o; });
   for (const o of list) { const b = o.userData, p = b.p && bones[b.p].userData; o.position.set(b.x - (p ? p.x : 0), b.y - (p ? p.y : 0), b.z - (p ? p.z : 0)); if (b.p) bones[b.p].add(o); }
   const mesh = new THREE.SkinnedMesh(g, m); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
