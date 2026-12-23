@@ -1,6 +1,8 @@
 # Development plan
 
-**Status:** Phase 1 (step 1 in section 5) is built on `development` and waiting for review. `main` still holds the earlier game. The next step is the chapter system. Sections 1 to 4 describe the game before Phase 1.
+**Status:** Phase 1 is approved and on `main`. The chapter system (step 2 in section 5) is built on `development` and waiting for review. No Chapter 2 content exists yet. Sections 1 to 4 describe the game before Phase 1.
+
+The chapter system delivered: engine and court separated, chapters that load on entry and clean up on exit, a saved position in each, a Chapters list on the title screen once one is finished, and a bare test yard behind `#rooms`.
 
 Phase 1 delivered: the dry tank and the river's return, the new puppet opening with recorded narration in English and Telugu, the notebook arrival, new leaves, shrine and hall memory, Wanderer hints, the lever as the only test, the inscription and Nerali's name, her brief reflection, the three knocks, six closing cards, version 2 saves, the sound branch, and a lighter court.
 
