@@ -7,6 +7,10 @@ pip install playwright
 mkdir -p /tmp/koneru-deps && npm i --prefix /tmp/koneru-deps three@0.180.0 cannon-es@0.20.0
 python3 tests/chapters.py /tmp/koneru-deps            # chapter changes, positions, saves
 python3 tests/chapters.py /tmp/koneru-deps stairs     # only tests whose name contains "stairs"
+python3 tests/village.py /tmp/koneru-deps             # Level 1
+python3 tests/well.py /tmp/koneru-deps                # Level 2, and the way into it
+python3 tests/legend.py /tmp/koneru-deps              # the puppet performance on its own
+python3 tools/startup.py /tmp/koneru-deps --check     # the list of startup files in index.html is still right
 python3 tests/animation.py /tmp/koneru-deps           # boots, steps, walls, frame rates, no snapping
 ```
 

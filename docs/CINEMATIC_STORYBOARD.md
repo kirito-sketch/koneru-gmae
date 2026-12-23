@@ -17,6 +17,17 @@ Lakshmi Amma tells this story by lamplight after Vinay aligns the rubbing and su
 | 83.4–89.6 | The departure | She turns. The spring recedes. Hold the bare steps until the last question. |
 | 89.6–96.8 | The last house | Dissolve from the child’s pot to the pot at Lakshmi’s door. Return to the lamp. |
 
+**State: built as an isolated preview.** Open the game with `#legend`. The page can jump to each beat, scrub, slow down, switch captions, sound and Reduced Motion, and run the tale exactly as a level will call it. How to call it: [Level 2 notes](LEVEL_02_THE_LAST_WELL.md#playing-the-last-house). It is not connected to any level yet, and the game never fetches any of it at the start.
+
+| Decision | Why |
+| --- | --- |
+| The boy king climbs down and then kneels | The painted kneeling king puts their eyes at one height |
+| The steps she asks for are drawn by water leaping from her pot | Her front arm and the pot are one painted piece, so she draws with what she holds |
+| The pot stands at the left edge through sand, mountains and sea | It is the reason for the journey |
+| The king changes on the same throne: boy, prime, old | The crown and the sun on his chest stay, so he is recognised |
+| Three wavy lines stand for her name on the arch | A sign, never letters. The brass sun covers it |
+| An upright phone gets its own framing | It follows whoever matters instead of shrinking the stage |
+
 Use the audio clock. Keep captions, pause, replay, skip and a silent fallback. Leave the split rock clue on the map even if the performance is skipped. The new sheet needs cutting, painted overlaps and jointed poses. See the [implementation brief](koneru/CLAUDE-HANDOFF.md).
 
 ## Archive · standalone court only

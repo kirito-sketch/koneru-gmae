@@ -9,10 +9,13 @@ Written after the Stage 1 audit of repository commit `517ec21` against the campa
 | Stage | State |
 | --- | --- |
 | 1. Audit and architecture | Done. These seven documents |
-| 2. Vinay's visual reconstruction | Started: curls with real volume, a carrying pose. Face, hands and clothing still to do |
-| 3. Village environment and NPC systems | First playable version |
+| 2. Vinay's visual reconstruction | Rebuilt from his sheet: head, eyes, hands with fingers, clothing, free satchel. Lifts and lowers with both hands. Waiting for review |
+| 3. Village environment and NPC systems | Second version: ambience with captions, Lakshmi lowers her pot, Suri mends rope, Kavya's own head |
 | 4. Level 1, Homecoming | Playable from the bus to Kavya's call. Waiting for review |
-| 5 to 9 | Not started |
+| 5. [Level 2, The Last Well](LEVEL_02_THE_LAST_WELL.md) | Playable from start to rubbing, connected to Level 1. Waiting for review |
+| Level 3 survey puzzle | Built separately by Codex. Registration and the Level 2 to 3 connection wait for integration |
+| [The Last House](CINEMATIC_STORYBOARD.md) | Isolated preview at `#legend`, with an entry point for Level 3 |
+| 6 to 9 | Not started |
 | Levels 6 to 15 | Not started, on purpose |
 
 ## 1. Already implemented before this stage
@@ -49,10 +52,10 @@ The tracker lists every one. The largest gaps for the first five levels: field t
 
 | Who | Missing |
 | --- | --- |
-| Vinay | Opening a door by hand, lifting from the ground with both hands and bent knees, writing and rubbing on paper, fitting map pieces, pulling a rope, climbing, wading, boarding a raft, talking gestures |
-| Lakshmi Amma | Lowering a pot by hand, sitting and telling the story, lighting the lamp |
-| Kavya | Pointing, writing notes, measuring |
-| Suri | Hauling the rope, tying a knot |
+| Vinay | Opening a door by hand, fitting map pieces, climbing, wading, boarding a raft, talking gestures. Two-handed lift and lower, hauling, dipping, pouring, clearing and rubbing exist since Level 2 |
+| Lakshmi Amma | Sitting and telling the story, lighting the lamp |
+| Kavya | Writing notes, measuring |
+| Suri | Hauling the rope himself (Vinay does it) |
 | Nerali | Everything. She is a puppet and a reflection so far. She needs a full figure by Level 9 |
 
 ## 6. Technical limits

@@ -8,10 +8,10 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 
 | Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| Vinay | characters/vinay-p | all | Yes | Sculpted from the sheet | 12,500 + 6,000 hair | hero.webp | 24 bones, full set | all levels | Hair new. **Face, hands, clothing still to do** |
-| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, bend, walk, carry | bystanders | Done, first version. Lowering a pot by hand missing |
-| Suri | npcs/lakshmi…, new/portraits | 1 2 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look | bystanders | Done, first version. Rope work missing |
-| Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | one sheet | stand, look | all levels | Done, first version. Pointing missing |
+| Vinay | characters/vinay-p | all | Yes | Lofted from the sheet, `tools/vinay/build.py` | 11,936, far 1,652 | vinay.webp | 28 bones, full set, two-handed work | all levels | Rebuilt. Waiting for review |
+| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, bend, walk, carry, lower | bystanders | Done |
+| Suri | npcs/lakshmi…, new/portraits | 1 2 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, coil and tie rope | bystanders | Done. One drawing, so his profile is the weakest view |
+| Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | body + own head sheet | stand, look, point, walk | all levels | Done. Head rebuilt from her front and side drawing |
 | Bystanders (6) | as above | 1 2 3 15 | Yes | Lighter shape, other colours | 2,600 each | shared | sit, breathe, look | all village levels | Done, first version |
 | Raghava | characters/raghava | 11 | Photograph only | Sculpt | 7,000 | one sheet | sit, knock | 1 | Missing |
 | Nerali | characters/nerali | 5 to 15 | Puppet and reflection | Sculpt, water skin | 9,000 | one sheet | full set, wet hair | all later levels | Missing |
@@ -56,12 +56,13 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 
 | Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| Fields, second channel branch, three cuts | new/kit, bible 8 | 2 | No | Extend the village | 20,000 | shared |  |  | Missing |
-| Rope and knot | new/kit | 2 | No | Code | 500 |  | hauling | 8 | Missing |
-| Rubbing, survey map pieces | new/desk | 2 3 | No | Paint | 0 (interface) | one sheet | fit pieces | 11 | Missing |
+| Stone fork, feeder, marker, three cuts | new/kit, bible 8 | 2 | Yes | Code | 6,400 | shared | water front, weeds, gate, board |  | Done. The fields are still the ones of Level 1 |
+| Rope, knots, coil, turning wheel | new/kit | 2 | Yes | Code, wheel cut from the well GLB | 900 |  | hauling | 8 | Done |
+| Rubbing | bible 8 | 2 | Yes | Drawn by code | 0 (interface) | none | rub by dragging or pressing | 3 11 | Done |
+| Survey map pieces | new/desk | 3 | Codex | Separate work | 0 (interface) | | fit pieces | 11 | In progress elsewhere |
 | Oil lamp, cloth, puppet frame | new/puppet | 3 | Lamp | Code | 2,000 |  | lamp light |  | Missing |
-| Puppet film | [Storyboard](CINEMATIC_STORYBOARD.md), new/legend, new/puppet, puppets/… | 3 | Rig available | Canvas | 0 | puppet sheets | 10 beats | #court rig | New sequence needs building |
-| Girl, sage, praying king and spring | [new/legend.png](koneru/new/legend.png) | 3 | Reference | Painted sheet | 0 | one sheet | jointed pieces | 4 landmark | Cut, paint overlap and rig |
+| Puppet film | [Storyboard](CINEMATIC_STORYBOARD.md), new/legend, new/puppet, puppets/… | 3 | Preview | Canvas, `src/theatre/house.js` | 0 | puppet sheets | 10 beats | `playLastHouse()` | Built, at `#legend`. To be placed at the lamp in Level 3 |
+| Girl, sage, praying king and spring | [new/legend.png](koneru/new/legend.png) | 3 | Yes | `tools/puppets/legend.py` | 0 | legend.webp, 341 KB | 20 jointed pieces | 4 landmark | Cut, hidden parts painted in, pinned |
 | Upland path, forest, streambed | new/camp, new/jungle | 4 7 | No | Height field, painted trees | 120,000 | new forest sheet | wind | 7 | Missing |
 | Survey camp | new/camp | 4 | No | Code | 12,000 | cloth |  | 11 | Missing |
 | Stepwell court | locations/stepwell-court | 5 6 | Yes | Code, baked light | 274,000 in view | own | pillars, water | 6 | Done. Low quality needs trimming |
@@ -81,8 +82,8 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
 | Footsteps, clay, wood, stone, water, birds |  | all | Yes | Public domain recordings + browser synthesis |  |  |  | all | Done |
 | Bus engine |  | 1 | Yes | Browser synthesis |  |  |  |  | Done, first version |
-| Village ambience: hens, voices, radio |  | 1 2 15 | No | Record or public domain |  |  |  |  | Missing |
-| The Last House · English | [Voice and captions](koneru/audio/), [cues](koneru/data/scene-cues.json) | 3 | Supplied | MP3, WAV master and WebVTT | | | 96.8 s | | Needs in-game sync. Existing English and Telugu tracks stay with #court |
+| Village ambience: leaves, crows, bicycle, rope, clay |  | 1 2 15 | Yes | Made in the browser, no recordings, nothing to credit |  |  |  |  | Done, with captions. Voices and a radio not planned until there are recordings |
+| The Last House · English | [Voice and captions](koneru/audio/), [cues](koneru/data/scene-cues.json) | 3 | Supplied | MP3, WAV master and WebVTT | | | 96.8 s | | Synchronised in the preview, fetched only when it plays. Existing English and Telugu tracks stay with #court |
 
 ## The twelve GLB files
 

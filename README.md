@@ -132,8 +132,10 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
 | `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
+| `#legend` | Watch The Last House, the English puppet performance for Level 3, beat by beat or as the game will play it. |
 | `#court` | Open the first prototype, the Stepwell Court on its own, with its own save. |
-| `#measure` | Level 1 plays itself for about a minute and a half, then shows what it cost on this device. Works on phones. |
+| `#measure` | Levels 1 and 2 play themselves for about two minutes, then show what it cost on this device. Works on phones. |
+| `#measure-load` | Show where the time went between opening the address and being ready. Open it twice to compare a first and a second visit. |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
 | `#rooms` | Add a bare test yard to the Chapters list, to test moving between places. Progress is not saved. |
