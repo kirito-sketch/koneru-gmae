@@ -28,12 +28,31 @@ Drawn by the real game at 1280 x 720. Triangles include the moving shadows, whic
 
 The leak check found nine small pictures left behind per visit (the villagers' bones). Fixed, and now a test.
 
+## On a real graphics chip
+
+Apple M4, Chrome, window 1654 x 947 at 2x, High, through the private preview. The game played Level 1 by itself (`#measure`).
+
+| | Middle | 95% | Longest | Over 25 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 16.7 ms | 17.6 | 18 | 0 |
+| Bus arrives | 16.7 | 17.6 | 18 | 0 |
+| Walk to the well | 16.7 | 17.6 | 18 | 0 |
+| Talking | 16.7 | 17.6 | 18 | 0 |
+| Carrying, lane | 16.7 | 17.6 | 18 | 0 |
+| Running back | 16.7 | 17.6 | 49 | 1 |
+| Raghava's room | 16.7 | 17.6 | 18 | 0 |
+| Looking round | 16.7 | 17.6 | 18 | 0 |
+| **All 4,357 frames** | **16.7** | **17.6** | **49** | **1** |
+
+- **Desktop target met on this Mac: 60 frames a second.** The one slow frame is most likely the search for a path across the whole village after a click.
+- The game chose a render scale of 1.22 by itself. Game logic takes 0.28 ms a frame.
+- Script memory 46 MB at the title, 49 MB after the run.
+- First visit ready after 17.9 s, second visit in under 5 s. The first wait is download and preparing about 66 shaders. Worth reducing: fewer shader variants is the first thing to try.
+
 ## What has not been measured
 
-- **Frame rate on a real graphics chip.** Chrome on the Mac was not reachable while this was built. The page is ready: open the preview with `#measure` at the end of the address. It plays the level by itself for about a minute and a half and shows a table.
-- **Any phone.** Same page, same table.
-
-No claim of 60 or 30 frames a second is made for the village until one of those tables exists.
+- **Any phone.** Open the preview with `#measure` at the end of the address, hold still for about a minute and a half, and send a screenshot of the table. No claim of 30 frames a second is made until then.
+- Any other computer.
 
 ## Budgets for the next levels
 
