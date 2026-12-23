@@ -2,7 +2,7 @@
     python3 people.py [names]        (needs numpy, scipy, opencv, scikit-image, fast-simplification)
 A body is made of parts (head, body, two arms, feet). Each part is rounded out from its outline, then they are joined into one skin,
 so every point knows which part it came from. Most sheets show one three-quarter view: it is sculpted as drawn and then turned to face front."""
-import numpy as np, cv2, json, os, sys
+import numpy as np, cv2, json, os, sys, base64
 from scipy import ndimage as ni
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
@@ -139,12 +139,9 @@ def sculpt(name, faces=7000, only=''):                    # only: a lighter shap
     if only: name += only
     else: cv2.imwrite(OUT + name + '_skin.webp', pic, [cv2.IMWRITE_WEBP_QUALITY, 86])
     bones = [[b, (UP[b] if b in UP else UP[b[:-1]] + (b[-1] if UP[b[:-1]] in ('cl', 'ua', 'fa', 'ha', 'th', 'sh', 'ft') else '')) if b != 'hips' else None] + [round(float(v), 4) for v in J[b]] for b in NAMES]
-    head = json.dumps(dict(n=n, t=len(T), bones=bones, view=dict(turn=w['turn'], s=sc, mid=mid - x0, floor=w['floor'], w=W, h=H, all=pic.shape[1], side=w['side'][2] - w['side'][0] + 2 * W if w.get('side') else 0, face=round(fx, 4) if w['turn'] else None)), separators=(',', ':')).encode(); head += b' ' * (-len(head) % 4 + 0)
-    with open(OUT + name + '.bin', 'wb') as f:
-        f.write(np.array([len(head)], '<u4').tobytes() + head)
-        for a in (np.round(P * 16000).astype('<i2'), T.astype('<u2'), o.astype('u1'), b8.astype('u1'), np.round(N * 127).astype('i1')): f.write(a.tobytes()); 
-        # the reader takes them in this order: positions, triangles, bone numbers, weights, normals
-    print(name, 'face', round(fx, 4), n, 'points', len(T), 'triangles', os.path.getsize(OUT + name + '.bin') // 1024, 'KB +', 0 if only else os.path.getsize(OUT + name + '_skin.webp') // 1024, 'KB', {k: [round(float(q_), 2) for q_ in J[k]] for k in ('hips', 'uaL', 'uaR', 'haL', 'haR', 'head', 'shL')}, 'box', P.min(0).round(2), P.max(0).round(2))
+    data = b''.join(a.tobytes() for a in (np.round(P * 16000).astype('<i2'), T.astype('<u2'), o.astype('u1'), b8.astype('u1'), np.round(N * 127).astype('i1')))      # positions, triangles, bone numbers, weights, normals
+    json.dump(dict(n=n, t=len(T), bones=bones, view=dict(turn=w['turn'], s=sc, mid=mid - x0, floor=w['floor'], w=W, h=H, all=pic.shape[1], side=w['side'][2] - w['side'][0] + 2 * W if w.get('side') else 0, face=round(fx, 4) if w['turn'] else None), data=base64.b64encode(data).decode()), open(OUT + name + '.json', 'w'), separators=(',', ':'))
+    print(name, 'face', round(fx, 4), n, 'points', len(T), 'triangles', os.path.getsize(OUT + name + '.json') // 1024, 'KB +', 0 if only else os.path.getsize(OUT + name + '_skin.webp') // 1024, 'KB', {k: [round(float(q_), 2) for q_ in J[k]] for k in ('hips', 'uaL', 'uaR', 'haL', 'haR', 'head', 'shL')}, 'box', P.min(0).round(2), P.max(0).round(2))
 if __name__ == '__main__':
     [sculpt(p) for p in (sys.argv[1:] or WHO)]
     if len(sys.argv) < 2: sculpt('lakshmi', 2600, '_far'); sculpt('suri', 2600, '_far')

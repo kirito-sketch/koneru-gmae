@@ -39,7 +39,7 @@ export default {
     const floorAt = p => (x, z) => { const g = world.groundAt(x, z, p.root.position.y + .25); return g < -90 ? p.root.position.y : g; };
 
     // ---------- state of the scene ----------
-    let inside = false, fade = 1, film = null, fT = 0, stood = 0, busAt = 0, busV = 0, busy = false, said = -1, calledAt = -1, down = 0, eye = { x: 0, y: 0, z: 0 }, seenOut = false; const T = () => U.uTime.value;
+    let inside = false, fade = 1, film = null, fT = 0, stood = 0, busAt = 0, busV = 0, busy = false, said = -1, calledAt = -1, down = 0, eye = { x: 0, y: 0, z: 0 }, beckon = 0, fuss = 6; const T = () => U.uTime.value;
     // small delays run on the game's own clock, so they wait when the game waits and are forgotten on a new journey
     const due = [], soon = (f, s) => due.push([T() + s, f]);
     const holding = () => me().step === 1, set = (m, x, y, z, r = 0) => { root.attach(m); m.position.set(x, y, z); m.rotation.set(0, r, 0); m.visible = true; };
@@ -50,7 +50,7 @@ export default {
       if (s.step === 1 || s.step === 2) { lakshmi.root.add(b); lakshmi.M.carry(1, true); } if (s.step >= 3) lakshmi.M.carry(0, true); P.cap = holding() ? LOADED : 0;
     }
     function placeFolk() {
-      const s = me(); if (s.step === 0) lakshmi.stand(HOME[0], .575, HOME[1], .75); else { if (s.step >= 3) s.walked = LONG; const u = s.walked, q = onWay(u), y = world.groundAt(q[0], q[1], .9); lakshmi.stand(q[0], y, q[1], s.step >= 3 ? turn(q, LEDGE) : q[2]); }
+      const s = me(); if (s.step === 0) lakshmi.stand(HOME[0], .575, HOME[1], -.1); else { if (s.step >= 3) s.walked = LONG; const u = s.walked, q = onWay(u), y = world.groundAt(q[0], q[1], .9); lakshmi.stand(q[0], y, q[1], s.step >= 3 ? turn(q, LEDGE) : q[2]); }
       suri.stand(.35, 0, -3.1, -1.1); kavya.root.visible = s.called; if (s.called) kavya.stand(2.35, .575, -.95, turn([2.35, -.95], [1, 3])); for (const p of folk) { p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; } if (!s.called) kavya.disc.x = -99; if (s.step === 1 || s.step === 2) lakshmi.disc.x = -99; // walking with him, she is never in his way
     }
 
@@ -58,7 +58,7 @@ export default {
     // a framing that keeps both of them in the picture, from whichever side has room
     function frame(p) { const a = [P.pos.x, P.pos.z], b = [p.root.position.x, p.root.position.z], way1 = turn(a, b), y = (P.pos.y + p.root.position.y) / 2 + .74, // the panel covers the lower third, so they stand above it
         at = [lerp(a[0], b[0], .56), y + .14, lerp(a[1], b[1], .56)], free = q => { let k = 0; for (; k < 4.6; k += .3) if (world.solid(at[0] + Math.sin(q) * k, y + .3, at[2] + Math.cos(q) * k)) break; return k; }; const o = [1.02, -1.02].map(d => way1 + Math.PI + d), g = o.map(q => free(q) - Math.abs(wrap(q - V.C.yaw)) * .25), q = o[g[0] >= g[1] ? 0 : 1]; return [at, q, .09, Math.min(4.5, Math.max(2.6, free(q)))]; }
-    function chat(key, p, does) { const s = me(), mem = s.said[key] ||= { at: null, asked: [] }; p.want = turn([p.root.position.x, p.root.position.z], [P.pos.x, P.pos.z]); P.look({ x: p.root.position.x, z: p.root.position.z }); talk.start(key, { talk: TALKS[key], names: NAMES, mem, does, hold: frame(p), closed: () => { p.want = null; if (key === 'pot' && me().step === 0) p.want = .75; V.behind(); } }); }
+    function chat(key, p, does) { const s = me(), mem = s.said[key] ||= { at: null, asked: [] }; p.want = turn([p.root.position.x, p.root.position.z], [P.pos.x, P.pos.z]); P.look({ x: p.root.position.x, z: p.root.position.z }); talk.start(key, { talk: TALKS[key], names: NAMES, mem, does, hold: frame(p), closed: () => { p.want = null; if (key === 'pot' && me().step === 0) p.want = -.1; V.behind(); } }); }
     function help() { const s = me(); s.step = 1; s.walked = 0; lakshmi.disc.x = -99; hero.reach('pick'); lakshmi.M.reach('pick'); P.busy = 1.15; busy = true; const [a, b] = pots.own; soon(() => { snd.clay(.6); hero.root.add(a); hero.carry(1); lakshmi.root.add(b); lakshmi.M.carry(1); P.cap = LOADED; busy = false; ui.goal(); G.save(); }, .56); ui.goal(); }
     function drop(home) {
       const s = me(), a = pots.own[0]; hero.reach('pick'); P.busy = 1.0; hero.carry(0); P.cap = 0; busy = true; const x = home ? LEDGE[0] : P.pos.x + Math.sin(P.face) * .46, z = home ? LEDGE[1] : P.pos.z + Math.cos(P.face) * .46, y = home ? .06 : Math.max(-.18, world.groundAt(x, z, P.pos.y + .1));
@@ -70,7 +70,7 @@ export default {
     const ready = () => { const s = me(); return s.step >= 3 && s.note && !s.called; };
     function check() { ui.goal(); if (!ready() || inside) return; wait(); calledAt = T() + .9; }
     function wait() { kavya.root.visible = true; kavya.stand(2.35, .575, -.95, turn([2.35, -.95], [2.6, 5])); kavya.disc.x = 2.35; kavya.disc.z = -.95; }
-    function call() { me().called = true; calledAt = -1; tell(SAY.call, 5); snd.note(4, .05); ui.goal(); G.save(); }
+    function call() { me().called = true; calledAt = -1; tell(SAY.call, 5); kavya.want = turn([2.35, -.95], [P.pos.x, P.pos.z]); kavya.M.tap(); beckon = T() + 5; snd.note(4, .05); ui.goal(); G.save(); }
 
     // ---------- the blue door ----------
     function through(to) { if (fade < 1) return; fade = 0; P.halt(); P.busy = .9; snd.creak(); soon(() => { move(to); G.save(); ui.goal(); soon(() => { fade = 1; }, .05); }, .52); }
@@ -127,6 +127,9 @@ export default {
         inside ? indoors(E.sun, E.PU, room, t) : daylight(E.sun, E.PU, E.shafts); if (!inside) { air.step(t); drive(dt); dust.step(dt, E.H * E.q); } hands();
         if (calledAt >= 0 && t > calledAt && !talk.on && !film && fade === 1 && !inside) call();
         stood = P.speed < .15 && !P.air ? stood + dt : 0; if (G.playing && !inside) guide(dt);
+        // small things they do on their own: she fusses with her pots until he comes near, and Kavya beckons until he does
+        if (me().step === 0 && !talk.on && t > fuss) { fuss = t + 6 + 3 * Math.sin(t * 7); if (Math.hypot(P.pos.x - HOME[0], P.pos.z - HOME[1]) > 2.6) lakshmi.M.reach('pick'); }
+        if (me().called && !me().done && !talk.on && t > beckon) { beckon = t + 5.5; if (Math.hypot(P.pos.x - 2.35, P.pos.z + .95) > 3.2) kavya.M.tap(); }
         eye.x = P.pos.x; eye.y = P.pos.y; eye.z = P.pos.z; if (inside) return; const near = (p, r) => Math.hypot(p.root.position.x - E.cam.position.x, p.root.position.z - E.cam.position.z) < r;
         for (const p of folk) if (p.root.visible && near(p, 30)) p.step(dt, floorAt(p), Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z) < 7 ? eye : null); for (const p of women) if (near(p, 18)) p.step(dt, floorAt(p), Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z) < 3 ? eye : null); if (near(keeper, 18)) keeper.step(dt, () => .3, near(keeper, 8) ? eye : null); for (const q of sit) if (near(q.p, 18)) q.breathe(t + q.i * 2, Math.sin(t * .23 + q.i * 2.1) * 22);
       },
