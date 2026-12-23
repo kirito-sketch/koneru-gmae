@@ -1,0 +1,46 @@
+"""Opens the real game in headless Chrome for the tests. Needs Playwright and a folder whose node_modules holds
+three@0.180.0 and cannon-es@0.20.0:  npm i three@0.180.0 cannon-es@0.20.0"""
+import json, mimetypes, os, sys
+from playwright.sync_api import sync_playwright
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')) + '/'
+ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--autoplay-policy=no-user-gesture-required']
+READY = 'document.body.classList.contains("loaded")'
+
+class Game:
+    """One browser page. fast=True stops the frame loop, so a test steps time itself with N(frames)."""
+    def __init__(self, deps, save=None, options=None, hash='', rooms=False, fast=True, size=(480, 270), init=''):
+        self.deps, self.blocked, self.errors = deps.rstrip('/') + '/node_modules/', set(), []
+        self.pw = sync_playwright().start(); self.browser = self.pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
+        self.page = self.browser.new_page(viewport={'width': size[0], 'height': size[1]}); self.page.set_default_timeout(120000); self.page.route('**/*', self.serve)
+        self.page.on('pageerror', lambda e: self.errors.append(str(e)))
+        first = 'if(!sessionStorage.seeded){sessionStorage.seeded=1;' + (f'localStorage.setItem("koneru.save",{json.dumps(save if isinstance(save, str) else json.dumps(save))});' if save is not None else '') + (f'localStorage.setItem("koneru.options",{json.dumps(json.dumps(options))});' if options else '') + '}'
+        self.page.add_init_script('if(location.protocol==="http:"){' + ('window.__still=1;' if fast else '') + ('window.__rooms=1;' if rooms else '') + first + init + '}'); self.open(hash)
+    def open(self, hash=''):
+        self.page.goto('about:blank'); self.page.goto('http://k.test/' + hash); self.ready()
+    def ready(self):
+        self.page.wait_for_function(READY); self.js('window.N=n=>{for(let i=0;i<n;i++)koneru.step(.05)};void 0')
+    def serve(self, route):
+        u = route.request.url; path = u.split('?')[0].split('#')[0]
+        if any(b in u for b in self.blocked): return route.abort()
+        if path.startswith('http://k.test/'): f = ROOT + (path[14:] or 'index.html')
+        elif 'npm/three@0.180.0/' in u: f = self.deps + 'three/' + path.split('three@0.180.0/')[1]
+        elif 'npm/cannon-es@0.20.0/' in u: f = self.deps + 'cannon-es/' + path.split('cannon-es@0.20.0/')[1]
+        else: return route.abort()
+        if not os.path.exists(f): return route.fulfill(status=404, body='')
+        route.fulfill(body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+    def js(self, code): return self.page.evaluate(code)
+    def stored(self, key='koneru.save'): return self.js(f'localStorage.getItem("{key}")')
+    def save(self): return json.loads(self.stored() or 'null')
+    def pos(self): return [round(v, 2) for v in self.js('koneru.pos.toArray()')]
+    def close(self): self.browser.close(); self.pw.stop()
+
+class Report:
+    def __init__(self): self.failed = 0; self.count = 0
+    def __call__(self, name, ok, detail=''):
+        self.count += 1; self.failed += not ok; print(('  pass  ' if ok else '  FAIL  ') + name + ('' if ok else f'   {detail}'), flush=True)
+    def end(self): print(f'\n{self.count - self.failed} of {self.count} passed'); sys.exit(1 if self.failed else 0)
+
+def near(a, b, r=.35): return len(a) == len(b) and all(abs(x - y) <= r for x, y in zip(a, b))
+def deps():
+    if len(sys.argv) < 2: sys.exit('Usage: python3 ' + sys.argv[0] + ' <folder with node_modules>')
+    return sys.argv[1]

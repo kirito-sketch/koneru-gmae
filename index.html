@@ -25,6 +25,7 @@
   <nav>
     <button class="item" id="mAgain" data-do="again" hidden>Continue</button>
     <button class="item" id="mNew" data-do="new">New Journey</button>
+    <button class="item" id="mChap" data-do="chapters" hidden>Chapters</button>
     <button class="item" data-do="options">Options</button>
     <button class="item" data-do="about">About</button>
   </nav>
@@ -34,8 +35,13 @@
 <section class="panel" id="pace" role="dialog" aria-label="Choose your path"><h2>Choose Your Path</h2><hr>
   <button class="item" data-do="wander" data-note="The court gives you hints when you need them, and tells you what each stone shows.">Wanderer</button>
   <button class="item" data-do="seek" data-note="No hints. Read the carvings, find the pages and trust your eyes.">Seeker</button><hr>
-  <p id="paceNote">The court gives you hints when you need them, and tells you what each stone shows.</p>
+  <p id="paceNote" class="note">The court gives you hints when you need them, and tells you what each stone shows.</p>
   <p id="paceWarn" hidden>This replaces your saved journey.</p>
+  <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
+
+<section class="panel" id="chapters" role="dialog" aria-label="Chapters"><h2>Chapters</h2><hr>
+  <div id="chapList"></div><hr>
+  <p class="note"></p>
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="options" role="dialog" aria-label="Options"><h2>Options</h2><hr>

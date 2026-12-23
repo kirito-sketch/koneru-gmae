@@ -27,6 +27,8 @@ export function makeSound() {
       if (on) foley.load();
       for (const [m, v] of [[.5, .012], [.75, .007], [1, .006]]) { const o = C.createOscillator(), g = C.createGain(), l = C.createOscillator(), lg = C.createGain(), F = C.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = S * m; F.type = 'lowpass'; F.frequency.value = 520; g.gain.value = v; l.frequency.value = .11 + m * .07; lg.gain.value = v * .5; l.connect(lg).connect(g.gain); o.connect(F).connect(g); g.connect(wet); o.start(); l.start(); } setTimeout(flute, 2500); setTimeout(bird, 800); },
     graph() { return { C, out }; },
+    // silence a place before the next one is built
+    leave() { api.court(false); api.hush(false); api.life(0); api.flow(0); },
     court(active) { inCourt = active; foley?.court(active); if (C) mixWater(); },
     // three knocks. The river's come through heavy wood from far off; Vinay's are close and dry.
     knocks(mine) { if (!C || !on) return; for (let i = 0; i < 3; i++) { const w = i * .38; if (!foley.hit('wood', mine ? .36 : .5, mine ? 1.10 : .70, mine ? .12 : .6, w + .001)) setTimeout(() => api.wood(.9), w * 1000); if (!mine) { const o = tone(78, .20, .34, 'sine', C.currentTime + w); o.frequency.exponentialRampToValueAtTime(48, C.currentTime + w + .2); } } },

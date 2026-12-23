@@ -86,21 +86,26 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 
 | Area | Files |
 | --- | --- |
-| Menus, panels and lettering | [index.html](index.html) · [style.css](style.css) |
-| Loading, controls, camera, saves and puzzle logic | [main.js](src/main.js) |
+| Menus, panels and lettering | [index.html](index.html) · [style.css](style.css) · [ui.js](src/ui.js) |
+| Start-up and moving between chapters | [main.js](src/main.js) · [files.js](src/files.js) |
+| Renderer, quality and clean-up | [engine.js](src/engine.js) |
+| The list of chapters | [chapters/index.js](src/chapters/index.js) |
+| Chapter 1: puzzle, building, ending, light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
+| Vinay: walking, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) |
+| Controls and camera | [input.js](src/input.js) · [camera.js](src/camera.js) |
+| Floors, walls and path finding | [world.js](src/world.js) |
 | Every line of story text | [text.js](src/text.js) |
-| Shadow-puppet opening and narration | [story.js](src/story.js) · [voice.js](src/voice.js) |
-| The river’s return and the closing cards | [ending.js](src/ending.js) |
-| Dry, restored and evening light | [mood.js](src/mood.js) |
+| Shadow-puppet opening and narration | [opening.js](src/opening.js) · [story.js](src/story.js) · [voice.js](src/voice.js) |
 | Saves, including older ones | [save.js](src/save.js) |
-| Leaving out stone nobody can see | [seen.js](src/seen.js) |
-| Architecture, vegetation, paths and materials | [place.js](src/place.js) · [kit.js](src/kit.js) |
+| Stonework, materials, sky | [masonry.js](src/masonry.js) · [kit.js](src/kit.js) · [air.js](src/air.js) |
 | Ripples, refraction and reflections | [water.js](src/water.js) |
 | Shadows, light shafts, bloom and colour | [shadow.js](src/shadow.js) · [post.js](src/post.js) |
+| Leaving out stone nobody can see | [seen.js](src/seen.js) |
 | Pots, stones, crates, bells and splashes | [physics.js](src/physics.js) |
-| Explorer mesh and movement | [hero-mesh.js](src/hero-mesh.js) · [hero.js](src/hero.js) |
 | Sound and music | [sound.js](src/sound.js) · [foley.js](src/foley.js) |
 | Frame timing and effect costs | [bench.js](src/bench.js) |
+
+How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
 
 </details>
 
@@ -115,6 +120,7 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
+| `#rooms` | Add a bare test yard to the Chapters list, to test moving between places. Progress is not saved. |
 
 An earlier project benchmark on an Apple M4 at 1654 × 947 recorded a change from 18.4 ms to 6.6 ms per frame. Use a fresh run on the target device when comparing changes. These pages never touch your saved game. The latest numbers are in the [performance budget](docs/PERFORMANCE_BUDGET.md).
 

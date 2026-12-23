@@ -4,74 +4,74 @@ Keeps the stack: JavaScript modules, three.js 0.180, cannon-es 0.20, WebGL 2, We
 
 ## How it works now
 
-| Module | Role | Limits for a second place |
-| --- | --- | --- |
-| `main.js` | Loading, menus, story text, saves, input, path finding, camera, puzzle, frame loop | Everything shares one scope. Input listeners are never removed |
-| `place.js` | Builds the court | Exports one shared set of floors and walls. Puzzle and scenery are mixed |
-| `kit.js` | Materials, stone shader, builder | The wet-stone shader has the court's pool edges written into it |
-| `water.js` | Ripples, refraction, reflection | One fixed pool area and outline |
-| `shadow.js` | Still and moving shadows | Still map is sized and centred for the court |
-| `physics.js` | Pots, stones, bells, dust | Placement and pool shape are written in. No way to dispose of it |
-| `post.js` | Contact shade, light shafts, bloom, final colour | Reusable as it is |
-| `hero.js` | Vinay | Reusable. No finger bones and no held object |
-| `story.js` | Puppet theatre | Timing and scenes are one block |
-| `sound.js` | All sound | Reusable. Needs a way to stop a chapter's sounds |
-
-Path finding uses a fixed 80 by 80 grid placed over the court.
-
-## Proposed structure
+The engine and the chapters are separate since step 2 of the plan. Shared parts are built once and last the whole visit. A chapter is built when it is entered and thrown away when it is left.
 
 ```
 src/
-  main.js          start-up and chapter switching only
-  engine.js        renderer, quality, frame loop
-  world.js         floors, walls, path finding (one object per chapter)
-  input.js         keys, pointer, stick, touch buttons
-  camera.js        follow, shots, limits
-  hero.js          Vinay, movements, held staff
-  ui.js            prompts, panels, journal, objective
-  cards.js         story cards the player advances
-  save.js          versioned save, migration, storage check
-  text/en.js       every line of story text
-  kit.js place.js water.js shadow.js post.js physics.js sound.js story.js
+  main.js        start-up, moving between chapters, frame loop
+  engine.js      renderer, sun, effects, picture quality, clean-up of a chapter
+  files.js       downloads: shared pictures once, a chapter's own files with the chapter
+  world.js       floors, walls and path finding, one object per chapter
+  player.js      Vinay in the world: walking, jumping, prompts
+  camera.js      following, staged shots
+  input.js       keys, pointer, stick. Listeners are added once
+  ui.js          messages, panels, options, journal
+  opening.js     puppet opening and the notebook page
+  masonry.js     walls, floors, stairs, columns, guardians, carved panels
+  air.js         sky, birds, drifting seeds
+  save.js        versioned save, older saves, storage check
+  hero.js  story.js  sound.js  foley.js  voice.js  text.js  kit.js
+  water.js  shadow.js  post.js  physics.js  seen.js  bench.js
   chapters/
-    court.js  forest.js  sembaneri.js
-  effigy.js        the Gilt King, loaded only when chosen
-assets/
-  shared/  court/  forest/  sembaneri/
+    index.js     the list of chapters, their files and what each one saves
+    court.js     Chapter 1: puzzle, clues, journal, per-frame logic
+    court/       place.js (the building), ending.js, mood.js
+    yard.js      a bare test yard, only with #rooms
 ```
 
-`place.js` keeps the masonry and planting functions. The court's own layout moves to `chapters/court.js`.
+### Adding a chapter
 
-### Chapter contract
+1. Add an entry to `chapters/index.js`: `id`, `name`, `load`, `files`, `fresh`, `clean`, `status`, `finished`
+2. Write `chapters/<id>.js`, which exports `world` (path grid, floor heights, shaded ground, water) and `build(ctx)`
+3. `build` receives `G` (everything shared), `root` (add all objects here), `world`, `files`, `tick` (loading text) and `later` (a timer that dies with the chapter)
+4. It returns:
 
-```js
-export default {
-  id: 'forest',
-  assets: [...],                 // fetched on entry
-  async build(ctx) {},           // returns world, things, water, shadow bounds, light grid
-  start(state) {},               // place Vinay, restore progress
-  step(dt, t) {},
-  dispose() {}                   // geometry, textures, bodies, listeners, sound nodes
-}
-```
+| Needed | What it is |
+| --- | --- |
+| `phys`, `things`, `moving` | Loose objects, what can be used, and what casts a moving shadow |
+| `start`, `title`, `view`, `looks` | Where he begins, the menu view, how the camera follows, and views to prepare while loading |
+| `reset()`, `restore()` | Put the place back to its first state, then apply the save |
+| `resume()`, `welcome(first)` | Take over the camera if a scene was left half way, and the first words |
+| `goal()`, `journal(add, signs)` | Objective line and journal entries |
+| `before(dt)`, `step(dt, t)` | Each frame, before and after Vinay moves |
+| `thin(on, share)`, `settle(whole)`, `leave()` | Lower detail, final trimming, clean-up beyond `root` |
+| `film`, `next`, `filming`, `sketch`, `near`, `showAll` | Optional: own camera, cards, opening view, foreground leaves, hidden effects to prepare |
 
-Shared for the whole visit: renderer, materials, shared textures, Vinay, sound, interface. Everything else belongs to the chapter and leaves with it.
+Rules that keep chapters apart: never add to the scene directly, never use a bare `setTimeout`, never add a listener on `window`, and put any shared shader value that the chapter changes in the `neutral()` list in `kit.js`.
 
-Values now written into shaders become inputs set by each chapter: pool outline and level, ripple area, still-shadow area and light grid bounds.
+Tank area, bed height, ripple area, shore, the spread of green, still-shadow area and light grid are now set by each chapter. They used to be written into the shaders.
 
 ### Changing chapter
 
-1. Save, fade out, stop the frame loop
-2. Dispose of the old chapter and check that memory counts return to the starting level
-3. Load, build, draw the still shadows, prepare shaders behind the loading screen
-4. Measure speed again, since each place has its own cost
-5. Fade in at the checkpoint
+1. Fade to the loading screen and stop the frame loop
+2. Download the next chapter's code and files. If that fails, he stays where he was and the game says so
+3. Remove the old chapter: timers, sounds, objects, pictures, ripples
+4. Build the new one, draw its still shadows and prepare its shaders
+5. Measure speed again, since each place has its own cost
+6. Fade in where he last stood in that chapter
+
+### Tested
+
+- 23 views and states of the court, from the title to the evening, are pixel-identical to the approved Phase 1 build with the same random seed
+- Four round trips between the court and the test yard: objects, textures, shader programs, page elements and listeners return to the same count every time. JavaScript memory levels off near 42 MB
+- Leaving during a hall memory: none of its words arrive in the next place
+- A failed download, a reload inside another chapter, playing a finished chapter again, and New Journey from another chapter
 
 ## Save format
 
 ```js
 { v: 2, mode: 'wander' | 'seek', chapter: 'court', at: [x, y, z],
+  spots: { court: [x, y, z] },   // where he stood in chapters he has left
   court:     { opened, leaves: [0, 0, 0], hall, shrine, turn: [3, 3, 1], pulls, done, named },
   forest:    { turn: [0, 0, 0], done, map, rubbing, bell, sketch },
   sembaneri: { records, gate, echo, copied, sent, done, pot } }
@@ -82,7 +82,8 @@ Values now written into shaders become inputs set by each chapter: pool outline 
 - Pillar values and list lengths are checked before use. Bad values fall back to the start of that chapter
 - Saves happen on discoveries, settled turns and completion, plus position every few seconds
 - If storage is blocked, the game runs for the session and the menu says so
-- "New Journey" asks before replacing a save, which it does not do today
+- "New Journey" warns before replacing a save
+- Progress for a chapter this version does not know is carried along untouched
 
 ## The court puzzle
 

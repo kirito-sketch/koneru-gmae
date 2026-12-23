@@ -1,0 +1,22 @@
+// The chapters, in order. Code and files for a chapter are only fetched when it is entered.
+// `fresh` and `clean` describe what a chapter keeps in the save, so an old or damaged save can be read without loading it.
+const flag = v => v ? 1 : 0, START_TURN = [3, 3, 1];
+
+const court = {
+  id: 'court', name: 'The Stepwell Court', load: () => import('./court.js'),
+  files: { name: ['assets/inscription.webp'], light: ['assets/light_a.png', 'assets/light_d.png', 'assets/light.json'], seen: 'assets/seen.json' },
+  fresh: () => ({ opened: false, leaves: [0, 0, 0], hall: false, shrine: false, turn: [...START_TURN], pulls: 0, done: false, card: 0, named: false }),
+  clean(c) {
+    const t = c.turn, n = v => Number.isFinite(v) ? v : 0;
+    const o = { opened: !!c.opened, leaves: [0, 1, 2].map(i => flag(Array.isArray(c.leaves) && c.leaves[i])), hall: !!c.hall, shrine: !!c.shrine, turn: Array.isArray(t) && t.length === 3 && t.every(v => Number.isInteger(v) && v >= 0 && v < 4) ? [...t] : [...START_TURN], pulls: Math.max(0, n(c.pulls)), done: !!c.done, card: Math.min(5, Math.max(0, n(c.card) | 0)), named: !!c.named };
+    if (o.done) o.turn = [0, 1, 2]; return o;
+  },
+  status: c => c.named ? 'The river is home.' : c.done ? 'The river has returned.' : 'Not finished.',
+  finished: c => c.named,
+};
+
+// A bare yard for testing chapter changes. It only exists when the address ends in #rooms, and it is not part of the story.
+const yard = { id: 'yard', name: 'Test yard', test: true, load: () => import('./yard.js'), files: {}, fresh: () => ({ opened: false, visits: 0 }), clean: c => ({ opened: !!c.opened, visits: c.visits | 0 }), status: () => 'For testing only.', finished: () => false };
+
+export const CHAPTERS = [court, ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
+export const chapter = id => CHAPTERS.find(c => c.id === id) || CHAPTERS[0];
