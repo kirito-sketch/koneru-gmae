@@ -6,6 +6,7 @@ import { makePhysics } from '../../physics.js';
 import { makeAir } from '../../air.js';
 import { loadPerson, makePerson, seat } from '../../people.js';
 import { say } from '../../talk.js';
+import { trim } from '../../seen.js';
 import { buildVillage } from './place.js';
 import { makePots, makeRoom, makeCoil } from './things.js';
 import { daylight, indoors } from './mood.js';
@@ -34,7 +35,7 @@ export default {
     await tick('Lifting the pots'); const pots = makePots(root, A.model), coil = makeCoil(); suri.root.add(coil); let tie = 7; const room = await makeRoom(root, A.mat, A.model, world, G.art);
     const phys = makePhysics(root, E.rip, snd, world, { pots: [], ball: null, stones: [], crates: [], bells: [] }), air = makeAir(root, 20), life = makeLife(G, root, A); folk.concat(women).forEach(p => { p.disc = world.disc(p.root.position.x, p.root.position.z, .34); });
 
-    let inside = false, fade = 1, film = null, fT = 0, level = null; const eye = { x: 0, y: 0, z: 0 }, due = [];
+    let trimmed = null, inside = false, fade = 1, film = null, fT = 0, level = null; const eye = { x: 0, y: 0, z: 0 }, due = [];
     const S = {
       G, root, world, A, lakshmi, suri, kavya, folk, women, keeper, sit, pots, coil, room, phys, air, life, w, tell, T, due, busy: false, stood: 0, OUT, ROOM,
       get inside() { return inside; }, get fade() { return fade; }, set fade(v) { fade = v; }, get film() { return film; }, get fT() { return fT; }, set fT(v) { fT = v; },
@@ -100,13 +101,13 @@ export default {
       // back to how a place is found when nothing is happening in it
       reset() { due.length = 0; inside = P.pos.x > 100; S.roll(null); fade = 1; S.stood = 0; S.busy = false; hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; life.quiet(); },
       restore() { const at = state.at; inside = !!at && at[0] > 100; room.g.visible = inside; life.inside(inside); if (inside) S.look(); },
-      leave() { S.roll(null); life.dispose(); phys.dispose(); room.dispose(); hero.carry(0, true); hero.root.visible = true; for (const f of [lk, sr, kv]) f.map.dispose(); P.cap = 0; E.PU.blur.value = 1; },
+      leave() { S.roll(null); trimmed?.dispose(); trimmed = null; life.dispose(); phys.dispose(); room.dispose(); hero.carry(0, true); hero.root.visible = true; for (const f of [lk, sr, kv]) f.map.dispose(); P.cap = 0; E.PU.blur.value = 1; },
       // what every level here answers in the same way. o: the level's own part
       chapter(o) {
         const base = {
           A, phys, moving: [...pots.own, ...folk.map(p => p.root)], ownPages: true, start: { at: START, face: FACE }, title: [[.4, 2.1, 5.5], .02, .035, 9.2], get view() { return inside ? ROOM : OUT; }, looks: [[0, 1.6, 4, .05, .06, 12], [4, 1.5, 2, .8, .2, 7], [16, 1.4, 32, -.4, .1, 7]],
           folk: { lakshmi, suri, kavya, women, sit, keeper }, pots, room, life, stage: S, get inside() { return inside; }, get filming() { return !!film; }, get fade() { return fade; },
-          settle() { }, thin(low) { A.thinner(low); sit[1].p.root.visible = women[1].root.visible = !low; }, welcome() { }, resume() { if (inside) V.home(); return false; },
+          settle(whole) { if (!whole && !trimmed) { const by = Object.fromEntries(A.solids.map(m => [m.name, m])), l = [[by.stone, 44], [A.roof, 60], [by.door, 400], [by.wash, 400], [by.log, 400]].filter(x => x[0]); trimmed = trim(root, l.map(x => x[0]), false, l.map(x => x[1]), .12); } }, thin(low) { trimmed?.lean(low); A.thinner(low); sit[1].p.root.visible = women[1].root.visible = !low; }, welcome() { }, resume() { if (inside) V.home(); return false; },
           journal(addNote, signs, book) { S.notes(addNote, book); return ''; }, film() { return null; }, before() { }, next() { },
         }; level = Object.defineProperties(base, Object.getOwnPropertyDescriptors(o)); return level;
       },
