@@ -91,11 +91,12 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Renderer, quality and clean-up | [engine.js](src/engine.js) |
 | The list of chapters | [chapters/index.js](src/chapters/index.js) |
 | Chapter 1: puzzle, building, ending, light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
-| Vinay: walking, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) |
+| Vinay: control, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) · [vinay/](src/vinay/) |
 | Controls and camera | [input.js](src/input.js) · [camera.js](src/camera.js) |
 | Floors, walls and path finding | [world.js](src/world.js) |
 | Every line of story text | [text.js](src/text.js) |
-| Shadow-puppet opening and narration | [opening.js](src/opening.js) · [story.js](src/story.js) · [voice.js](src/voice.js) |
+| Shadow-puppet opening and narration | [opening.js](src/opening.js) · [story.js](src/story.js) · [theatre/](src/theatre/) · [voice.js](src/voice.js) |
+| Review pages for animation | [review/](src/review/) |
 | Saves, including older ones | [save.js](src/save.js) |
 | Stonework, materials, sky | [masonry.js](src/masonry.js) · [kit.js](src/kit.js) · [air.js](src/air.js) |
 | Ripples, refraction and reflections | [water.js](src/water.js) |
@@ -105,7 +106,7 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Sound and music | [sound.js](src/sound.js) · [foley.js](src/foley.js) |
 | Frame timing and effect costs | [bench.js](src/bench.js) |
 
-How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
+How the animation works is in the [animation system](docs/ANIMATION_SYSTEM.md) and [character rigs](docs/CHARACTER_RIG.md). How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
 
 </details>
 
@@ -118,6 +119,8 @@ Append a fragment to the local game URL to start a diagnostic run.
 
 | Fragment | Test |
 | --- | --- |
+| `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
+| `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
 | `#rooms` | Add a bare test yard to the Chapters list, to test moving between places. Progress is not saved. |
@@ -143,7 +146,7 @@ Then rerun [the hidden-face finder](tools/cull/cull.py), always last. It looks a
 python3 tools/cull/cull.py /path/to/dependency-folder 3200
 ```
 
-The art scripts in `tools/art/` use four source sheets in `tools/art/sheets/` named `hero.png`, `props.png`, `plants.png` and `ruins.png`. Run the scripts from `tools/art/`. The painted title has its own [logo tools](tools/logo/).
+The art scripts in `tools/art/` use four source sheets in `tools/art/sheets/` named `hero.png`, `props.png`, `plants.png` and `ruins.png`. Run the scripts from `tools/art/`. `rig.py` adds Vinay's skeleton and can be run alone. The shadow puppets are cut by [their own tools](tools/puppets/), and the painted title has its [logo tools](tools/logo/).
 
 </details>
 
