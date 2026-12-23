@@ -5,7 +5,7 @@ import { makeBody, PACE } from './vinay/body.js';
 
 export function makePlayer(G) {
   const { hero, snd } = G, pos = new THREE.Vector3(), vel = new THREE.Vector3(), old = new THREE.Vector3(), v3 = new THREE.Vector3();
-  const body = makeBody(pos); let stuck = 0, again = 0, shown = '';
+  const body = makeBody(pos); let stuck = 0, again = 0, shown = '', half = 110;
   // the ring where he was told to go
   const mark = new THREE.Mesh(new THREE.RingGeometry(.2, .27, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7), transparent: true, depthWrite: false })); mark.visible = false; mark.layers.set(1); mark.userData.t = 0; G.E.scene.add(mark);
   const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
@@ -48,7 +48,7 @@ export function makePlayer(G) {
       let near = null, bd = 9; if (live) for (const o of G.chapter.things) { const d = Math.hypot(o.x - pos.x, o.z - pos.z); if (d < o.r && d < bd && Math.abs(o.y - pos.y) < 2.6 && o.t()) { bd = d; near = o; } } P.near = near;
       const e = G.$('prompt'), tx = near ? near.t() : ''; if (tx !== shown) { shown = tx; e.className = tx ? 'on' : ''; if (tx) G.$('ptext').textContent = tx; }
     },
-    movePrompt() { const o = P.near; if (!o) return; const { W, H, cam } = G.E; v3.set(o.x, o.y + 1.45, o.z).project(cam); G.$('prompt').style.transform = `translate(-50%,-50%) translate(${clamp((v3.x + 1) / 2 * W, 110, W - 110)}px,${clamp((1 - v3.y) / 2 * H, 130, H - 90)}px)`; },
+    movePrompt() { const o = P.near; if (!o) return; const { W, H, cam } = G.E; v3.set(o.x, o.y + 1.45, o.z).project(cam); const el = G.$('prompt'); if (el.dataset.for !== shown + W) { el.dataset.for = shown + W; half = el.offsetWidth / 2; } el.style.transform = `translate(-50%,-50%) translate(${clamp((v3.x + 1) / 2 * W, half + 8, Math.max(half + 8, W - half - 8))}px,${clamp((1 - v3.y) / 2 * H, 130, H - 90)}px)`; },
   };
   // called by a boot at the moment it touches the ground, so the sound is never early or late
   hero.step = (side, hard, at) => { if (hard < .12) return; snd.step(hard > .7); if (hard > .7) G.chapter.phys.puff(at.x, at.y + .05, at.z, 3, 0xcbb59a, .25, .3, .1); };

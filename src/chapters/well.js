@@ -56,7 +56,7 @@ export default {
       if (kind !== 'right') soon(() => { S.busy = false; tell(SAY[kind], 4); if (easy() && s.pours > 1) soon(() => { if (!talk.on) tell(SAY.hint[kind === 'leak' && s.gate ? 'leakGate' : kind], 5); }, 4.2); done(); }, 2.5);
     }
     function ran() { const s = me(); S.roll(null); S.busy = false; s.ran = true; lip.wet(.4, 1); V.clearCut(); V.behind(); tell(SAY.right, 3.4); snd.memory(.05); ui.newNote(); done(); soon(() => { if (!s.lip && !talk.on) lipTalk(); }, 2.4); }
-    function lipTalk() { chat('lip', kavya, () => { S.roll('dust'); feet = 0; }, { hold: [[FX + .55, .42, FZ + .10], -1.95, .44, 3.9], at: () => S.facing(kavya, FORK), on: id => { if (id === 'older') kavya.M.reach('point'); } }); }
+    function lipTalk() { chat('lip', kavya, () => { S.roll('dust'); feet = 0; }, { hold: [[FX + .55, .72, FZ + .10], -1.95, .40, 4.8], at: () => S.facing(kavya, FORK), on: id => { if (id === 'older') kavya.M.reach('point'); } }); }
     // the old feeder comes up out of the dust
     const uncover = v => { A.feeder.position.y = A.feederDown * (1 - v); dug.feeder = v > .6; };
 
@@ -74,9 +74,9 @@ export default {
 
     const at = (p, r, t, f, y = .4) => ({ x: p[0], y, z: p[1], r, t: S.out(t), f }), hands = () => !flat();
     const things = [
-      { x: ROPE[0] - .1, y: .75, z: ROPE[2] + .25, r: 1.9, t: S.out(() => { const s = me(); return onRim() ? false : gripping ? 'Pull' : !flat() && (s.pulls ? 'Take the rope again' : 'Take the rope'); }), f: () => gripping ? pull() : take() },
+      { x: ROPE[0] - .1, y: 1.2, z: ROPE[2] + .25, r: 1.9, t: S.out(() => { const s = me(); return onRim() ? false : gripping ? 'Pull' : !flat() && (s.pulls ? 'Take the rope again' : 'Take the rope'); }), f: () => gripping ? pull() : take() },
       { x: WELL[0] - 1.1, y: .7, z: WELL[1] - .35, r: 1.75, t: S.out(() => { const s = me(); return onRim() && !settle && hands() && (!s.cuts ? 'Look at the wall behind the bucket' : !s.matched && 'Hold the notebook to the wall'); }), f: () => me().cuts ? match() : look() },
-      { x: RIM[0] - .30, y: .85, z: RIM[2] - .25, r: 1.5, t: S.out(() => { const s = me(); return s.matched && !s.ran && s.cup === 0 && s.board !== 1 && 'Dip the cup'; }), f: dip },
+      { x: RIM[0] - .30, y: 1.15, z: RIM[2] - .25, r: 1.5, t: S.out(() => { const s = me(); return s.matched && !s.ran && s.cup === 0 && s.board !== 1 && 'Dip the cup'; }), f: dip },
       S.npc(suri, 2.0, () => hands() && !(onRim() && !me().matched) && (!over('suri') || (me().matched && !over('cup'))) && 'Talk to Suri', () => chat(over('suri') && me().matched ? 'cup' : 'suri', suri)),
       S.npc(kavya, 2.5, () => { const s = me(); return hands() && (s.ran && !s.lip ? 'Look at the wet lip' : s.feederRubbing && !s.done && 'Show Kavya the rubbing'); }, () => me().lip ? chat('survey', kavya, finish) : lipTalk()),
       at([FX + .1, FZ + .35], 1.55, () => me().cup === 1 && 'Pour the cup', () => pour()),

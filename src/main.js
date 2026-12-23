@@ -131,7 +131,7 @@ let saveT = 0;
 function step(dt) {
   const t = U.uTime.value += dt, ch = G.chapter; P.before(dt); if (V.free && V.cut && P.steered) V.clearCut(); const live = G.playing && !V.cut && !ui.panel && !ch.filming && !talk.on;
   ch.before(dt, !!ui.panel); P.move(dt, t, live); if (!ui.panel || !G.playing) ch.phys.step(dt, P.pos, P.vel, t); ch.step(dt, t);
-  P.fadeMark(dt); P.notice(live); V.step(dt, t); P.movePrompt();
+  P.fadeMark(dt); P.notice(live && (ch.fade ?? 1) > .5); V.step(dt, t); P.movePrompt();
   if (live && (saveT += dt) > 4) { saveT = 0; if (!P.air) G.save(); } PU.fade.value = Math.min(ch.fade ?? 1, PU.fade.value + dt * 1.1); PU.sat.value = lerp(PU.sat.value, ui.panel && !G.playing ? .6 : 1, .1);
 }
 let last = performance.now(), ease = 1 / 60;
@@ -142,7 +142,7 @@ function loop(now) {
 
 // ---------- start ----------
 if (saved) Object.assign(state, saved); ui.options(); $('mNote').hidden = storage;
-await enter(first, (await coming[0]).default, coming[2]); coming = null; menu(!!saved); $('mCourt').dataset.old = older() ? 1 : '';
+await enter(first, (await coming[0]).default, coming[2]); coming = null; menu(!!saved); $('mCourt').dataset.old = older() ? 1 : ''; $('stoneTip').hidden = !classic;
 await opening.prepare(breathe); if (!window.__still) await E.measure(breathe); G.mark('measured');
 step(.016); E.draw(); bar(1, 'Ready'); await wait(window.__still ? 0 : 260);
 

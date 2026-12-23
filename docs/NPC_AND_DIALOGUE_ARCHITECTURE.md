@@ -26,7 +26,7 @@
 | Optional questions | Yes. An asked question is dimmed, never removed |
 | Leaving and resuming | Yes. Escape leaves. She continues at the same line, also after a reload |
 | Context | Yes. What people say depends on the errands |
-| Reactions to the environment | Not yet. Needed in Level 2 when water is found, and in Level 15 |
+| Reactions to the environment | Started in Level 2: the queue, the tea stall, Suri and Kavya comment on the pour. More in Level 15 |
 
 ## Dialogue
 

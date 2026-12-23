@@ -49,9 +49,15 @@ export default {
 
       // ---------- conversations ----------
       // a framing that keeps both of them in the picture, from whichever side has room
-      frame(p) {
+      // while somebody is still walking to his place, the picture goes with him
+      frame(p) { const h = S.framing(p); h.live = () => { if (Math.hypot(p.root.position.x - h.on[0], p.root.position.z - h.on[1]) < .12) return; const n = S.framing(p, h[1]); h[0] = n[0]; h[1] = n[1]; h[3] = n[3]; h.on = n.on; }; return h; },
+      framing(p, was) { const h = S.compose(p, was); h.on = [p.root.position.x, p.root.position.z]; return h; },
+      compose(p, was = V.C.yaw) {
+        const gap = Math.hypot(p.root.position.x - P.pos.x, p.root.position.z - P.pos.z); if (gap > 2.5) { // too far apart for one picture: the one who speaks, seen from his side
+          const c = p.root.position, y = c.y + 1.0, to = turn([c.x, c.z], [P.pos.x, P.pos.z]), air = q => { let k = .4; for (; k < 4; k += .25) if (world.solid(c.x + Math.sin(q) * k, y + .2 + k * .09, c.z + Math.cos(q) * k)) break; return k; }, q = [.42, -.42, .85, -.85, 0].map(o => to + o).reduce((a, b) => air(b) > air(a) + .3 ? b : a); return [[c.x, y, c.z], q, .07, Math.min(3.4, Math.max(2.7, air(q) - .2))];
+        }
         const a = [P.pos.x, P.pos.z], b = [p.root.position.x, p.root.position.z], way = turn(a, b), y = (P.pos.y + p.root.position.y) / 2 + .74, // the panel covers the lower third, so they stand above it
-          at = [lerp(a[0], b[0], .56), y + .14, lerp(a[1], b[1], .56)], free = q => { let k = 0; for (; k < 4.6; k += .3) if (world.solid(at[0] + Math.sin(q) * k, y + .3 + k * .09, at[2] + Math.cos(q) * k)) break; return k; }, o = [1.02, -1.02].map(d => way + Math.PI + d), g = o.map(q => free(q) - Math.abs(wrap(q - V.C.yaw)) * .25), q = o[g[0] >= g[1] ? 0 : 1];
+          at = [lerp(a[0], b[0], .56), y + .14, lerp(a[1], b[1], .56)], free = q => { let k = 0; for (; k < 4.6; k += .3) if (world.solid(at[0] + Math.sin(q) * k, y + .3 + k * .09, at[2] + Math.cos(q) * k)) break; return k; }, o = [1.02, .62, 1.45, .34].flatMap(d => [d, -d]).map(d => way + Math.PI + d), score = o.map((q, i) => Math.min(free(q), 4) - (i >> 1 ? .35 + (i >> 1) * .12 : 0) - Math.abs(wrap(q - was)) * .25), q = o[score.indexOf(Math.max(...score))]; // from the side, or over a shoulder where a wall is in the way
         return [at, q, .09, Math.min(4.5, Math.max(2.6, free(q)))];
       },
       chat(key, p, talks, mem, { does, closed, wait, hold, on, at } = {}) { p.want = at ? at() : S.facing(p, [P.pos.x, P.pos.z]); if (!hold) P.look({ x: p.root.position.x, z: p.root.position.z }); talk.start(key, { talk: talks[key], names: NAMES, mem: mem[key] ||= { at: null, asked: [] }, does, hold: hold || S.frame(p), on, closed: () => { p.want = wait ? wait() : null; closed?.(); V.behind(); } }); },
