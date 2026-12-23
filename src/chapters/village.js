@@ -111,7 +111,7 @@ export default {
     function guide(dt) {
       const s = me(), p = lakshmi; if (s.step < 1 || laid || S.busy || talk.on) return; const his = along(P.pos.x, P.pos.z), gap = s.walked - his, clear = (() => { const q = onWay(Math.min(LONG, s.walked + .45)); return Math.hypot(q[0] - P.pos.x, q[1] - P.pos.z) > .5; })(), go = s.walked < LONG - .05 && (s.step === 3 || gap < 2.4 || (down && gap < 3.6)) && !(s.step === 2 && gap > .8) && clear; down = go;
       s.walked = S.stroll(p, way, s.walked, go, dt, { pace: gap < .9 ? 1.42 : gap < 1.8 ? 1.28 : 1.05, off: aside });
-      if (!go) { if (s.step === 3 && s.walked >= LONG - .06) { laid = true; p.M.reach('lower'); soon(() => { p.M.carry(0); const q = A.at.last(1.9, 2.55); S.setDown(pots.own[1], q[0], 0, q[1], 1); S.life.clay(pots.own[1].position, .7); }, .74); p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; p.want = S.facing(p, LEDGE); return; } if (p.want === null) p.want = S.facing(p, [P.pos.x, P.pos.z]); }
+      if (!go) { if (s.step === 3 && s.walked >= LONG - .06) { laid = true; p.M.reach('lower'); soon(() => { p.M.carry(0); const r = p.root, x = r.position.x + Math.sin(r.rotation.y) * .47, z = r.position.z + Math.cos(r.rotation.y) * .47; S.setDown(pots.own[1], x, Math.max(0, world.groundAt(x, z, .3)), z, 1); S.life.clay(pots.own[1].position, .7); }, .74); p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; p.want = S.facing(p, LEDGE); return; } if (p.want === null) p.want = S.facing(p, [P.pos.x, P.pos.z]); }
       const k = Math.min(3, Math.floor(s.walked / LONG * 4.2)); if (k > said && s.walked > 4) { if (said >= 0 || k < 2) tell(SAY.walk[Math.max(0, k)], 5); said = k; }
     }
   },
