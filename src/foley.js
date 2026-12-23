@@ -9,7 +9,7 @@ const cues = {
 
 export function makeFoley(ctx, master, reverb, onReady) {
   let bank, requested = false, playing = 0, lastStep = -1;
-  let grove, stream, inCourt = false, flow = 0;
+  let grove, stream, inCourt = false, flow = 0, still = 0;
   const recent = new Map();
 
   function loop(name) {
@@ -30,7 +30,7 @@ export function makeFoley(ctx, master, reverb, onReady) {
     if (inCourt && !grove) grove = loop('grove');
     if (inCourt && flow > 0 && !stream) stream = loop('stream');
     const now = ctx.currentTime;
-    grove?.setTargetAtTime(inCourt ? .29 - .12 * flow : 0, now, .32);
+    grove?.setTargetAtTime(inCourt ? (.20 + .06 * flow) * (1 - still) : 0, now, still ? .5 : 1.2);
     stream?.setTargetAtTime(inCourt ? .47 * flow : 0, now, .32);
   }
 
@@ -53,11 +53,11 @@ export function makeFoley(ctx, master, reverb, onReady) {
 
   // A false result asks sound.js for the procedural version. A throttled
   // collision is handled silently so falling debris cannot flood the mixer.
-  function hit(name, volume, speed = 1, room = .12) {
+  function hit(name, volume, speed = 1, room = .12, wait = 0) {
     if (!bank) return false;
     const now = ctx.currentTime;
-    if (playing >= 10 || now - (recent.get(name) ?? -1) < .05) return true;
-    recent.set(name, now);
+    if (playing >= 14 || (!wait && now - (recent.get(name) ?? -1) < .05)) return true;
+    if (!wait) recent.set(name, now);
     const [offset, length] = cues[name];
     const src = ctx.createBufferSource(), gain = ctx.createGain();
     src.buffer = bank;
@@ -69,7 +69,7 @@ export function makeFoley(ctx, master, reverb, onReady) {
     gain.connect(send).connect(reverb);
     playing++;
     src.onended = () => { playing--; src.disconnect(); gain.disconnect(); send.disconnect(); };
-    src.start(now, offset, length);
+    src.start(now + wait, offset, length);
     return true;
   }
 
@@ -80,6 +80,7 @@ export function makeFoley(ctx, master, reverb, onReady) {
       if (Math.abs(flow - v) < .01 && v !== 0 && v !== 1) return;
       if (flow !== v) { flow = v; ambience(); }
     },
+    hush(v) { still = v; ambience(); },
     get ready() { return !!bank; },
     step(run) {
       lastStep = (lastStep + 1 + Math.floor(Math.random() * 3)) % 4;
