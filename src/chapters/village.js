@@ -19,7 +19,7 @@ const HOME = [2.02, .92], DOOR = { x: 5.0, z: 4.2 };
 
 export default {
   world: { grid: { cell: .42, nx: 104, nz: 190, ox: -14, oz: -36 }, rooms: [{ cell: .3, nx: 22, nz: 18, ox: 196.8, oz: -2.6 }], levels: [.9, .6, .575, .3, .26, .18, 0, -.18], shade: { x: 2, y: 0, z: 2, w: 36, h: 36 }, sun: [.66, .62, -.12], terrain, outside },
-  async build({ G, root, world, files, tick, later }) {
+  async build({ G, root, world, files, tick }) {
     const { E, V, P, ui, snd, state, hero, talk, opt } = G, me = () => state.village, w = o => say(o, opt), tell = (o, s = 4.5) => ui.say(w(o), s);
     const A = await buildVillage(root, G.art, files, tick, world); await tick('Calling the neighbours');
     const [lk, sr, kv] = await Promise.all(['lakshmi', 'suri', 'kavya'].map(n => loadPerson(n))), [lf, sf] = await Promise.all([loadPerson('lakshmi', lk), loadPerson('suri', sr)]);
@@ -39,6 +39,8 @@ export default {
 
     // ---------- state of the scene ----------
     let inside = false, fade = 1, film = null, fT = 0, stood = 0, busAt = 0, busV = 0, busy = false, said = -1, calledAt = -1, down = 0, eye = { x: 0, y: 0, z: 0 }, seenOut = false; const T = () => U.uTime.value;
+    // small delays run on the game's own clock, so they wait when the game waits and are forgotten on a new journey
+    const due = [], soon = (f, s) => due.push([T() + s, f]);
     const holding = () => me().step === 1, set = (m, x, y, z, r = 0) => { root.attach(m); m.position.set(x, y, z); m.rotation.set(0, r, 0); m.visible = true; };
     // both of her pots, wherever the story has them
     function layPots() {
@@ -54,23 +56,26 @@ export default {
     // ---------- conversations ----------
     // a framing that keeps both of them in the picture, from whichever side has room
     function frame(p) { const a = [P.pos.x, P.pos.z], b = [p.root.position.x, p.root.position.z], way1 = turn(a, b), y = (P.pos.y + p.root.position.y) / 2 + .74, // the panel covers the lower third, so they stand above it
-        at = [lerp(a[0], b[0], .56), y, lerp(a[1], b[1], .56)], free = q => { let k = 0; for (; k < 4.6; k += .3) if (world.solid(at[0] + Math.sin(q) * k, y + .3, at[2] + Math.cos(q) * k)) break; return k; }; const o = [1.02, -1.02].map(d => way1 + Math.PI + d), g = o.map(q => free(q) - Math.abs(wrap(q - V.C.yaw)) * .25), q = o[g[0] >= g[1] ? 0 : 1]; return [at, q, .09, Math.min(4.5, Math.max(2.6, free(q)))]; }
+        at = [lerp(a[0], b[0], .56), y + .14, lerp(a[1], b[1], .56)], free = q => { let k = 0; for (; k < 4.6; k += .3) if (world.solid(at[0] + Math.sin(q) * k, y + .3, at[2] + Math.cos(q) * k)) break; return k; }; const o = [1.02, -1.02].map(d => way1 + Math.PI + d), g = o.map(q => free(q) - Math.abs(wrap(q - V.C.yaw)) * .25), q = o[g[0] >= g[1] ? 0 : 1]; return [at, q, .09, Math.min(4.5, Math.max(2.6, free(q)))]; }
     function chat(key, p, does) { const s = me(), mem = s.said[key] ||= { at: null, asked: [] }; p.want = turn([p.root.position.x, p.root.position.z], [P.pos.x, P.pos.z]); P.look({ x: p.root.position.x, z: p.root.position.z }); talk.start(key, { talk: TALKS[key], names: NAMES, mem, does, hold: frame(p), closed: () => { p.want = null; if (key === 'pot' && me().step === 0) p.want = .75; V.behind(); } }); }
-    function help() { const s = me(); s.step = 1; s.walked = 0; lakshmi.disc.x = -99; hero.reach('pick'); lakshmi.M.reach('pick'); P.busy = 1.15; busy = true; const [a, b] = pots.own; later(() => { snd.clay(.6); hero.root.add(a); hero.carry(1); lakshmi.root.add(b); lakshmi.M.carry(1); P.cap = 1.5; busy = false; ui.goal(); G.save(); }, window.__still ? 0 : 560); ui.goal(); }
+    function help() { const s = me(); s.step = 1; s.walked = 0; lakshmi.disc.x = -99; hero.reach('pick'); lakshmi.M.reach('pick'); P.busy = 1.15; busy = true; const [a, b] = pots.own; soon(() => { snd.clay(.6); hero.root.add(a); hero.carry(1); lakshmi.root.add(b); lakshmi.M.carry(1); P.cap = 1.5; busy = false; ui.goal(); G.save(); }, .56); ui.goal(); }
     function drop(home) {
       const s = me(), a = pots.own[0]; hero.reach('pick'); P.busy = 1.0; hero.carry(0); P.cap = 0; busy = true; const x = home ? LEDGE[0] : P.pos.x + Math.sin(P.face) * .46, z = home ? LEDGE[1] : P.pos.z + Math.cos(P.face) * .46, y = home ? .06 : Math.max(-.18, world.groundAt(x, z, P.pos.y + .1));
-      s.step = home ? 3 : 2; s.pot = home ? null : [x, y, z]; later(() => { set(a, x, y, z, home ? .6 : P.face); snd.clay(1); snd.knock(.25); busy = false; if (home) { snd.memory(.04);  s.walked = Math.max(s.walked, LONG - 6); ui.newNote(); later(check, 900); } }, window.__still ? 0 : 420); if (!home) tell(SAY.drop, 3); ui.goal(); G.save();
+      s.step = home ? 3 : 2; s.pot = home ? null : [x, y, z]; soon(() => { set(a, x, y, z, home ? .6 : P.face); snd.clay(1); snd.knock(.25); busy = false; if (home) { snd.memory(.04);  s.walked = Math.max(s.walked, LONG - 6); ui.newNote(); soon(check, .9); } }, .42); if (!home) tell(SAY.drop, 3); ui.goal(); G.save();
     }
-    function lift() { const s = me(); s.step = 1; s.pot = null; hero.reach('pick'); P.busy = 1.0; busy = true; later(() => { hero.root.add(pots.own[0]); hero.carry(1); P.cap = 1.5; snd.clay(.6); busy = false; }, window.__still ? 0 : 480); ui.goal(); G.save(); }
+    function lift() { const s = me(); s.step = 1; s.pot = null; hero.reach('pick'); P.busy = 1.0; busy = true; soon(() => { hero.root.add(pots.own[0]); hero.carry(1); P.cap = 1.5; snd.clay(.6); busy = false; }, .48); ui.goal(); G.save(); }
     // when the pot is home and the notebook has been read, in either order, Kavya calls
-    function check() { const s = me(); if (s.step < 3 || !s.note || s.called || calledAt >= 0) return; calledAt = T() + (inside ? 0 : 1.6); ui.goal(); }
-    function call() { const s = me(); s.called = true; calledAt = -1; kavya.root.visible = true; kavya.stand(2.35, .575, -.95, turn([2.35, -.95], [P.pos.x < 100 ? P.pos.x : 3, P.pos.x < 100 ? P.pos.z : 4])); kavya.disc.x = 2.35; kavya.disc.z = -.95; tell(SAY.call, 5); snd.note(4, .05); ui.goal(); G.save(); }
+    // She is already standing there when he can next see the well, so she never appears out of the air.
+    const ready = () => { const s = me(); return s.step >= 3 && s.note && !s.called; };
+    function check() { ui.goal(); if (!ready() || inside) return; wait(); calledAt = T() + .9; }
+    function wait() { kavya.root.visible = true; kavya.stand(2.35, .575, -.95, turn([2.35, -.95], [2.6, 5])); kavya.disc.x = 2.35; kavya.disc.z = -.95; }
+    function call() { me().called = true; calledAt = -1; tell(SAY.call, 5); snd.note(4, .05); ui.goal(); G.save(); }
 
     // ---------- the blue door ----------
-    function through(to) { if (fade < 1) return; fade = 0; P.halt(); P.busy = .9; snd.creak(); later(() => { move(to); G.save(); ui.goal(); later(() => { fade = 1; }, 60); }, window.__still ? 0 : 520); }
-    function move(to) { inside = to; room.g.visible = to; if (to) { P.set(room.stand, Math.PI / 2 + .5); V.home(); Object.assign(V.C, { x: P.pos.x + ROOM.look[0], y: P.pos.y + ROOM.look[1], z: P.pos.z + ROOM.look[2], yaw: ROOM.yaw, pit: ROOM.pit, d: ROOM.dist }); } else { const q = A.at.raghava(-1.8, 3.9); P.set([q[0], world.groundAt(q[0], q[1], .9), q[1]], -Math.PI / 2); V.home(); V.behind(true); V.yaw = V.C.yaw = .30; } V.free = true; look(); }
+    function through(to) { if (fade < 1) return; fade = 0; P.halt(); P.busy = .9; snd.creak(); soon(() => { move(to); G.save(); ui.goal(); soon(() => { fade = 1; }, .05); }, .52); }
+    function move(to) { inside = to; room.g.visible = to; if (to) { P.set(room.stand, Math.PI / 2 + .5); V.home(); Object.assign(V.C, { x: P.pos.x + ROOM.look[0], y: P.pos.y + ROOM.look[1], z: P.pos.z + ROOM.look[2], yaw: ROOM.yaw, pit: ROOM.pit, d: ROOM.dist }); } else { const q = A.at.raghava(-1.8, 3.9); P.set([q[0], world.groundAt(q[0], q[1], .9), q[1]], -Math.PI / 2); V.home(); V.behind(true); V.yaw = V.C.yaw = .30; if (ready()) { wait(); calledAt = T() + 1.1; } } V.free = true; look(); }
     const look = () => { if (!inside) return; room.look(E.R, E.scene); };
-    function read() { talk.leaf(PAGE, () => { const s = me(), first = !s.note; s.note = true; if (first) { ui.newNote(); hero.tap(); later(() => snd.knocks(true), 480); } ui.goal(); G.save(); later(check, first ? 2400 : 100); }); }
+    function read() { talk.leaf(PAGE, () => { const s = me(), first = !s.note; s.note = true; if (first) { ui.newNote(); hero.tap(); soon(() => snd.knocks(true), .48); } ui.goal(); G.save(); soon(check, .1); }); }
     const once = (k, o) => () => { me().seen[k] = true; tell(o, 6); if (k === 'photo') ui.newNote(); G.save(); };
     function finish() { const s = me(); film = 'well'; fT = 0; s.done = true; ui.goal(); G.save(); snd.memory(.05); }
 
@@ -103,8 +108,8 @@ export default {
       folk: { lakshmi, suri, kavya, women, sit, keeper }, pots, bus, room, get inside() { return inside; }, get filming() { return !!film; }, get fade() { return fade; },
       settle() { }, thin(low) { A.neem.forEach(m => { m.count = Math.round(m.instanceMatrix.count * (low ? .55 : 1)); }); A.grass.visible = !low; A.stubble.count = Math.round(A.stubble.instanceMatrix.count * (low ? .45 : 1)); A.trees[1].visible = !low; sit[1].p.root.visible = women[1].root.visible = !low; },
       showAll() { const k = room.g.visible; room.g.visible = true; bus.g.visible = true; kavya.root.visible = true; dust.puff(0, 1, 3, 1, .1); return () => { room.g.visible = k; bus.g.visible = false; kavya.root.visible = me().called; }; },
-      reset() { inside = P.pos.x > 100; film = null; fade = 1; stood = 0; busy = false; said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; },
-      restore() { const at = state.at; inside = !!at && at[0] > 100; room.g.visible = inside; if (inside) look(); layPots(); placeFolk(); if (me().step >= 3 && me().note && !me().called) calledAt = T() + 2; },
+      reset() { due.length = 0; inside = P.pos.x > 100; film = null; fade = 1; stood = 0; busy = false; said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; },
+      restore() { const at = state.at; inside = !!at && at[0] > 100; room.g.visible = inside; if (inside) look(); layPots(); placeFolk(); if (ready() && !inside) { wait(); calledAt = T() + 1.5; } },
       resume(first) { if (inside) { V.home(); } if (me().arrived) return false; arrive(); return true; }, welcome(first) { if (first) return; },
       goal() { const s = me(), g = s.done ? 'done' : s.called ? 'well' : s.step === 1 ? 'carry' : s.step === 2 ? 'lift' : inside && !s.note ? 'desk' : s.step >= 3 ? (s.note ? 'out' : 'door') : s.note ? 'pot' : 'both'; return { title: 'Homecoming', text: w(GOALS[g]), done: s.done }; },
       journal(addNote, signs, [head, body]) { const s = me(); if (s.note) addNote(head, body, d => { const i = new Image(); i.src = 'assets/notebook.webp'; i.alt = 'A pencil drawing of three round stones in a court, with three crooked dots beneath'; i.className = 'sketch'; d.prepend(i); }); if (s.step >= 3) addNote(w(JOURNAL.pot[0]), w(JOURNAL.pot[1])); if (s.seen.photo) addNote(w(JOURNAL.photo[0]), w(JOURNAL.photo[1])); return ''; },
@@ -117,6 +122,7 @@ export default {
         if (film === 'well' && !paused) { fT += dt; if (fT > 2.8) { film = null; $level(); } }
       },
       step(dt, t) {
+        for (let i = due.length - 1; i >= 0; i--) if (t >= due[i][0]) { const [, f] = due.splice(i, 1)[0]; f(); }
         inside ? indoors(E.sun, E.PU, room, t) : daylight(E.sun, E.PU, E.shafts); if (!inside) { air.step(t); drive(dt); dust.step(dt, E.H * E.q); } hands();
         if (calledAt >= 0 && t > calledAt && !talk.on && !film && fade === 1 && !inside) call();
         stood = P.speed < .15 && !P.air ? stood + dt : 0; if (G.playing && !inside) guide(dt);
@@ -135,7 +141,7 @@ export default {
     function guide(dt) {
       const s = me(); if (s.step < 1 || (s.step > 2 && s.walked > LONG - .06) || busy || talk.on) return; const his = along(P.pos.x, P.pos.z), gap = s.walked - his, go = s.walked < LONG - .05 && (s.step === 3 || gap < 2.4 || (down && gap < 3.6)) && !(s.step === 2 && gap > .8) && !(() => { const q = onWay(Math.min(LONG, s.walked + .45)); return Math.hypot(q[0] - P.pos.x, q[1] - P.pos.z) < .5; })(); down = go ? 1 : 0; const p = lakshmi, u0 = s.walked;
       if (go) { p.pace = Math.min(gap < .9 ? 1.85 : gap < 1.8 ? 1.5 : 1.12, (p.pace || 0) + dt * 1.8); s.walked = Math.min(LONG, s.walked + p.pace * dt); const q = onWay(s.walked), f = onWay(Math.min(LONG, s.walked + .5)), a = turn(q, f); p.root.position.x = q[0]; p.root.position.z = q[1]; const g = world.groundAt(q[0], q[1], p.root.position.y + .3), y = p.root.position.y; p.root.position.y = y + clamp((g < -90 ? y : g) - y, -2.2 * dt, 2.2 * dt); if (s.walked < LONG - .3) p.root.rotation.y += clamp(wrap(a - p.root.rotation.y) * 5, -2.6, 2.6) * dt; p.want = null; }
-      else { p.pace = 0; if (s.step === 3 && s.walked >= LONG - .06) { p.M.carry(0); p.M.reach('pick'); later(() => { const q = A.at.last(1.9, 2.55); set(pots.own[1], q[0], 0, q[1], 1); snd.clay(.5); }, window.__still ? 0 : 380); p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; p.want = turn([p.root.position.x, p.root.position.z], LEDGE); return; } if (p.want === null) p.want = turn([p.root.position.x, p.root.position.z], [P.pos.x, P.pos.z]); }
+      else { p.pace = 0; if (s.step === 3 && s.walked >= LONG - .06) { p.M.carry(0); p.M.reach('pick'); soon(() => { const q = A.at.last(1.9, 2.55); set(pots.own[1], q[0], 0, q[1], 1); snd.clay(.5); }, .38); p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; p.want = turn([p.root.position.x, p.root.position.z], LEDGE); return; } if (p.want === null) p.want = turn([p.root.position.x, p.root.position.z], [P.pos.x, P.pos.z]); }
       const k = Math.min(3, Math.floor(s.walked / LONG * 4.2)); if (k > said && s.walked > 4) { if (said >= 0 || k < 2) tell(SAY.walk[Math.max(0, k)], 5); said = k; } void u0;
     }
   },

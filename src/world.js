@@ -14,6 +14,8 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
   function blocked(x, z, y, R = .3) {
     for (const b of walls) if (y + 1.4 > b.y0 && y + .2 < b.y1 && x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R) return true;
     for (const b of blocks) if (y + 1.4 > b.y0 && y + .2 < b.y1 && turned(b, x, z, R)) return true;
+    // a raised floor is a wall until he is high enough to step on it, unless a lower stair is there to help
+    for (const b of pads) if (b.turn && b.t > y + .45 && b.t < y + 1.7 && turned(b.turn, x, z, R * .5) && groundAt(x, z, y) < y + .1) return true;
     if (outside?.(x, z)) return true;
     for (const d of discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r + R) ** 2) return true;
     return groundAt(x, z, y) < y - .62;

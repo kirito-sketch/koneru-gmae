@@ -5,7 +5,7 @@ import { makeBody, PACE } from './vinay/body.js';
 
 export function makePlayer(G) {
   const { hero, snd } = G, pos = new THREE.Vector3(), vel = new THREE.Vector3(), old = new THREE.Vector3(), v3 = new THREE.Vector3();
-  const body = makeBody(pos); let stuck = 0, shown = '';
+  const body = makeBody(pos); let stuck = 0, again = 0, shown = '';
   // the ring where he was told to go
   const mark = new THREE.Mesh(new THREE.RingGeometry(.2, .27, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7), transparent: true, depthWrite: false })); mark.visible = false; mark.layers.set(1); mark.userData.t = 0; G.E.scene.add(mark);
   const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
@@ -14,7 +14,7 @@ export function makePlayer(G) {
     pos, vel, key: {}, stick: null, jump: 0, busy: 0, path: [], after: null, near: null, mark, cap: 0, // cap: the fastest he can go with his hands full
     get face() { return body.face; }, set face(a) { body.face = a; }, get speed() { return body.speed; }, get air() { return body.air; }, get steered() { return P.stick || P.path.length || KEYS.some(k => P.key[k]); },
     halt() { P.path = []; }, look(t) { P.face = Math.atan2(t.x - pos.x, t.z - pos.z); },
-    route(x, z) { P.path = G.chapter.world.route(pos, x, z); },
+    route(x, z) { again = 2; P.goal = [x, z]; P.path = G.chapter.world.route(pos, x, z); },
     // put him somewhere at once
     set([x, y, z], face) { pos.set(x, y, z); P.face = face; body.still(); hero.reset(); },
     stand(x, y, z, a) { pos.set(x, y, z); P.face = a; body.still(); P.path = []; P.after = null; hero.root.rotation.y = a; hero.root.position.copy(pos); hero.reset(); },
@@ -34,7 +34,7 @@ export function makePlayer(G) {
         if (P.cap) { want = Math.min(want, P.cap); P.jump = 0; } if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
       }
       body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked });
-      if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { P.path = []; stuck = 0; } } else stuck = 0;
+      if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { stuck = 0; P.path = again-- > 0 && P.goal ? world.route(pos, ...P.goal) : []; } } // held up by a corner: look for the way once more else stuck = 0;
       if (body.landed) { hero.land(body.landed); phys.puff(pos.x, pos.y + .05, pos.z, 8, 0xcbb59a, .8, .25, .1); }
       vel.copy(pos).sub(old).divideScalar(Math.max(dt, .001)); if (vel.length() > 12) vel.set(0, 0, 0);
       const root = hero.root; root.position.copy(pos); root.rotation.y = P.face; root.updateMatrixWorld();
