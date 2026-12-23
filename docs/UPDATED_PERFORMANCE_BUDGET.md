@@ -13,7 +13,7 @@ Drawn by the real game at 1280 x 720. Triangles include the moving shadows, whic
 | In the lane | 43, 130,755 | 48, 62,037 | 47, 134,879 | 52, 87,929 |
 | Last house, looking back | 96, **176,031** | 98, **134,984** | 102, 185,355 | 104, 182,908 |
 | Raghava's room | 47, 48,291 | 51, 44,919 | 49, 52,411 | 53, 49,053 |
-| The stone fork (Level 2) | | 89, 118,582 | | 94, 160,415 |
+| The stone fork (Level 2) | | 85, 103,357 | | 90, 145,190 |
 
 **Every Low view is now under 150,000 triangles and 100 draw calls**, with Level 2 and the fuller Vinay added. What made the difference:
 
@@ -46,7 +46,7 @@ Drawn by the real game at 1280 x 720. Triangles include the moving shadows, whic
 | --- | ---: |
 | Prototype, first visit ever | 17.9 s |
 | This version before the change, a third of the files already in the browser | 11.6 s |
-| After the change, similar share already in the browser | **4.1 s** |
+| After the change, a similar share, then half of them, already in the browser | **4.1 s, 2.9 s** |
 | Second visit before, now | 2.1 s, **1.4 s** |
 
 A completely empty first visit of the new version has not been measured on the Mac, because its browser had already kept part of the files. Shaders take 0.1 to 0.2 s there, building the village 0.1 to 0.2 s, so nothing but the network is left to gain.
