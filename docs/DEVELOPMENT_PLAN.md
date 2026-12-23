@@ -1,6 +1,10 @@
 # Development plan
 
-Phase 0 report. Nothing in the game has changed. Phase 1 starts after approval.
+**Status:** Phase 1 (step 1 in section 5) is built on `development` and waiting for review. `main` still holds the earlier game. The next step is the chapter system. Sections 1 to 4 describe the game before Phase 1.
+
+Phase 1 delivered: the dry tank and the river's return, the new puppet opening with recorded narration in English and Telugu, the notebook arrival, new leaves, shrine and hall memory, Wanderer hints, the lever as the only test, the inscription and Nerali's name, her brief reflection, the three knocks, six closing cards, version 2 saves, the sound branch, and a lighter court.
+
+Still open from Phase 1: phone speed, a listen to the narration by a person, and Low at 150,000 triangles.
 
 Read for this plan: all 32 pages of the game bible, the captions file, the manifest, all 20 reference sheets (each checked against its checksum), and every file in `src/`, `tools/`, `index.html` and `style.css`.
 

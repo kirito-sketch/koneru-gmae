@@ -1,6 +1,42 @@
 # Performance budget
 
-## Baseline
+## After Phase 1
+
+Apple M4, 1654 x 891 window, High, through the hosted preview.
+
+| | Before | After Phase 1 |
+| --- | ---: | ---: |
+| One frame, court (`#parts`) | 6.6 ms at scale 1.22 | 6.6 ms at scale 1.26, and 5.8 ms at 1.06 in a second run |
+| Slow frames, over 25 ms (`#record`) | 0 in one minute | 0 in two minutes, including the whole ending |
+| Longest gap | 19 ms | 18 ms |
+| Triangles, High | 360,400 to 424,200 | 229,300 to 271,600 |
+| Triangles, Low | the same as High | 158,300 to 195,300 |
+| First visit, own files | 5.5 MB | 5.0 MB with sound and one narration |
+
+The game scale is picked while loading and differs a little from run to run, so compare frame times together with their scale.
+
+| View, 1280 x 720 | Before | High | Low | Draw calls, High / Low |
+| --- | ---: | ---: | ---: | ---: |
+| Arrival | 416,500 | 266,700 | 192,600 | 97 / 95 |
+| Shrine | 360,400 | 229,300 | 158,300 | 90 / 88 |
+| Gate and lever | 410,300 | 264,500 | 187,700 | 99 / 97 |
+| Pillars | 424,200 | 271,600 | 195,300 | 123 / 121 |
+| Hall | 367,500 | 241,400 | 167,400 | 98 / 96 |
+
+Counted in the dry court. After the river returns, High adds up to 5 draw calls and almost no triangles.
+
+What changed:
+
+1. Faces that no playable camera can see are left out (`tools/cull/cull.py`). Stone went from 142,700 to 108,400 faces, the banyan from 19,300 to 10,600.
+2. Stone is split into areas, so what is behind the camera is skipped.
+3. Vinay has 12,500 triangles, down from 26,000. Flat ground has fewer cuts.
+4. Low uses plain blocks and draws the worn joints in the shader instead.
+5. Everything is sent to the graphics chip while loading. Before this, the first wide evening view caused a 66 ms stutter.
+
+**Low is still above its 150,000 target.** The rest is mostly plants, pots and carved figures. Cutting those is visible, so it should wait for phone numbers. **Phones are still not measured.**
+
+
+## Baseline, before Phase 1
 
 ### Speed, Apple M4 laptop, 1654 x 947 window, High
 
@@ -14,7 +50,7 @@
 
 These were measured on version `a0d709d`. The game code has not changed since, only documents.
 
-**Not measured: any phone or mid-range laptop.** This is the largest unknown in the plan. Please run `#record` and `#parts` on a phone before Phase 1 ends.
+**Not measured: any phone or mid-range laptop.** This is the largest unknown in the plan. Please run `#record` and `#parts` on a phone.
 
 ### What is drawn, by view
 
@@ -69,7 +105,7 @@ Shared textures take about 82 MB of graphics memory, which matters on phones.
 
 On the M4, no view should go above 11 ms. That leaves room for slower machines.
 
-**The Low target is not met today.** Low only reduces resolution and light shafts, and still draws about 420,000 triangles. A real Low tier needs:
+**The Low triangle target is not met yet.** See the top of this page. The original list, of which 1 to 3 are done in part:
 
 1. Ground from 64,000 to about 6,000 triangles
 2. Plain blocks in place of bevelled ones beyond arm's reach
@@ -114,3 +150,5 @@ Run `#record` and `#parts` before and after each step, on the same machine and w
 | Date | Version | Machine | Frame | Slow frames | Notes |
 | --- | --- | --- | ---: | ---: | --- |
 | 2026-12-23 | `a0d709d` | Apple M4 | 6.6 ms | 0 | Baseline |
+| 2026-12-23 | Phase 1, first run | Apple M4 | 6.6 ms | 2 | 66 ms stutter as evening fell |
+| 2026-12-23 | Phase 1, final | Apple M4 | 5.8 ms | 0 | Stutter fixed. Scale 1.06 in `#parts`, 1.26 in `#record` |

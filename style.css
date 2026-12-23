@@ -71,3 +71,18 @@ body::after{content:"";position:fixed;inset:0;z-index:4;background:rgba(6,4,2,.5
 @media(max-height:560px){.logo img{width:220px}.item{font-size:23px;padding-block:3px;min-height:40px}#menu{gap:12px}.panel{padding-block:18px 14px}.panel hr{margin:6px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(min-width:1000px){.loaded:not(.play) .panel{left:62%}}
+
+/* grandfather's last page */
+#page{position:fixed;inset:0;z-index:7;background:#b9a27c;opacity:0;visibility:hidden;transition:opacity 1.5s,visibility 0s 1.5s;overflow:hidden}.page #page{opacity:1;visibility:visible;transition:opacity .9s}
+#page img{position:absolute;left:50%;top:50%;height:100%;min-width:100%;object-fit:cover;transform:translate(-50%,-50%)}
+#ptxt{position:absolute;left:0;right:0;bottom:0;padding:120px 24px max(84px,11vh);text-align:center;color:#2c1c10;font-size:clamp(20px,2.3vw,31px);line-height:1.34;background:linear-gradient(0deg,rgba(214,190,146,.97) 34%,rgba(214,190,146,.86) 62%,transparent)}
+#ptxt p{margin:.12em auto;max-width:34em;opacity:0;text-wrap:balance}.page #ptxt p{animation:ink 1.3s 1.0s both}.page #ptxt p:nth-child(2){animation-delay:3.8s}.page #ptxt p:nth-child(3){animation-delay:6.4s}@keyframes ink{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+#turn{position:absolute;right:clamp(18px,3vw,48px);bottom:clamp(18px,3vh,36px);color:#2c1c10}#turn kbd{background:#2c1c10;color:#f2e4c6}
+/* story cards over the returning water */
+#beat{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:90px 24px max(34px,6vh);display:none;justify-items:center;gap:14px;text-align:center;pointer-events:none;background:linear-gradient(0deg,rgba(8,5,3,.74),rgba(8,5,3,.42) 52%,transparent)}#beat.skip,#beat.on{display:grid}#beat.skip{background:none}
+#btext{margin:0;max-width:25em;font-size:clamp(24px,2.9vw,40px);line-height:1.25;color:#f6f1e6;text-shadow:0 2px 14px #000a;text-wrap:balance;min-height:1.25em}#beat.on #btext{animation:rise .9s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#beat .key{pointer-events:auto;opacity:0;transition:opacity .5s}#beat.go .key,#beat.skip .key{opacity:1}#beat .co,#beat.skip .sk{display:none}#beat .co{display:inline}#beat .sk{display:none}#beat.skip .co{display:none}#beat.skip .sk{display:inline}#beat.skip{justify-items:end}
+#dots{display:none;gap:15px;height:22px;align-items:center}#dots.on{display:flex}#dots i{width:13px;height:12px;border-radius:52% 46% 55% 44%;border:2px solid rgba(246,241,230,.55);transition:background .2s,box-shadow .4s,border-color .2s}#dots i:nth-child(2){transform:translateY(5px) rotate(20deg)}#dots i:nth-child(3){transform:translateY(-3px)}#dots .a{background:#7fe6f0;border-color:#7fe6f0;box-shadow:0 0 16px #58d8ea}#dots .b{background:#ffc46a;border-color:#ffc46a;box-shadow:0 0 16px #ffb04a}
+.film .hud,.film #prompt,.film #say{opacity:0!important;visibility:hidden!important}
+#mNote,#paceWarn{font-size:16px;opacity:.85;max-width:24em;margin:0}#notes .sketch{width:100%;height:auto;border-radius:3px;margin:0 0 8px;display:block}
+@media(max-width:760px){#page img{height:72%;top:0;transform:translate(-50%,0)}#ptxt{top:60%;padding:40px 22px 84px;background:linear-gradient(0deg,#d6be92 82%,transparent)}#btext{font-size:23px}}
