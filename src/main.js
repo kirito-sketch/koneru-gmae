@@ -6,10 +6,8 @@ import { makeWorld } from './world.js';
 import { makeHero } from './hero.js';
 import { makeSound } from './sound.js';
 import { makeVoice } from './voice.js';
-import { makeStory } from './story.js';
 import { makeCamera } from './camera.js';
 import { makePlayer } from './player.js';
-import { makeOpening } from './opening.js';
 import { makeInput } from './input.js';
 import { makeUI } from './ui.js';
 import { makeTalk } from './talk.js';
@@ -43,6 +41,7 @@ let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shar
 G.mark('files'); bar(.45, 'Waking the explorer'); await breathe(); const hero = G.hero = await makeHero(); E.scene.add(hero.root); E.shade.moving(hero.root);
 // the shadow play belongs to Level 3. Until that is built it only runs in the first prototype
 const quiet = { telling: false, reading: false, begin() { }, end() { }, arrive() { }, step() { }, seek() { }, at() { }, prepare: async () => { } };
+const [{ makeStory } = {}, { makeOpening } = {}] = classic ? await Promise.all([import('./story.js'), import('./opening.js')]) : [];
 const story = G.story = classic ? makeStory($('puppets'), art.pup, art) : null, ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = classic ? makeOpening(G) : quiet, talk = G.talk = makeTalk(G); makeInput(G);
 G.mark('hero'); const kept = new Set([art.plants, art.carve, art.bump]);
 
@@ -145,7 +144,7 @@ function loop(now) {
 if (saved) Object.assign(state, saved); ui.options(); $('mNote').hidden = storage;
 await enter(first, (await coming[0]).default, coming[2]); coming = null; menu(!!saved); $('mCourt').dataset.old = older() ? 1 : '';
 await opening.prepare(breathe); if (!window.__still) await E.measure(breathe); G.mark('measured');
-step(.016); E.draw(); bar(1, 'Ready'); await wait(window.__still ? 0 : 650);
+step(.016); E.draw(); bar(1, 'Ready'); await wait(window.__still ? 0 : 260);
 
 // for the timing pages, the tools in tools/, and tests
 const get = o => Object.defineProperties({}, Object.fromEntries(Object.entries(o).map(([k, f]) => [k, { get: f, enumerable: true }])));
