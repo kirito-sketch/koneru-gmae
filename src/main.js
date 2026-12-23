@@ -32,7 +32,8 @@ loading();
 const snd = makeSound(), voice = makeVoice(snd), state = fresh('wander'), art = {}; snd.set(opt.sound); if (!voice.names.includes(opt.voice)) opt.voice = 'English';
 const G = {
   $, body, opt, touch, snd, voice, state, art, chapter: null, took: {}, playing: false, moving: false, calm: () => opt.motion === 'Reduced',
-  save() { state.at = P.pos.toArray(); writeSave(state); }, play, travel, step,
+  // where he stands always belongs to the chapter he stands in, whether he is playing or on the title screen
+  place() { state.at = state.spots[G.chapter.id] = P.pos.toArray(); }, save() { G.place(); writeSave(state); }, play, travel, step,
 };
 const E = G.E = makeEngine(G), { PU } = E, V = G.V = makeCamera(G), saved = readSave(), first = chapter(saved?.chapter);
 let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shared(art), ...coming[1]]), coming[0]]);
@@ -65,8 +66,8 @@ function load(d) { if (!d) return; Object.assign(state, d); arrange(); }
 // Go to another chapter. Its files arrive first, so a failed download leaves him standing where he was.
 async function travel(id, then = play) {
   if (G.moving) return; const def = chapter(id); if (def.id === G.chapter.id) { then(); return; }
-  G.moving = true; const was = G.playing, t0 = performance.now(); if (was) G.save(); G.playing = false; ui.shut(); ui.quiet(); snd.court(false); body.remove('loaded', 'play', 'film'); loading(); await wait(window.__still ? 0 : 480);
-  try { const [jobs, files] = own(def), module = await Promise.all([def.load(), fetching(jobs)]).then(([m]) => m.default); if (was) state.spots[state.chapter] = state.at; leave(); state.chapter = def.id; state.at = state.spots[def.id] || null; await enter(def, module, files); if (!window.__still) await E.measure(breathe); }
+  G.moving = true; const was = G.playing, t0 = performance.now(); was ? G.save() : G.place(); G.playing = false; ui.shut(); ui.quiet(); snd.court(false); body.remove('loaded', 'play', 'film'); loading(); await wait(window.__still ? 0 : 480);
+  try { const [jobs, files] = own(def), module = await Promise.all([def.load(), fetching(jobs)]).then(([m]) => m.default); leave(); state.chapter = def.id; state.at = state.spots[def.id] || null; await enter(def, module, files); if (!window.__still) await E.measure(breathe); }
   catch (e) { if (here) { console.warn('Koneru could not open the chapter.', e); G.moving = false; body.add('loaded'); if (was) play(); ui.say('That place could not be reached. Check your connection, then try again or reload the page.', 6); return; } throw e; }
   G.took[def.id] = performance.now() - t0; bar(1, 'Ready'); await wait(window.__still ? 0 : 350); G.moving = false; last = performance.now(); body.add('loaded'); then();
 }

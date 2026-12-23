@@ -3,11 +3,11 @@ import { CHAPTERS } from './chapters/index.js';
 const KEY = 'koneru.save';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-// timing pages and the chapter test must never touch a player's progress
-const testing = /^#(record|parts|rooms)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+// timing, test and review pages must never touch a player's progress
+const testing = /^#(record|parts|rooms|intro|animations)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 export const options = { get: () => read('koneru.options'), set: v => write('koneru.options', v) };
 
-// { v, mode, chapter: where he is, at: his position there, spots: where he stood in the others, <chapter id>: its progress }
+// { v, mode, chapter: where he is, at: his position there, spots: his position in every chapter he has entered, <chapter id>: its progress }
 export const fresh = mode => ({ v: 2, mode: mode === 'seek' ? 'seek' : 'wander', chapter: CHAPTERS[0].id, at: null, spots: {}, ...Object.fromEntries(CHAPTERS.map(c => [c.id, c.fresh()])) });
 const spot = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) ? p : null, plain = v => v && typeof v === 'object' && !Array.isArray(v);
 
@@ -19,6 +19,7 @@ export function clean(d) { // anything odd in a save falls back to a safe value 
   }
   const n = fresh(d.mode), known = CHAPTERS.some(c => c.id === d.chapter); if (known) { n.chapter = d.chapter; n.at = spot(d.at); }
   for (const c of CHAPTERS) { if (plain(d[c.id])) n[c.id] = c.clean(d[c.id]); const s = plain(d.spots) && spot(d.spots[c.id]); if (s) n.spots[c.id] = s; }
+  if (n.at) n.spots[n.chapter] = n.at; // saves made before spots existed only have this one
   // progress in a chapter this version does not know is carried along untouched
   for (const k in d) if (!(k in n) && plain(d[k])) n[k] = d[k]; return n;
 }
