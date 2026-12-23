@@ -79,7 +79,7 @@ The PNG sheets are visual references. The game loads its runtime assets from [as
 
 ## Inside the game
 
-The court is built in JavaScript, stone by stone. Bounced sunlight is calculated in advance, while the moving shadows and water respond as you play. The browser synthesizes the sounds of birds, footsteps, splashes and a bamboo flute in raga Mohana.
+The court is built in JavaScript, stone by stone. Bounced sunlight is calculated in advance, while the moving shadows and water respond as you play. The browser synthesizes the birds, drums and a bamboo flute in raga Mohana. [Recorded sounds](assets/audio/README.md) bring the footsteps, bells and flowing water to life. A single 319 KiB audio file loads after a player gesture with sound enabled. If the file is unavailable, the procedural effects take over.
 
 <details>
 <summary><strong>Find your way around the source</strong></summary>
@@ -94,7 +94,7 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Shadows, light shafts, bloom and colour | [shadow.js](src/shadow.js) · [post.js](src/post.js) |
 | Pots, stones, crates, bells and splashes | [physics.js](src/physics.js) |
 | Explorer mesh and movement | [hero-mesh.js](src/hero-mesh.js) · [hero.js](src/hero.js) |
-| Procedural sound and music | [sound.js](src/sound.js) |
+| Sound and music | [sound.js](src/sound.js) · [foley.js](src/foley.js) |
 | Frame timing and effect costs | [bench.js](src/bench.js) |
 
 </details>
