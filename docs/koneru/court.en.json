@@ -1,0 +1,69 @@
+{
+  "opening": [
+    {
+      "start": 0,
+      "end": 7,
+      "caption": "A river walked into a boy king’s court, her hair dripping wet.",
+      "puppetNote": "Her hair trails across the screen. The boy’s bare feet swing above the floor."
+    },
+    {
+      "start": 7,
+      "end": 14,
+      "caption": "“Build me a house with steps,” she said, “and I will stay.”",
+      "puppetNote": "She lowers her palm. The boy steps down from the throne and takes her hand."
+    },
+    {
+      "start": 14,
+      "end": 21,
+      "caption": "Aadhirai cut the steps and carved the woman’s name above the gate.",
+      "puppetNote": "A chisel rises. Three landings unfold. Keep the letters behind a wash of light."
+    },
+    {
+      "start": 21,
+      "end": 28,
+      "caption": "For a hundred years, no well in the kingdom ran dry.",
+      "puppetNote": "A row of pots passes. The crown stays still as the boy becomes an old man."
+    },
+    {
+      "start": 28,
+      "end": 35,
+      "caption": "Then the king had his own name carved over hers.",
+      "puppetNote": "His hand points. A sun covers the lettering. The hammer falls once."
+    },
+    {
+      "start": 35,
+      "end": 43,
+      "caption": "That night she left. By morning, everyone had forgotten her name.",
+      "puppetNote": "Her silhouette slips away. The last pool of blue shrinks to the hall basin."
+    }
+  ],
+  "arrival": "Grandfather and I had a signal. Three taps meant “I can hear you.” He vanished twenty years ago. Kavya found the steps he drew. Our well is dry. We leave at dusk.",
+  "palmLeaves": [
+    {
+      "title": "The bargain",
+      "text": "“How many steps?” asked the boy king. “Enough for a child to reach me in May.” She stayed until the last pot was full. Only then would she eat."
+    },
+    {
+      "title": "The builder",
+      "text": "Aadhirai cut three stones that could turn. “What if we forget her letters?” Kandan asked. “Then remember how she came, where she rested and who kept watch.”"
+    },
+    {
+      "title": "The forgetting",
+      "text": "The king put his name over hers. The steps were dry by morning. Nobody could remember her name. Nobody would say his."
+    }
+  ],
+  "shrine": "She comes as running water. She rests as a flower. Who keeps watch with a lion’s body?",
+  "memory": "Over the first arch, a river ran. A lotus opened over the next. On the last, the yali kept watch.",
+  "ending": [
+    "She came back.",
+    "Water filled the cuts beneath the king’s name.",
+    "Nerali. She who waits for the last pot.",
+    "Three knocks on the gate. Vinay tapped back.",
+    "By evening a girl from the village will hear the water and come to see.",
+    "Halfway up, there’s a step where she can rest."
+  ],
+  "wandererHints": [
+    "The lamps are still burning by the shrine.",
+    "Face the gate. Read the arches from left to right."
+  ]
+}
