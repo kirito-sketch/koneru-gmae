@@ -68,7 +68,7 @@ AN, KN = (102, 734), (134, 622); sh = piece('shin', KN); sh.paint(SKIN, capsule(
 ft = piece('foot', AN); ft.paint(SKIN, disc(AN[0] + 2, AN[1] - 4, 15.5)); ft.paint(im, fig * area([(76, 714), (92, 708), (112, 716), (122, 730), (128, 746), (134, 756), (150, 766), (166, 780), (160, 794), (140, 796), (112, 784), (80, 774), (64, 764), (68, 744), (74, 730)])); ft.edge(2.6)
 
 # bone: parent, piece, where it is pinned on the parent, drawing order, size
-RIG = dict(skirt=(None, 'skirt', None, 5, 1), shin=('skirt', 'shin', KN, 2, 1), foot=('shin', 'foot', AN, 3, 1), torso=('skirt', 'torso', WAIST, 8, 1), hairBack=('head', 'hairBack', (196, 150), 1, 1), hair=('head', 'hair', (178, 142), 4, 1), head=('torso', 'head', NECK, 7, 1), lid=('head', 'lid', (280, 98), 7.5, 1),
+RIG = dict(skirt=(None, 'skirt', None, 5, 1), shin=('skirt', 'shin', KN, 2, 1), foot=('shin', 'foot', AN, 3, 1), shinFar=('skirt', 'shin', (262, 622), .2, 1), footFar=('shinFar', 'foot', AN, .4, 1), torso=('skirt', 'torso', WAIST, 8, 1), hairBack=('head', 'hairBack', (196, 150), 1, 1), hair=('head', 'hair', (178, 142), 4, 1), head=('torso', 'head', NECK, 7, 1), lid=('head', 'lid', (280, 98), 7.5, 1),
     farUpper=('torso', 'farUpper', FS, 6, 1), farLower=('farUpper', 'farLower', FE, 6.5, 1), handPot=('farLower', 'handPot', FW, 9, 1), armUpper=('torso', 'armUpper', SH, 10, 1), armLower=('armUpper', 'armLower', EL, 11, 1))
 ROOT = (90, 10)
 POSES = [dict(lid='off'), dict(lid='off', armUpper=-55, armLower=-70, torso=3, head=-4, hair=4, hairBack=7, farUpper=4, farLower=-6, handPot=2, shin=-14, foot=8), dict(armUpper=-20, armLower=-95, torso=6, head=8, hair=-6, hairBack=-10, shin=10, foot=-6, farUpper=-6, handPot=0)]

@@ -4,6 +4,8 @@ export default {"nerali": {"file": "assets/puppets/nerali.webp", "pieces": {"ski
   "bones": {"skirt": {"parent": null, "art": "skirt", "at": [0, 0], "z": 5, "size": 1},
   "shin": {"parent": "skirt", "art": "shin", "at": [-118, 300], "z": 2, "size": 1},
   "foot": {"parent": "shin", "art": "foot", "at": [-32, 112], "z": 3, "size": 1},
+  "shinFar": {"parent": "skirt", "art": "shin", "at": [10, 300], "z": 0.2, "size": 1},
+  "footFar": {"parent": "shinFar", "art": "foot", "at": [-32, 112], "z": 0.4, "size": 1},
   "torso": {"parent": "skirt", "art": "torso", "at": [0, 0], "z": 8, "size": 1},
   "hairBack": {"parent": "head", "art": "hairBack", "at": [-54, -34], "z": 1, "size": 1},
   "hair": {"parent": "head", "art": "hair", "at": [-72, -42], "z": 4, "size": 1},

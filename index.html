@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23100c08'/%3E%3Cpath d='M16 5c4 6 4 12 0 18-4-6-4-12 0-18zM6 12c5 1 8 5 9 11-6-1-9-5-9-11zm20 0c-5 1-8 5-9 11 6-1 9-5 9-11z' fill='%23f2b84b'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="assets/logo.webp">
+<link rel="modulepreload" href="src/main.js">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
 </head>
@@ -74,6 +75,6 @@
 <section id="page" aria-label="Grandfather’s notebook"><img src="assets/notebook.webp" alt="A pencil drawing of three round stones in a dry court. Underneath, three crooked dots." decoding="async"><div id="ptxt" role="status"><p></p><p></p><p></p></div><button class="key" id="turn" data-do="turn"><kbd>Enter</kbd>Continue</button></section>
 <section id="beat" aria-label="The river returns"><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="btext" role="status"></p><button class="key" data-do="beat"><kbd>Enter</kbd><span class="sk">Skip</span><span class="co">Continue</span></button></section>
 <section id="tale" aria-label="The story"><canvas id="puppets"></canvas><p id="line" role="status"></p><button class="key" id="skip" data-do="skip"><kbd>Enter</kbd>Skip</button></section>
-<script type="module" src="src/main.js"></script>
+<script type="module">import({ '#intro': './src/review/intro.js', '#animations': './src/review/animations.js' }[location.hash] || './src/main.js'); addEventListener('hashchange', () => location.reload());</script>
 </body>
 </html>
