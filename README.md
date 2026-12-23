@@ -58,6 +58,8 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 **Playable today** · Explore the Stepwell Court, watch the narrated shadow play, find three optional manuscripts and solve the pillar puzzle. Stay to explore after the river returns.
 
+**Level 1 prototype** · The game now opens in Velaneri: the bus leaves, Lakshmi Amma has two pots, and grandfather's door is blue. See the [campaign plan](docs/CAMPAIGN_DEVELOPMENT_PLAN.md). The Stepwell Court is on the title screen and at `#court`.
+
 **Campaign 2.0** · The proposed adventure begins in Velaneri. Vinay carries water to the last house, learns the legend of a forgotten river and follows a dry channel into the forest. The court becomes Level 5 of 15. The new village and later locations still need building.
 
 [Read the illustrated game bible](docs/KONERU-Game-Bible.pdf) · [Browse the art and models](docs/koneru/) · [Development handoff](docs/koneru/CLAUDE-HANDOFF.md)
@@ -95,6 +97,8 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Start-up and moving between chapters | [main.js](src/main.js) · [files.js](src/files.js) |
 | Renderer, quality and clean-up | [engine.js](src/engine.js) |
 | The list of chapters | [chapters/index.js](src/chapters/index.js) |
+| Level 1, the village | [village.js](src/chapters/village.js) · [village/](src/chapters/village/) |
+| People and conversations | [people.js](src/people.js) · [talk.js](src/talk.js) |
 | Current court puzzle, building, ending and light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
 | Vinay: control, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) · [vinay/](src/vinay/) |
 | Controls and camera | [input.js](src/input.js) · [camera.js](src/camera.js) |
@@ -111,7 +115,7 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Sound and music | [sound.js](src/sound.js) · [foley.js](src/foley.js) |
 | Frame timing and effect costs | [bench.js](src/bench.js) |
 
-How the animation works is in the [animation system](docs/ANIMATION_SYSTEM.md) and [character rigs](docs/CHARACTER_RIG.md). How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
+How the animation works is in the [animation system](docs/ANIMATION_SYSTEM.md) and [character rigs](docs/CHARACTER_RIG.md). Villagers and dialogue are in [people and dialogue](docs/NPC_AND_DIALOGUE_ARCHITECTURE.md). How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
 
 </details>
 
@@ -126,6 +130,8 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
 | `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
+| `#court` | Open the first prototype, the Stepwell Court on its own, with its own save. |
+| `#measure` | Level 1 plays itself for about a minute and a half, then shows what it cost on this device. Works on phones. |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
 | `#rooms` | Add a bare test yard to the Chapters list, to test moving between places. Progress is not saved. |
