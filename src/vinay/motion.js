@@ -38,7 +38,7 @@ export function makeMotion(root, bones, rest, { arms = { L: 5.5, R: 11.5 }, bris
   const mk = s => { const n = side(s), fwd = new V3(0, 0, 1); return { s, n, leg: new Limb(at('th' + n, 'sh' + n), at('sh' + n, 'ft' + n), fwd), arm: new Limb(at('ua' + n, 'fa' + n), at('fa' + n, 'ha' + n), new V3(0, 0, -1)), at: new V3(), yaw: 0, from: new V3(), e: 0, to: new V3(), want: new V3(), new: true, toYaw: 0, planted: true, rel: [0, 0], off: [0, 0, 0, 0], hold: 0, seen: [[0, 0, 0, 0], [0, 0, 0, 0]], p: 0, lifted: 0, k: 1, pitch: 0, high: 0, ankle: new V3(), hip: new V3(), contact: 0 }; };
   const L = mk(1), Rr = mk(-1), feet = [L, Rr], last = new V3(), vel = new V3(), hips = new V3(), qh = new Q(), q1 = new Q(), q2 = new Q(), q3 = new Q(), v1 = new V3(), v2 = new V3(), pole = new V3(), UP = new V3(0, 1, 0), XX = new V3(1, 0, 0);
   let standing = 0; const shown = [], still = new Q(); let ease1 = 0, last1 = '', stair = 0, phase = 0, speed = 0, acc = 0, yawRate = 0, lastYaw = 0, moving = false, fresh = true, floor = 0, drop = 0, airT = -1, wasAir = false, crouch = 0, crouchV = 0, clock = 0, look = 0, nod = 0, sw = 0, swv = 0, sx = 0, sxv = 0, lean = 0, bank = 0, work = null, workT = 0, kneel = 0, kneelTo = 0, tap = -1, wI = 1, wW = 0, wR = 0, turnLead = 0, load = 0, loadTo = 0, state = 'idle', since = 0;
-  const tall = HIP / .94; let held = HOLDS.pot;
+  const tall = HIP / .94; let held = HOLDS.pot, bagAt = null;
   const S = { root, bones, step: null, feet, hands: { L: null, R: null }, get state() { return state; }, get speed() { return speed; }, get phase() { return phase; }, get weights() { return { idle: wI, walk: wW, run: wR }; }, get kneeling() { return kneel; } };
   const name = n => { if (n !== state) { state = n; since = 0; } };
 
@@ -146,7 +146,7 @@ export function makeMotion(root, bones, rest, { arms = { L: 5.5, R: 11.5 }, bris
       const plan = air ? 'air' : 'ground'; if (plan !== last1 && last1) { ease1 = 1; for (const o of shown) o.off.copy(o.was).multiply(q1.copy(o.b.quaternion).invert()); } last1 = plan;
       ease1 = Math.max(0, ease1 - dt / .24); if (ease1 > 0) { const k = ease1 * ease1 * (3 - 2 * ease1); for (const o of shown) o.b.quaternion.premultiply(q1.copy(still).slerp(o.off, k)); } for (const o of shown) o.was.copy(o.b.quaternion);
       // the satchel is heavy leather on a strap: it lags, bumps the hip and settles
-      const k = Math.max(1, Math.ceil(dt / .008)), h = dt / k, tx = clamp(-acc * .006 + (hips.y - HIP - floor + p.y) * .7 * (wW + wR), -.10, .10) - tilt * .8, tz = clamp(bank * .5 + roll * -.7, -.12, .12) - .02; for (let j = 0; j < k; j++) { swv += ((tx - sw) * 150 - swv * 13) * h; sw += swv * h; sxv += ((tz - sx) * 150 - sxv * 13) * h; sx += sxv * h; } B.bag.rotation.set(clamp(sw, -.30, .20), 0, clamp(sx, -.08, .16));
+      const k = Math.max(1, Math.ceil(dt / .008)), h = dt / k, tx = clamp(-acc * .006 + (hips.y - HIP - floor + p.y) * .7 * (wW + wR), -.10, .10) - tilt * .8, tz = clamp(bank * .5 + roll * -.7, -.12, .12) - .02; for (let j = 0; j < k; j++) { swv += ((tx - sw) * 150 - swv * 13) * h; sw += swv * h; sxv += ((tz - sx) * 150 - sxv * 13) * h; sx += sxv * h; } B.bag.rotation.set(clamp(sw, -.30, .20), 0, clamp(sx, -.08, .16)); bagAt ||= B.bag.position.clone(); const stoop = smooth(.12, .55, tilt); B.bag.position.set(bagAt.x - .034 * Math.sign(bagAt.x) * stoop, bagAt.y - .012 * stoop, bagAt.z + .040 * stoop); // when he bends, the strap draws it in against his hip
       if (state === 'land' && since > .28) name(moving ? (speed > 2.8 ? 'run' : 'walk') : 'idle');
     },
   });
