@@ -8,23 +8,22 @@ Drawn by the real game at 1280 x 720. Triangles include the moving shadows, whic
 
 | View | Low: calls | Low: triangles | High: calls | High: triangles |
 | --- | ---: | ---: | ---: | ---: |
-| Arrival | 65 | LOWA | 70 | HIGHA |
-| At the well | 58 | LOWB | 63 | HIGHB |
-| In the lane | 43 | LOWC | 47 | HIGHC |
-| Last house, looking back | 96 | LOWD | 102 | HIGHD |
-| Raghava's room | 47 | LOWE | 49 | HIGHE |
+| Arrival | 65 | 173,221 | 70 | 179,945 |
+| At the well | 58 | 147,531 | 63 | 154,255 |
+| In the lane | 43 | 130,755 | 47 | 134,879 |
+| Last house, looking back | 96 | 176,031 | 102 | 185,355 |
+| Raghava's room | 47 | 48,291 | 49 | 52,411 |
 | *Stepwell Court, for comparison* | | | *127* | *274,569* |
 
 - **Draw calls meet the Low target everywhere.**
-- **Triangles on Low miss it in two views** by about 10 percent. Kerbs and rubble walls are a quarter of the village (52,000). They are built stone by stone; a coarser set for Low is the next saving.
+- **Triangles on Low miss it in two views**, by about 15 percent. Kerbs and rubble walls are a quarter of the village (52,000). They are built stone by stone; a coarser set for Low is the next saving.
 
 | | |
 | --- | --- |
-| Own files for the first load, compressed | DOWNLOAD |
-| Three.js and cannon-es from the network | about 0.35 MB more |
+| Own files for the first load, compressed | about 5.2 MB |
+| Three.js and cannon-es from the network | about 0.5 MB more |
 | Of that, the village | 1.8 MB: people 0.8, leaves 0.4, loading picture 0.2, the rest 0.4 |
 | Graphics memory after three visits | 83 shapes, 56 pictures, the same each time |
-| Drawn without any graphics chip, compared with the court | SOFT |
 
 The leak check found nine small pictures left behind per visit (the villagers' bones). Fixed, and now a test.
 
@@ -46,7 +45,7 @@ Apple M4, Chrome, window 1654 x 947 at 2x, High, through the private preview. Th
 
 - **Desktop target met on this Mac: 60 frames a second.** The one slow frame is most likely the search for a path across the whole village after a click.
 - The game chose a render scale of 1.22 by itself. Game logic takes 0.28 ms a frame.
-- Script memory 46 MB at the title, 49 MB after the run.
+- Script memory was 46 MB at the title, 49 MB after the run.
 - First visit ready after 17.9 s, second visit in under 5 s. The first wait is download and preparing about 66 shaders. Worth reducing: fewer shader variants is the first thing to try.
 
 ## What has not been measured

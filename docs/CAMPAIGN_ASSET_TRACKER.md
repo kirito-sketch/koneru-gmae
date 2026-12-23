@@ -9,9 +9,9 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
 | Vinay | characters/vinay-p | all | Yes | Sculpted from the sheet | 12,500 + 6,000 hair | hero.webp | 24 bones, full set | all levels | Hair new. **Face, hands, clothing still to do** |
-| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, walk, carry | bystanders | Done, first version. Bending and lowering missing |
+| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, bend, walk, carry | bystanders | Done, first version. Lowering a pot by hand missing |
 | Suri | npcs/lakshmi…, new/portraits | 1 2 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look | bystanders | Done, first version. Rope work missing |
-| Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | one sheet | stand, look | all levels | Done, first version. Pointing and calling missing |
+| Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | one sheet | stand, look | all levels | Done, first version. Pointing missing |
 | Bystanders (6) | as above | 1 2 3 15 | Yes | Lighter shape, other colours | 2,600 each | shared | sit, breathe, look | all village levels | Done, first version |
 | Raghava | characters/raghava | 11 | Photograph only | Sculpt | 7,000 | one sheet | sit, knock | 1 | Missing |
 | Nerali | characters/nerali | 5 to 15 | Puppet and reflection | Sculpt, water skin | 9,000 | one sheet | full set, wet hair | all later levels | Missing |

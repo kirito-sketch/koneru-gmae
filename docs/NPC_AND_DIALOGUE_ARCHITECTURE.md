@@ -19,7 +19,7 @@
 | --- | --- |
 | Idle | Yes. Weight shifts, small steps, breath |
 | Looking towards Vinay | Yes. Eyes stay level, head first, then the feet turn |
-| Simple authored activity | Partly. Lakshmi Amma walks him home and waits when he falls behind. Regulars sit at the stall. **Missing:** her bending to the pots, Suri's rope |
+| Simple authored activity | Partly. Lakshmi Amma bends to her pots, walks him home and waits when he falls behind. Kavya beckons. Regulars sit at the stall. **Missing:** Suri’s rope |
 | Conversation triggers | Yes |
 | Portraits and names | Yes, from the supplied portrait sheet |
 | Player-paced lines | Yes. Enter, E, Space, click or tap |

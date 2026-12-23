@@ -48,8 +48,8 @@ The tracker lists every one. The largest gaps for the first five levels: field t
 | Who | Missing |
 | --- | --- |
 | Vinay | Opening a door by hand, lifting from the ground with both hands and bent knees, writing and rubbing on paper, fitting map pieces, pulling a rope, climbing, wading, boarding a raft, talking gestures |
-| Lakshmi Amma | Bending to the pots, lowering a pot, sitting and telling the story, lighting the lamp |
-| Kavya | Pointing, calling with a wave, writing notes, measuring |
+| Lakshmi Amma | Lowering a pot by hand, sitting and telling the story, lighting the lamp |
+| Kavya | Pointing, writing notes, measuring |
 | Suri | Hauling the rope, tying a knot |
 | Nerali | Everything. She is a puppet and a reflection so far. She needs a full figure by Level 9 |
 
@@ -87,7 +87,7 @@ The tracker lists every one. The largest gaps for the first five levels: field t
 
 1. **Review this prototype.** Nothing else is worth starting before the look and the camera are agreed.
 2. Finish Vinay (Stage 2): a proper head with eyes and profile, hands with fingers, both-hands lift.
-3. Second pass on the village: Lakshmi's bending and lowering, Suri's rope, ground litter, more life in the lane.
+3. Second pass on the village: Lakshmi lowering her pot, Suri’s rope, ground litter, more life in the lane.
 4. Level 2, The Last Well. It uses the same village and adds the fields, the rope and the first water rule.
 5. Level 3 with the puppet film. The house already exists.
 6. Level 4, the first terrain with height.
@@ -96,4 +96,4 @@ The tracker lists every one. The largest gaps for the first five levels: field t
 
 ## 10. Is the visual direction feasible?
 
-Yes, at the distance the player sees it. The arrival view matches the painting's composition, palette and scale in real time at about 170,000 triangles. What a browser cannot give is the painting's brushwork up close: the leaf clusters, faces and hands are the weakest parts, and they are where the next art time should go. I would keep the current rule: paint the *surfaces*, build the *shapes*, and never hang a painting behind the player as a set.
+Yes, at the distance the player sees it. The arrival view matches the painting's composition, palette and scale in real time at about 180,000 triangles. What a browser cannot give is the painting's brushwork up close: the leaf clusters, faces and hands are the weakest parts, and they are where the next art time should go. I would keep the current rule: paint the *surfaces*, build the *shapes*, and never hang a painting behind the player as a set.
