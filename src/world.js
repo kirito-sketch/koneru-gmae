@@ -30,6 +30,8 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
     const free = blocked(from.x, from.z, from.y, .34) && out(from.x, from.z, from.y), pos = free ? { x: free[0], z: free[1], y: from.y } : from;
     const { cell: CELL, nx: NX, nz: NZ, ox: OX, oz: OZ } = rooms.find(r => pos.x > r.ox && pos.z > r.oz && pos.x < r.ox + r.nx * r.cell && pos.z < r.oz + r.nz * r.cell) || grid;
     const id = (x, z) => Math.round((x - OX) / CELL) + Math.round((z - OZ) / CELL) * NX, X = i => OX + (i % NX) * CELL, Z = i => OZ + Math.floor(i / NX) * CELL, h = i => Math.hypot(X(i) - tx, Z(i) - tz);
+    // can he walk straight from a to b? Looked at in long strides first, then closely, because a stair can be narrower than a stride
+    const walk = (a, b, stride) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / stride); let y = a[2]; for (let i = 1; i <= n; i++) { const x = lerp(a[0], b[0], i / n), z = lerp(a[1], b[1], i / n); if (blocked(x, z, y, .34)) return false; y = groundAt(x, z, y); } return true; }, clear = (a, b) => walk(a, b, .15) && walk(a, b, .04);
     const s = id(pos.x, pos.z), g = new Float32Array(NX * NZ).fill(1e9), prev = new Int32Array(NX * NZ).fill(-1), hy = new Float32Array(NX * NZ), open = [[0, s]], seen = new Uint8Array(NX * NZ);
     g[s] = 0; hy[s] = pos.y; let best = s, bh = h(s);
     while (open.length) {
@@ -39,12 +41,11 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
       for (let dx = -1; dx < 2; dx++) for (let dz = -1; dz < 2; dz++) {
         if (!dx && !dz) continue; const nx = cx + dx, nz = cz + dz; if (nx < 0 || nz < 0 || nx >= NX || nz >= NZ) continue; const n = nx + nz * NX;
         if (seen[n] || blocked(X(n), Z(n), hy[c], .34) || (dx && dz && (blocked(X(c) + dx * CELL, Z(c), hy[c]) || blocked(X(c), Z(c) + dz * CELL, hy[c])))) continue;
-        const q = g[c] + Math.hypot(dx, dz) * CELL; if (q < g[n]) { g[n] = q; prev[n] = c; hy[n] = groundAt(X(n), Z(n), hy[c]); push(open, [q + h(n), n]); }
+        const q = g[c] + Math.hypot(dx, dz) * CELL, y = groundAt(X(n), Z(n), hy[c]); if (q < g[n]) { if (Math.abs(y - hy[c]) > .2 && !walk([X(c), Z(c), hy[c]], [X(n), Z(n)], .04)) continue; g[n] = q; prev[n] = c; hy[n] = y; push(open, [q + h(n), n]); }
       }
     }
     const p = []; for (let i = best; i !== s && i >= 0; i = prev[i]) p.unshift([X(i), Z(i), hy[i]]);
-    const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .15); let y = a[2]; for (let i = 1; i <= n; i++) { const x = lerp(a[0], b[0], i / n), z = lerp(a[1], b[1], i / n); if (blocked(x, z, y, .34)) return false; y = groundAt(x, z, y); } return true; };
-    const path = []; let a = [pos.x, pos.z, pos.y], i = 0;
+    const path = []; let a = [pos.x, pos.z, pos.y], i = 0; if (p.length && !clear(a, p[0]) && !blocked(X(s), Z(s), pos.y, .34)) { a = [X(s), Z(s), pos.y]; path.push(a); } // he stands off the grid, beside a corner: onto it first
     while (i < p.length) { let j = Math.min(i + 40, p.length - 1); while (j > i && !clear(a, p[j])) j--; path.push(p[j]); a = p[j]; i = j + 1; }
     if (free) path.unshift([pos.x, pos.z, pos.y]); return path;
   }
