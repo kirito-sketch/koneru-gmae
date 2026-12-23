@@ -11,7 +11,7 @@ export function makePhysics(scene, rip, snd) {
   for (const p of pads) box(p.x0, p.x1, p.t - .6, p.t, p.z0, p.z1); for (const q of walls) box(q.x0, q.x1, Math.max(q.y0, -6), Math.min(q.y1, 7), q.z0, q.z1, WALL);
   for (const d of discs) { const b = new C.Body({ mass: 0, collisionFilterGroup: WALL, collisionFilterMask: THING }); b.addShape(new C.Cylinder(d.r, d.r, 4, 12)); b.position.set(d.x, 1, d.z); w.addBody(b); }
   box(-1, 29, -5.7, -4.7, -10, 15); box(-30, -.9, -4.1, -3.1, 6, 40); box(-.9, 30, -3.6, -2.6, 14.5, 40); box(-.3, 28, -5, -1, 13.7, 14.6, WALL); box(27.7, 28.6, -5, 1, -10, 14, WALL); box(-9, 9, -4, -.1, 3.9, 4.6, WALL);
-  const list = [], add = (mesh, body, o) => { scene.add(mesh); w.addBody(body); const e = { mesh, body, ...o }; body.e = e; mesh.position.copy(body.position); list.push(e); return e; };
+  const list = [], add = (mesh, body, o) => { scene.add(mesh); mesh.traverse(q => { q.layers.enable(2); q.castShadow = false; }); w.addBody(body); const e = { mesh, body, ...o }; body.e = e; mesh.position.copy(body.position); list.push(e); return e; };
   const body = (mass, x, y, z, shape, q) => { const b = new C.Body({ mass, linearDamping: .12, angularDamping: .28, collisionFilterGroup: THING, collisionFilterMask: FLOOR | WALL | THING | HERO }); b.addShape(shape, undefined, q); b.position.set(x, y, z); b.sleepSpeedLimit = .18; b.sleepTimeLimit = .6; return b; };
 
   // clay pots
@@ -31,7 +31,7 @@ export function makePhysics(scene, rip, snd) {
   const H = new C.Body({ mass: 0, type: C.Body.KINEMATIC, allowSleep: false, collisionFilterGroup: HERO, collisionFilterMask: THING }); H.addShape(new C.Sphere(.32), new C.Vec3(0, .34, 0)); H.addShape(new C.Sphere(.30), new C.Vec3(0, .95, 0)); w.addBody(H);
 
   // brass bells on chains in the hall doorway
-  const bells = [-4.3, -2.0, .3].map((z, i) => { const g = new THREE.Group(), b = new Build(), L = 1.72 + (i === 1 ? .12 : 0); for (let k = 0; k < 22; k++) b.add(new THREE.TorusGeometry(.030, .009, 5, 9), [0, -k * L / 22, 0], [0, k % 2 ? Math.PI / 2 : 0, 0], [1, 1.45, 1], 0xffffff); b.lathe([[0, .02], [.05, .02], [.07, -.03], [.12, -.08], [.145, -.2], [.19, -.29], [.205, -.31], [.18, -.31], [.13, -.2], [0, -.1]], [0, -L, 0], 0xffffff, 24); b.add(new THREE.SphereGeometry(.045, 10, 8), [0, -L - .30, 0], undefined, undefined, 0xffffff); const m = b.mesh(M.brass); g.add(m); g.position.set(-10.95, 5.55, z); scene.add(g); return { g, L: L + .2, a: 0, b: 0, va: 0, vb: 0, cd: 0, i }; });
+  const bells = [-4.3, -2.0, .3].map((z, i) => { const g = new THREE.Group(), b = new Build(), L = 1.72 + (i === 1 ? .12 : 0); for (let k = 0; k < 22; k++) b.add(new THREE.TorusGeometry(.030, .009, 5, 9), [0, -k * L / 22, 0], [0, k % 2 ? Math.PI / 2 : 0, 0], [1, 1.45, 1], 0xffffff); b.lathe([[0, .02], [.05, .02], [.07, -.03], [.12, -.08], [.145, -.2], [.19, -.29], [.205, -.31], [.18, -.31], [.13, -.2], [0, -.1]], [0, -L, 0], 0xffffff, 24); b.add(new THREE.SphereGeometry(.045, 10, 8), [0, -L - .30, 0], undefined, undefined, 0xffffff); const m = b.mesh(M.brass); g.add(m); g.position.set(-10.95, 5.55, z); g.traverse(q => { q.layers.enable(2); q.castShadow = false; }); scene.add(g); return { g, L: L + .2, a: 0, b: 0, va: 0, vb: 0, cd: 0, i }; });
 
   // dust, splashes and chips
   const N = 260, P = new Float32Array(N * 3), Q = new Float32Array(N * 4), S = Array.from({ length: N }, () => ({ v: new THREE.Vector3(), t: 0, d: 1, g: 0 })), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(P, 3)); pg.setAttribute('q', new THREE.BufferAttribute(Q, 4)); let pi = 0; const pc = new THREE.Color();
@@ -39,9 +39,11 @@ export function makePhysics(scene, rip, snd) {
   const puff = (x, y, z, n, c, k = 1, up = .6, gr = .4) => { pc.set(c); for (let i = 0; i < n; i++) { const s = S[pi], a = Math.random() * 6.283, r = Math.random() * k; s.v.set(Math.cos(a) * r, Math.random() * up + up * .3, Math.sin(a) * r); s.t = s.d = .5 + Math.random() * .7; s.g = gr; P.set([x + Math.cos(a) * r * .1, y, z + Math.sin(a) * r * .1], pi * 3); Q.set([pc.r, pc.g, pc.b, 1], pi * 4); pi = (pi + 1) % N; } };
   const splash = (x, z, k) => { rip.drop(x, z, .22 + k * .3, -.35 * k - .1); puff(x, WY + .05, z, 10 + k * 16 | 0, 0xe8fbff, .5 + k, 1.6 + k * 1.8, 7); snd.splash(k); };
 
-  const pebG = new THREE.IcosahedronGeometry(.075, 1);
+  const pebG = new THREE.IcosahedronGeometry(.075, 1), pebM = patch(new THREE.MeshStandardMaterial({ color: 0x8a7868, roughness: .9 }));
+  // hidden samples, so their materials are prepared while loading and not at the first smash or throw
+  for (const m of [new THREE.Mesh(shardG[0], shardM), new THREE.Mesh(pebG, pebM)]) { m.visible = false; m.frustumCulled = false; m.position.set(0, -4, 0); m.layers.enable(2); scene.add(m); }
   const api = { list, puff, splash, bells, count: k => list.filter(e => e.kind === k).length,
-    toss(from, to) { const T = .55 + from.distanceTo(to) * .045, b = new C.Body({ mass: .4, linearDamping: 0, collisionFilterGroup: PEB, collisionFilterMask: FLOOR }); b.addShape(new C.Sphere(.075)); b.position.copy(from); b.velocity.set((to.x - from.x) / T, (to.y - from.y) / T + 6 * T, (to.z - from.z) / T); const m = new THREE.Mesh(pebG, new THREE.MeshStandardMaterial({ color: 0x8a7868, roughness: .9 })); m.castShadow = true; add(m, b, { kind: 'pebble', life: 7, fl: .2, s: 1 }); },
+    toss(from, to) { const T = .55 + from.distanceTo(to) * .045, b = new C.Body({ mass: .4, linearDamping: 0, collisionFilterGroup: PEB, collisionFilterMask: FLOOR }); b.addShape(new C.Sphere(.075)); b.position.copy(from); b.velocity.set((to.x - from.x) / T, (to.y - from.y) / T + 6 * T, (to.z - from.z) / T); const m = new THREE.Mesh(pebG, pebM); m.castShadow = true; add(m, b, { kind: 'pebble', life: 7, fl: .2, s: 1 }); },
     step(dt, pos, vel, t) {
       H.position.set(pos.x, pos.y, pos.z); H.velocity.set(vel.x, vel.y, vel.z); w.step(1 / 60, dt, 3);
       while (breaks.length) smash(breaks.pop());

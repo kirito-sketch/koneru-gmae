@@ -1,7 +1,6 @@
 // Shared look: noise, haze, stone and foliage shading, and a small builder that merges shapes into one mesh.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 let seed = 7;
 export const setSeed = s => { seed = s; };
@@ -51,6 +50,7 @@ export const U = {
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
   uFogD: { value: .0031 }, uWY: { value: -2 }, uFlow: { value: 0 }, uFeet: { value: new THREE.Vector3(0, -99, 0) },
   uStoneA: { value: null }, uStoneN: { value: null }, uGrassA: { value: null }, uGrassN: { value: null }, uEarthA: { value: null }, uEarthN: { value: null }, uWoodA: { value: null }, uWoodN: { value: null }, uBarkA: { value: null }, uBarkN: { value: null },
+  uShS: { value: null }, uShD: { value: null }, mShS: { value: new THREE.Matrix4() }, mShD: { value: new THREE.Matrix4() }, uLamp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLampC: { value: [0, 1, 2, 3].map(() => new THREE.Color(1, .50, .18)) },
   uGA: { value: null }, uGD: { value: null }, uG0: { value: new THREE.Vector3(-20, -5, -12) }, uG1: { value: new THREE.Vector3(29, 10, 19) }, uGOn: { value: 0 },
 };
 
@@ -68,7 +68,7 @@ vec3 skyBase(vec3 d){
 const HAZE = /* glsl */`
 { vec3 rd=vWP-cameraPosition; float dist=length(rd); rd/=max(dist,.001);
   #ifdef LEAF
-    float thru=max(dot(rd,uSun),0.); gl_FragColor.rgb+=diffuseColor.rgb*uSunCol*thru*thru*thru*.5;
+    float thru=max(dot(rd,uSun),0.); gl_FragColor.rgb+=diffuseColor.rgb*uSunCol*thru*thru*thru*.7*(.15+.85*sunShade);
   #endif
   float q=dist*uFogD; float f=1.-exp(-q*sqrt(q)); f=min(f,.9);
   float s=max(dot(rd,uSun),0.); s=s*s*s; s*=s;
@@ -77,6 +77,13 @@ const HAZE = /* glsl */`
 
 // Bounce light. tools/bake traces rays through the finished court and stores, for a grid of points,
 // how much light arrives and from where. Every material reads that grid instead of a flat ambient light.
+const SUN = /* glsl */`
+uniform highp sampler2DShadow uShS,uShD; uniform mat4 mShS,mShD; uniform vec4 uLamp[4]; uniform vec3 uLampC[4];
+float sunlit(vec3 p,vec3 n){ p+=n*.03; vec3 q=(mShS*vec4(p,1.)).xyz; q.z-=.0007; float s=1.; const float e=1.15/2048.;
+  if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) s=(texture(uShS,q)*2.+texture(uShS,q+vec3(e,e*.4,0.))+texture(uShS,q+vec3(-e*.4,e,0.))+texture(uShS,q+vec3(-e,-e*.4,0.))+texture(uShS,q+vec3(e*.4,-e,0.)))/6.;
+  if(s>0.){ q=(mShD*vec4(p,1.)).xyz; q.z-=.0009; const float d=1.1/1024.; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) s*=(texture(uShD,q)*2.+texture(uShD,q+vec3(d,d*.4,0.))+texture(uShD,q+vec3(-d*.4,d,0.))+texture(uShD,q+vec3(-d,-d*.4,0.))+texture(uShD,q+vec3(d*.4,-d,0.)))/6.; }
+  return s; }
+vec3 lamps(vec3 p,vec3 n){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec3 d=uLamp[i].xyz-p; float l2=dot(d,d); s+=uLampC[i]*uLamp[i].w*max(dot(n,d)/sqrt(l2+.01)*.8+.2,0.)/(1.+l2*(1.2+l2*.12)); } return s; }`;
 const GI = /* glsl */`
 uniform sampler3D uGA,uGD; uniform vec3 uG0,uG1; uniform float uGOn;
 vec3 bounce(vec3 p,vec3 n){
@@ -114,12 +121,13 @@ export function patch(m, o = {}) {
       vWP=w4.xyz; vec4 mvPosition=viewMatrix*w4; gl_Position=projectionMatrix*mvPosition;`);
     f = `varying vec3 vWP,vWN; ${o.stone || o.wood ? 'varying float vR;' : ''} uniform float uTime,uFogD,uWY; uniform sampler2D uNoise,uStoneA,uStoneN,uGrassA,uGrassN,uEarthA,uEarthN,uWoodA,uWoodN,uBarkA,uBarkN; uniform vec3 uSun,uSunCol,uHor,uHaze;
       ${o.leaf || o.thru ? '#define LEAF' : ''}
+      ${SUN}
       ${GI}
-      vec4 tri(vec3 p,vec3 b){ return texture2D(uNoise,p.zy)*b.x+texture2D(uNoise,p.xz)*b.y+texture2D(uNoise,p.xy)*b.z; }
-      vec3 tri3(sampler2D t,vec3 p,vec3 b){ return texture2D(t,p.zy).rgb*b.x+texture2D(t,p.xz).rgb*b.y+texture2D(t,p.xy).rgb*b.z; }
-      vec3 triN(sampler2D t,vec3 p,vec3 b,vec3 n,float k){ vec2 x=texture2D(t,p.zy).rg*2.-1., y=texture2D(t,p.xz).rg*2.-1., z=texture2D(t,p.xy).rg*2.-1.;
-        return normalize(n+k*(vec3(0.,x.y,x.x)*b.x+vec3(y.x,0.,y.y)*b.y+vec3(z.x,z.y,0.)*b.z)); }\n` + (o.fhead || '') + f;
-    f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n irradiance=bounce(vWP,normalize(mix(vWN,inverseTransformDirection(normal,viewMatrix),.7)));');
+      vec3 gX,gY;
+      vec4 tri(vec3 p,vec3 b,float k){ vec4 c=vec4(0.); vec3 x=gX*k,y=gY*k; if(b.x>.02) c+=textureGrad(uNoise,p.zy,x.zy,y.zy)*b.x; if(b.y>.02) c+=textureGrad(uNoise,p.xz,x.xz,y.xz)*b.y; if(b.z>.02) c+=textureGrad(uNoise,p.xy,x.xy,y.xy)*b.z; return c; }
+      vec3 tri3(sampler2D t,vec3 p,vec3 b,float k){ vec3 c=vec3(0.); vec3 x=gX*k,y=gY*k; if(b.x>.02) c+=textureGrad(t,p.zy,x.zy,y.zy).rgb*b.x; if(b.y>.02) c+=textureGrad(t,p.xz,x.xz,y.xz).rgb*b.y; if(b.z>.02) c+=textureGrad(t,p.xy,x.xy,y.xy).rgb*b.z; return c; }
+      vec4 triN(sampler2D t,vec3 p,vec3 b,float k){ vec3 dx=gX*k,dy=gY*k; vec3 n=vec3(0.); float h=0.; if(b.x>.02){ vec3 a=textureGrad(t,p.zy,dx.zy,dy.zy).rgb; n+=vec3(0.,a.g*2.-1.,a.r*2.-1.)*b.x; h+=a.b*b.x; } if(b.y>.02){ vec3 a=textureGrad(t,p.xz,dx.xz,dy.xz).rgb; n+=vec3(a.r*2.-1.,0.,a.g*2.-1.)*b.y; h+=a.b*b.y; } if(b.z>.02){ vec3 a=textureGrad(t,p.xy,dx.xy,dy.xy).rgb; n+=vec3(a.r*2.-1.,a.g*2.-1.,0.)*b.z; h+=a.b*b.z; } return vec4(n,h); }\n` + (o.fhead || '') + f;
+    f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n vec3 gn=normalize(mix(vWN,inverseTransformDirection(normal,viewMatrix),.7)); irradiance=bounce(vWP,gn)+lamps(vWP,gn); float sunShade=dot(vWN,uSun)>-.35?sunlit(vWP,normalize(vWN)):0.; reflectedLight.directDiffuse*=sunShade; reflectedLight.directSpecular*=sunShade;');
     const WET = `
         if(vWP.y<uWY+.4&&vWP.x>-.75&&vWP.x<29.&&vWP.z>-10.6&&vWP.z<14.3){ wet=smoothstep(uWY+.4,uWY+.04,vWP.y+n2.r*.25); diffuseColor.rgb*=mix(1.,.55,wet);
           float dp=max(uWY-vWP.y,0.); if(dp>0.){ vec2 cp=vWP.xz*.21; float c1=texture2D(uNoise,cp+uTime*.018).g, c2=texture2D(uNoise,cp*1.3-uTime*.015).g; float ca=smoothstep(.62,.95,min(c1,c2)+.18);
@@ -127,9 +135,9 @@ export function patch(m, o = {}) {
     if (o.stone || o.wood) {
       const K = o.wood === 'bark' ? 'uBark' : o.wood ? 'uWood' : 'uStone', A = K + 'A', N = K + 'N';
       f = f.replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 wn=normalize(vWN), bl=abs(wn); bl*=bl; bl*=bl; bl/=bl.x+bl.y+bl.z; float wet=0.;
-        vec4 n1=tri(vWP*.09,bl), n2=tri(vWP*.43,bl); vec3 tp=vWP*${o.wood ? '.42' : '.40'}+vec3(vR*7.3,vR*3.1,vR*5.7);
-        vec3 al=tri3(${A},tp,bl), tn=tri3(${N},tp,bl); al*=al; float ht=tn.b;
+        float edge=1.-length(vWN); vec3 wn=normalize(vWN), bl=abs(wn); bl*=bl; bl*=bl; bl/=bl.x+bl.y+bl.z; float wet=0.; gX=dFdx(vWP); gY=dFdy(vWP);
+        vec4 n1=tri(vWP*.09,bl,.09), n2=tri(vWP*.43,bl,.43); vec3 tp=vWP*${o.wood ? '.42' : '.40'}+vec3(vR*7.3,vR*3.1,vR*5.7);
+        const float tk=${o.wood ? '.42' : '.40'}; vec3 al=tri3(${A},tp,bl,tk); vec4 tn=triN(${N},tp,bl,tk); al*=al; float ht=tn.a; diffuseColor.rgb*=1.+.36*smoothstep(.02,.24,edge);
         diffuseColor.rgb*=al*${o.wood ? '2.1' : '1.32'}*(.90+.20*vR)*${o.wood === 'bark' ? 'vec3(.80,.90,1.10)' : 'vec3(1.,1.03,1.12)'};
         ${o.wood ? '' : `
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.06,.95,.86),smoothstep(.5,.85,n1.a)*.5);
@@ -137,7 +145,7 @@ export function patch(m, o = {}) {
         float moss=smoothstep(.60,.90,wn.y*.17+n1.g*.46+n2.a*.36+(.55-ht)*.26); vec3 mc=texture2D(uGrassA,(vWP.xz+vWP.y)*.9).rgb; mc*=mc; diffuseColor.rgb=mix(diffuseColor.rgb,mc*vec3(1.7,1.9,1.0),moss*.70);`}
         ${WET}`);
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float nk=(1.-smoothstep(14.,60.,length(vViewPosition)))*${o.wood ? '.8' : '.95'}; vec3 q=triN(${N},tp,bl,wn,nk); normal=normalize((viewMatrix*vec4(q,0.)).xyz); }`);
+        { float nk=(1.-smoothstep(14.,60.,length(vViewPosition)))*${o.wood ? '.8' : '.95'}; vec3 q=normalize(wn+tn.xyz*nk); normal=normalize((viewMatrix*vec4(q,0.)).xyz); }`);
       f = f.replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(mix(.70,.93,ht),.22,wet*step(uWY-.05,vWP.y));`);
     }
     if (o.ground) {
@@ -165,21 +173,25 @@ export const M = {
   clay: SM({ vertexColors: true, roughness: .62 }), brass: SM({ color: 0xc08a3a, metalness: .35, roughness: .34, emissive: 0x2a1504 }),
 };
 
+// A block with worn edges: 24 points. The faces stay flat and the light rolls around the bevel between them.
+const BI = [], BP = [], BN = []; { const f = [[0, 1, 2], [1, 2, 0], [2, 0, 1]], id = {}; for (const [a, b, c] of f) for (const s of [1, -1]) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0], n = [0, 0, 0]; p[a] = s; p[b] = u; p[c] = v; n[a] = s; id[a + '' + p] = BP.length; BP.push([p, a]); BN.push(n); }
+  const at = (a, p) => id[a + '' + p], tri = (i, j, k) => { const P = q => BP[q][0].map((v, x) => v * (x === BP[q][1] ? 1 : .8)), A = P(i), B = P(j), D = P(k), u = B.map((v, x) => v - A[x]), w = D.map((v, x) => v - A[x]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], o = n[0] * (A[0] + B[0] + D[0]) + n[1] * (A[1] + B[1] + D[1]) + n[2] * (A[2] + B[2] + D[2]); o > 0 ? BI.push(i, j, k) : BI.push(i, k, j); };
+  for (let q = 0; q < 24; q += 4) { tri(q, q + 1, q + 2); tri(q, q + 2, q + 3); } for (const [a, b, c] of f) for (const s of [1, -1]) for (const t of [1, -1]) { const p = w => { const o = [0, 0, 0]; o[a] = s; o[b] = t; o[c] = w; return o; }; tri(at(a, p(-1)), at(a, p(1)), at(b, p(1))); tri(at(a, p(-1)), at(b, p(1)), at(b, p(-1))); } for (const x of [1, -1]) for (const y of [1, -1]) for (const z of [1, -1]) tri(at(0, [x, y, z]), at(1, [x, y, z]), at(2, [x, y, z])); }
+function block(w, h, d, r) { const g = new THREE.BufferGeometry(), P = new Float32Array(72), H = [w / 2, h / 2, d / 2]; BP.forEach(([p, a], i) => { for (let k = 0; k < 3; k++) P[i * 3 + k] = p[k] * (H[k] - (k === a ? 0 : r)); }); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(BN.flat()), 3)); g.setIndex(BI.slice()); return g; }
 const tmp = new THREE.Object3D(), col = new THREE.Color();
 export class Build {
   constructor() { this.parts = []; }
   add(g, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], c = 0x9a8a78) {
-    g = g.index ? g.toNonIndexed() : g.clone();
+    g = g.clone(); if (!g.index) { const n = g.attributes.position.count, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
     for (const k in g.attributes) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     tmp.position.set(...p); tmp.rotation.set(...r); tmp.scale.set(...s); tmp.updateMatrix(); g.applyMatrix4(tmp.matrix);
     col.set(c); const n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; }
-    if (this.edge) { const N = g.attributes.normal; for (let i = 0; i < n; i++) { const e = Math.max(Math.abs(N.getX(i)), Math.abs(N.getY(i)), Math.abs(N.getZ(i))), k = e < .97 ? 1.30 : 1; if (k > 1) for (let q = 0; q < 3; q++) a[i * 3 + q] = Math.min(1, a[i * 3 + q] * k); } this.edge = false; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('aR', new THREE.BufferAttribute(new Uint8Array(n).fill(Math.floor(((this.k = (this.k || .37) * 1.618 + .211) % 1) * 255)), 1, true)); this.parts.push(g); return this;
   }
   // y is the bottom of the box
   box(x, y, z, w, h, d, c, r = [0, 0, 0], bev = 0) {
-    this.edge = !!bev; const g = bev ? new RoundedBoxGeometry(w, h, d, 1, Math.min(bev, w * .3, h * .3, d * .3)) : new THREE.BoxGeometry(w, h, d);
+    const g = bev && !this.far ? block(w, h, d, Math.min(bev, w * .3, h * .3, d * .3)) : new THREE.BoxGeometry(w, h, d);
     return this.add(g, [x, y + h / 2, z], r, [1, 1, 1], c);
   }
   cyl(x, y, z, r0, r1, h, seg, c, r = [0, 0, 0]) { return this.add(new THREE.CylinderGeometry(r1, r0, h, seg), [x, y + h / 2, z], r, [1, 1, 1], c); }
