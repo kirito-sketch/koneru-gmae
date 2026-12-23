@@ -15,7 +15,7 @@ import { makeUI } from './ui.js';
 import { makeTalk } from './talk.js';
 import { setPool } from './water.js';
 import { shared, own } from './files.js';
-import { CHAPTERS, chapter, classic } from './chapters/index.js';
+import { CHAPTERS, chapter, classic, surveyReview } from './chapters/index.js';
 import { storage, options, fresh, load as readSave, save as writeSave, clean, older } from './save.js';
 
 const $ = i => document.getElementById(i), touch = matchMedia('(pointer:coarse)').matches, body = document.body.classList, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -44,6 +44,15 @@ bar(.45, 'Waking the explorer'); await breathe(); const hero = G.hero = await ma
 // the shadow play belongs to Level 3. Until that is built it only runs in the first prototype
 const quiet = { telling: false, reading: false, begin() { }, end() { }, arrive() { }, step() { }, seek() { }, at() { }, prepare: async () => { } };
 const story = G.story = classic ? makeStory($('puppets'), art.pup, art) : null, ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = classic ? makeOpening(G) : quiet, talk = G.talk = makeTalk(G); makeInput(G);
+if (surveyReview) {
+  $('mNew').textContent = 'Begin Level 3';
+  $('paceWarn').textContent = 'This restarts only the Level 3 review.';
+  $('paceNote').textContent = document.querySelector('[data-do="wander"]').dataset.note = 'Get a hint on the survey and optional guided walks through Velaneri.';
+  document.querySelector('[data-do="seek"]').dataset.note = 'Follow the channel and read the survey on your own.';
+  $('mAgain').textContent = 'Continue Level 3';
+  voice.names.splice(0, voice.names.length, 'English', 'Off');
+  if (opt.voice !== 'Off') opt.voice = 'English';
+}
 const kept = new Set([art.plants, art.carve, art.bump]);
 
 // ---------- chapters ----------
@@ -83,13 +92,13 @@ function play(isFirst) {
 
 // ---------- menus ----------
 const cyc = (a, v) => a[(a.indexOf(v) + 1) % a.length], begin = seek => { ui.shut(); const go = () => { reset(seek); classic ? opening.begin() : play(true); }; G.chapter.id === CHAPTERS[0].id ? go() : travel(CHAPTERS[0].id, go); };
-function menu(old = true) { $('mAgain').hidden = !old; const c = $('mCourt'); c.hidden = false; c.textContent = classic ? 'Back to the Village' : 'The Stepwell Court'; $('mChap').hidden = !CHAPTERS.some(c => c.test || c.finished(state[c.id])); }
+function menu(old = true) { $('mAgain').hidden = !old; const c = $('mCourt'); c.hidden = surveyReview; c.textContent = classic ? 'Back to the Village' : 'The Stepwell Court'; $('mChap').hidden = !CHAPTERS.some(c => c.test || c.finished(state[c.id])); }
 function chapters() {
   $('chapList').replaceChildren(...CHAPTERS.filter(c => c.test || state[c.id].opened).map(c => { const b = document.createElement('button'), over = c.finished(state[c.id]); b.className = 'item'; b.textContent = c.name; b.dataset.do = 'chapter'; b.dataset.id = c.id; b.dataset.note = c.status(state[c.id]) + (over ? ' Play it again from the start. Only this chapter goes back to how you found it.' : ' Go on from where you stopped.'); return b; }));
   ui.open('chapters');
 }
 const click = {
-  again() { ui.shut(); play(); }, options() { ui.open('options'); }, about() { ui.open('about'); }, new() { if (opt.sound) voice.ready(opt.voice); $('paceWarn').hidden = $('mAgain').hidden; ui.open('pace'); }, wander() { begin(false); }, seek() { begin(true); }, chapters,
+  again() { ui.shut(); play(); }, options() { ui.open('options'); }, about() { ui.open('about'); }, new() { if (!surveyReview && opt.sound) voice.ready(opt.voice); $('paceWarn').hidden = $('mAgain').hidden; ui.open('pace'); }, wander() { begin(false); }, seek() { begin(true); }, chapters,
   chapter(b) { const def = chapter(b.dataset.id), again = def.finished(state[def.id]); ui.shut(); if (again) state.spots[def.id] = null; travel(def.id, () => { if (again) { state[def.id] = def.fresh(); state.at = null; arrange(); } play(again); }); },
   turn() { talk.on ? talk.next() : opening.arrive(); }, more() { talk.next(); }, leave() { talk.leave(); }, pick(b) { talk.pick(b.dataset.to); }, onward() { const i = CHAPTERS.findIndex(c => c.id === G.chapter.id), n = CHAPTERS[i + 1]; ui.shut(); if (n) travel(n.id, () => play(true)); },
   // the first prototype and the campaign are two addresses of one page, each with its own save

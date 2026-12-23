@@ -35,5 +35,7 @@ const yard = { id: 'yard', name: 'Test yard', test: true, load: () => import('./
 
 // The first prototype, the Stepwell Court on its own, stays playable at #court with the save it always had.
 export const classic = /^#(court|rooms|record|parts)\b/.test(globalThis.location?.hash || '') || !!globalThis.__classic || !!globalThis.__rooms;
-export const CHAPTERS = [...(classic ? [court] : [village]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
+// Review only. Register the survey separately until The Last Well has a real exit.
+export const surveyReview = globalThis.location?.hash === '#survey';
+export const CHAPTERS = surveyReview ? [(await import('./survey/state.js')).definition(village)] : [...(classic ? [court] : [village]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
 export const chapter = id => CHAPTERS.find(c => c.id === id) || CHAPTERS[0];

@@ -1,12 +1,13 @@
 // Progress and options, kept in the browser. Version 2 has one entry per chapter; older saves are read and converted.
-import { CHAPTERS, classic } from './chapters/index.js';
+import { CHAPTERS, classic, surveyReview } from './chapters/index.js';
 // The campaign has its own slot. The save of the first Stepwell Court prototype is never read or written by it, only by #court.
-const KEY = classic ? 'koneru.save' : 'koneru.campaign';
+const KEY = surveyReview ? 'koneru.review.survey' : classic ? 'koneru.save' : 'koneru.campaign';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 // timing, test and review pages must never touch a player's progress
+const pref = surveyReview ? 'koneru.review.options' : 'koneru.options';
 const testing = /^#(record|parts|rooms|intro|animations|measure)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
-export const options = { get: () => read('koneru.options'), set: v => write('koneru.options', v) };
+export const options = { get: () => read(pref), set: v => write(pref, v) };
 
 // { v, mode, chapter: where he is, at: his position there, spots: his position in every chapter he has entered, <chapter id>: its progress }
 export const fresh = mode => ({ v: 2, mode: mode === 'seek' ? 'seek' : 'wander', chapter: CHAPTERS[0].id, at: null, spots: {}, ...Object.fromEntries(CHAPTERS.map(c => [c.id, c.fresh()])) });
