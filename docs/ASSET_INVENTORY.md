@@ -1,4 +1,6 @@
-# Asset inventory
+# Asset inventory · original court prototype
+
+> **Historical plan.** The status, chapter order and page references below belong to the earlier court edition. For current design work use the [campaign bible 2.0](KONERU-Game-Bible.pdf), [asset index](koneru/README.md) and [15 level briefs](koneru/data/levels.json). The existing court maps to L05.
 
 Status words: **reuse** as it is, **adapt** something we have, **make** something new.
 

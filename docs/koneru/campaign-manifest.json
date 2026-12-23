@@ -1,0 +1,704 @@
+{
+  "edition": "2.0",
+  "files": [
+    {
+      "path": "../KONERU-Game-Bible.pdf",
+      "bytes": 9947162,
+      "sha256": "122c150e6ae0d61d1af43d5667ae1251983e37d214d4bcb7a5fcb5eb5a254cba"
+    },
+    {
+      "path": "CAMPAIGN.md",
+      "bytes": 47886,
+      "sha256": "65b0b10b3d6c5e3d2b22bf83895800b2cdf8340be7ba38705990ce4db2e69300"
+    },
+    {
+      "path": "CLAUDE-HANDOFF.md",
+      "bytes": 4847,
+      "sha256": "0680dc42295061e7e5595007f1297b39e70d6fd15b3cc01faa6fd3525b8e1f97"
+    },
+    {
+      "path": "PROPS.md",
+      "bytes": 2448,
+      "sha256": "a319cda60f5f880e552aa09cee1839bfb122a0908a51afc0a61fc0f1b586b551"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6344,
+      "sha256": "1cd98950f043052708537e0345abaef4531ca61a68a12d4c061bf311125c9c0f"
+    },
+    {
+      "path": "data/levels.json",
+      "bytes": 19282,
+      "sha256": "e31295b87afee67ff6877488011bb7a85dc25af9591cdbf06766453bd64a0c98"
+    },
+    {
+      "path": "data/lines.json",
+      "bytes": 2120,
+      "sha256": "eac0a5d281266f06d953873a8a435733bfb33a795a3b6deb9d8fed8908511159"
+    },
+    {
+      "path": "data/props.json",
+      "bytes": 2481,
+      "sha256": "2f8a214e24c313986cb8631c61b1c147abb3876cca4bba4fc51fe2cc5e3f8b38"
+    },
+    {
+      "path": "glb/channel.glb",
+      "bytes": 9520,
+      "sha256": "34043e5394e5276ca07681633cdc197d2c4af126180417eb70af84b71c53bf8b",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Two metres along Z. Water plane fits a 0.94 m opening.",
+      "levels": "01 02 04 07 14 15",
+      "triangles": 108,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/elbow.glb",
+      "bytes": 60568,
+      "sha256": "3924da08aa557312446dd03fba94ccfe029e3158006f3ff69ad2dd148ff67e37",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Quarter turns around Rotor local Y. Open ports initially +X and -Z.",
+      "levels": "07 12",
+      "triangles": 696,
+      "nodes": [
+        "Base",
+        "Rotor"
+      ]
+    },
+    {
+      "path": "glb/journal.glb",
+      "bytes": 17360,
+      "sha256": "7e90e5c5a9aeb5e5eb7a87489bddfa8528954c6cfc5abec5f8c9b919da80a1ff",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Closed notebook with three dots. Open the journal UI on examine.",
+      "levels": "01 03 11",
+      "triangles": 180,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/mirror.glb",
+      "bytes": 33564,
+      "sha256": "30e184044846f26851a0ac81408a30fb890fb10516d8fad92fb1aea7aa3aaac3",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Rotate Mirror around X. Use a baked echo or decal for the reflected arch.",
+      "levels": "09",
+      "triangles": 372,
+      "nodes": [
+        "Cradle",
+        "Mirror"
+      ]
+    },
+    {
+      "path": "glb/pot.glb",
+      "bytes": 49380,
+      "sha256": "bb24fb865c8820e23c3e038e0a4ca25c24a2d7aea60389b904c794fdad038367",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Carry at the waist. Add a separate fill surface.",
+      "levels": "01 06 14 15",
+      "triangles": 600,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/raft.glb",
+      "bytes": 22748,
+      "sha256": "28ba5c410ed218ded4576d82d2cafac700107a13ce68e1df793c622faee8242e",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Raise with pool height. Use one box collider and inherit motion on contact.",
+      "levels": "06",
+      "triangles": 248,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/seal.glb",
+      "bytes": 57784,
+      "sha256": "6f304270ee027d74376de02e39327d2ed6048ca578c6942fc566e804b94d41a9",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Eight rays. Rotate parent to set against an inscription or chest.",
+      "levels": "05 12 13",
+      "triangles": 608,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/sluice.glb",
+      "bytes": 39464,
+      "sha256": "5a99ed5ee6c3a1e67a1c1ac4481ce1c2ed4be7f325e5d07665486c9dd916a283",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Move Gate up by 0 to 0.57 m. The narrow centre bar slides through the header.",
+      "levels": "02 06 08 13 14",
+      "triangles": 452,
+      "nodes": [
+        "Frame",
+        "Gate"
+      ]
+    },
+    {
+      "path": "glb/staff.glb",
+      "bytes": 66288,
+      "sha256": "ebf72efe9586853158bbc211ef5ef769995b0ae6ab2e7546a88909ddd19c5b2d",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Attach Staff node to hand with translation reset. Grip origin at 1.2 m.",
+      "levels": "12",
+      "triangles": 768,
+      "nodes": [
+        "Staff"
+      ]
+    },
+    {
+      "path": "glb/waystone.glb",
+      "bytes": 28788,
+      "sha256": "7e474a96b5207361650a8b4d87ff29de76d067587d7dd30e842cf6da6e919f0d",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Three inlays denote a resting place. Readable from the +Z side.",
+      "levels": "04 07 09",
+      "triangles": 288,
+      "nodes": [
+        "Body"
+      ]
+    },
+    {
+      "path": "glb/well.glb",
+      "bytes": 115396,
+      "sha256": "28022dac4c55c64528dff89db55184b1102be0ea2b42cb18c526246daa6f5042",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Animate Bucket vertically. Extend the two rope ends separately for long drops.",
+      "levels": "01 02 15",
+      "triangles": 1404,
+      "nodes": [
+        "Well",
+        "Bucket"
+      ]
+    },
+    {
+      "path": "glb/wheel.glb",
+      "bytes": 30336,
+      "sha256": "287f2b847c29161b9a646dc1ffe8c14ff9f3fe1b90d843619de77d3a0c8341fd",
+      "kind": "GLB-prototype",
+      "pages": [
+        35
+      ],
+      "use": "Turn around local Y. Rotate a parent for wall placement.",
+      "levels": "08 11 13",
+      "triangles": 352,
+      "nodes": [
+        "Wheel"
+      ]
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 12318,
+      "sha256": "424a4f23d30e4b9ce720bec2f1202171b3a933b533438b1eadd01a5ee2df525f"
+    },
+    {
+      "path": "new/camp.png",
+      "bytes": 3623287,
+      "sha256": "a3a11d608184dbc3714ad8b5f045313aca0223e3fbf513ebf4ca8d80c7113583",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        10
+      ],
+      "kind": "new-art",
+      "description": "Abandoned field camp and sight line"
+    },
+    {
+      "path": "new/desk.png",
+      "bytes": 3165754,
+      "sha256": "e98e21e4bb8ab60dd93f3740356a735e91f6b23eec0c2b3663b8e2e61a82f24b",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        9
+      ],
+      "kind": "new-art",
+      "description": "Raghava’s survey desk"
+    },
+    {
+      "path": "new/dig.png",
+      "bytes": 3183933,
+      "sha256": "6a22c04598d40c8ed22ac0984eeac0b6ac82d92e8c3cc8c6d4db342121bc6a8e",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        17
+      ],
+      "kind": "new-art",
+      "description": "Excavation and memory of the breach"
+    },
+    {
+      "path": "new/echo.png",
+      "bytes": 3019936,
+      "sha256": "43ac4510fa42b5f6df31f8d7bddfa9108535295abaabf52394d656d6f1b3b22a",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        1,
+        15
+      ],
+      "kind": "new-art",
+      "description": "First conversation at the mirror shrine"
+    },
+    {
+      "path": "new/engine.png",
+      "bytes": 3238886,
+      "sha256": "023bdb97a29973919aadeee8b35de43cf86cedb7ef1a684639c01ed78fe3fff8",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        18,
+        32
+      ],
+      "kind": "new-art",
+      "description": "Gilt King and the royal works"
+    },
+    {
+      "path": "new/gorge.png",
+      "bytes": 3586494,
+      "sha256": "94883265a9a2560214b144a445f920bf09cf86e7ff65676140903f9345bc5898",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        14
+      ],
+      "kind": "new-art",
+      "description": "Hanging aqueduct and bridge"
+    },
+    {
+      "path": "new/home.png",
+      "bytes": 3526926,
+      "sha256": "e4512d40ba3c48bc2078b573cfdb048c7978096565f1c38b2fe4c84d5c2844e4",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        2,
+        7,
+        23
+      ],
+      "kind": "new-art",
+      "description": "Arrival in Velaneri before restoration"
+    },
+    {
+      "path": "new/jungle.png",
+      "bytes": 3804181,
+      "sha256": "49b180550496ca7d210078b148faf4d4b91b0f09d30b943e1ac28c7310a8b00f",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        13
+      ],
+      "kind": "new-art",
+      "description": "Forest of Pillars and channel junction"
+    },
+    {
+      "path": "new/kit.png",
+      "bytes": 2719846,
+      "sha256": "e1f168fb1ee6230ee3afd57d84ca3c3124caa799114902896c5eab70972521bf",
+      "width": 1536,
+      "height": 1024,
+      "pages": [
+        8
+      ],
+      "kind": "new-art",
+      "description": "Village kit with bus, tea stall, house, well, pots and rill"
+    },
+    {
+      "path": "new/last.png",
+      "bytes": 3073680,
+      "sha256": "15a7bdfe6f64b8f56f2b05f5ad22b11ba185548e236c5ce816504e6c90730aee",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        20,
+        40
+      ],
+      "kind": "new-art",
+      "description": "Last pot overflowing at the village spout"
+    },
+    {
+      "path": "new/mechanisms.png",
+      "bytes": 2625462,
+      "sha256": "7e509b316ee7f422f493f863f2699a891217cb055316f66aabb28e5cf0e8cfbd",
+      "width": 1536,
+      "height": 1024,
+      "pages": [
+        19
+      ],
+      "kind": "new-art",
+      "description": "Twelve hydraulic, puzzle and story prop concepts"
+    },
+    {
+      "path": "new/portraits.png",
+      "bytes": 2701145,
+      "sha256": "9ec3d3d5e1e7c0fd7f68c9ee8fb0a23ca20c812c80b1381d669c3cb9c3a91ed5",
+      "width": 2172,
+      "height": 724,
+      "pages": [
+        6
+      ],
+      "kind": "new-art",
+      "description": "Dialogue sheet with Lakshmi, Suri, Kavya and Vinay"
+    },
+    {
+      "path": "new/puppet.png",
+      "bytes": 2127322,
+      "sha256": "e105a63097ffea54682e0da31a1f99df8aa58673eef393327600c36554260817",
+      "width": 1920,
+      "height": 819,
+      "pages": [
+        5
+      ],
+      "kind": "new-art",
+      "description": "Rear view of Nerali, middle-aged king, carrier and receiver"
+    },
+    {
+      "path": "new/return.png",
+      "bytes": 3307305,
+      "sha256": "41064f07ef3feed4227d714b3282c6f6228aabe5713ca471f6a87c0a2be94978",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        2,
+        21,
+        23
+      ],
+      "kind": "new-art",
+      "description": "Velaneri after irrigation"
+    },
+    {
+      "path": "new/town.png",
+      "bytes": 3665645,
+      "sha256": "c846ee21588eea8b78ddb384714d48d1ff5f1273f423232eaee95111a18e7f31",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        16
+      ],
+      "kind": "new-art",
+      "description": "Workshop and modern pump in Sembaneri"
+    },
+    {
+      "path": "new/under.png",
+      "bytes": 2733789,
+      "sha256": "a194b2c76cc0c30c7d2aa48227c002fc771e5a836edcb05431b4619446fc0e22",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        12
+      ],
+      "kind": "new-art",
+      "description": "Cistern with raft, gate and isolated pool"
+    },
+    {
+      "path": "props-preview.png",
+      "bytes": 1479060,
+      "sha256": "38ebbae351d50e18bd1e8836c5c899c5fbbd6243481f731227f26a566349e7d3",
+      "width": 1600,
+      "height": 996,
+      "pages": [
+        35
+      ],
+      "kind": "actual-model-render"
+    },
+    {
+      "path": "reference/antagonists/dev-raman-first-expedition.png",
+      "bytes": 1445732,
+      "sha256": "45850c333077edd56e936500e4f383254a729cca9ffb7c846a74ddfa7fce2d56",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        30
+      ],
+      "kind": "original-reference",
+      "description": "Dev • expedition memory, twenty years earlier"
+    },
+    {
+      "path": "reference/antagonists/dev-raman.png",
+      "bytes": 1401165,
+      "sha256": "9e2773a2ce63086b6d7e3d2fc9ce6652d6ca17c33556bdfa0704b543942c8615",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        30
+      ],
+      "kind": "original-reference",
+      "description": "Dr. Dev Raman • modern rival"
+    },
+    {
+      "path": "reference/antagonists/varadan.png",
+      "bytes": 1817618,
+      "sha256": "8f209d381f80c6471c244a3e4257df243195fb9bf18d17245d018f315717402a",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        29
+      ],
+      "kind": "original-reference",
+      "description": "Varadan • keeper of records"
+    },
+    {
+      "path": "reference/antagonists/veyaran-and-gilt-king.png",
+      "bytes": 1900558,
+      "sha256": "904573773411fe3590957a618aaab0cf24d29de3650dd4c75721a908568c67c9",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        29
+      ],
+      "kind": "original-reference",
+      "description": "Veyaran and the Gilt King • living ruler and brass effigy"
+    },
+    {
+      "path": "reference/characters/aadhirai.png",
+      "bytes": 1397869,
+      "sha256": "8ed52648c66acbaeac683b57fc6933172a2843345c01350f5db543eb484700b9",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        28
+      ],
+      "kind": "original-reference",
+      "description": "Aadhirai • builder of the steps"
+    },
+    {
+      "path": "reference/characters/kandan.png",
+      "bytes": 1336786,
+      "sha256": "9ef573a85f419b06638ebfe76a84621f6544262c58256dd95acfab53a7fbef54",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        28
+      ],
+      "kind": "original-reference",
+      "description": "Kandan • apprentice who tests the landings"
+    },
+    {
+      "path": "reference/characters/kavya.png",
+      "bytes": 1235966,
+      "sha256": "f67c1b068af9e02804804d53648d69f84ee85eb45eabe58e6c920b456662bc3a",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        26
+      ],
+      "kind": "original-reference",
+      "description": "Kavya • engineer tracking the flow to the last house"
+    },
+    {
+      "path": "reference/characters/nerali.png",
+      "bytes": 1941467,
+      "sha256": "be8634954ca61a02ccf1b31adcf68de25eae1f631264f46ace6e1bd9ec04e616",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        25
+      ],
+      "kind": "original-reference",
+      "description": "Nerali • river goddess, seen after her name returns"
+    },
+    {
+      "path": "reference/characters/raghava.png",
+      "bytes": 1490667,
+      "sha256": "f757113086a35a45c0a199e950e001836c8c732d406794c3093a08e0cb2dd6f1",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        26
+      ],
+      "kind": "original-reference",
+      "description": "Raghava • Vinay’s grandfather"
+    },
+    {
+      "path": "reference/characters/vinay-p.png",
+      "bytes": 1262028,
+      "sha256": "e586a06609beb1c1c25ea6159cac3d863f4403ea611dfbe45eecc575dfc37b62",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        24
+      ],
+      "kind": "original-reference",
+      "description": "Vinay P. • field archaeologist, preserve the current khaki outfit"
+    },
+    {
+      "path": "reference/environments/banyan-lotus-reeds-rocks.png",
+      "bytes": 2016872,
+      "sha256": "542a0baaba8854fbd15c9252adbe21d2897c05a3d85ba5d590ca80aa8691c485",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        33
+      ],
+      "kind": "original-reference",
+      "description": "Foliage • banyan, palms, reeds, rocks and lotus"
+    },
+    {
+      "path": "reference/environments/temple-stone-stairs-shrine.png",
+      "bytes": 2373155,
+      "sha256": "40bb34107368d2cb3bd894ccc25e550bb8cc72c031f12396bd8d915adce02aa5",
+      "width": 1536,
+      "height": 1024,
+      "pages": [
+        33
+      ],
+      "kind": "original-reference",
+      "description": "Architectural modules • pillars, steps, shrine and walls"
+    },
+    {
+      "path": "reference/locations/cheruvu-reservoir-early-concept.png",
+      "bytes": 3112717,
+      "sha256": "099400349ed3563a12bd0aa3b14426edfbaafd8ec0a446e109d7f0c4912c82d7",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        34
+      ],
+      "kind": "original-reference",
+      "description": "Cheruvu • early reservoir and expedition studies"
+    },
+    {
+      "path": "reference/locations/nerali-at-the-tank.png",
+      "bytes": 2992576,
+      "sha256": "6a0239899b1fcfd809d07a90c599eb8f8c34d38cd67612225ab076ea8b45631e",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        4
+      ],
+      "kind": "original-reference",
+      "description": "Nerali’s reflection in the restored tank"
+    },
+    {
+      "path": "reference/locations/stepwell-court.png",
+      "bytes": 2829608,
+      "sha256": "dc464d740c8096acee70a27c1d12d1b8fd4736a2ca7369bf520ef60cc6232038",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        11
+      ],
+      "kind": "original-reference",
+      "description": "Stepped court • early composition, start with a dry tank"
+    },
+    {
+      "path": "reference/npcs/ila-maran-senan-gate-attendant.png",
+      "bytes": 1706350,
+      "sha256": "737abb8525e40a71da52b8430c9e5561e9ef1ce18b842d455a48e38e7a358148",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        31
+      ],
+      "kind": "original-reference",
+      "description": "Ila, Maran, Senan and the gate attendant • left to right"
+    },
+    {
+      "path": "reference/npcs/lakshmi-amma-suri-nitya-mahesh.png",
+      "bytes": 1660796,
+      "sha256": "5f4162e2dd48de29b0e65fdf8019cf96e92398fa15aafb70b258677273a60233",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        27
+      ],
+      "kind": "original-reference",
+      "description": "Lakshmi Amma, Suri, Nitya and Mahesh • left to right"
+    },
+    {
+      "path": "reference/props/pillars-sluice-channel-pool-lever-journal.png",
+      "bytes": 2119072,
+      "sha256": "8f6be3abf891fd93202d6d5a4f8ffa89ee751e767a4d5f222ff7783db4129fa0",
+      "width": 1774,
+      "height": 887,
+      "pages": [
+        34
+      ],
+      "kind": "original-reference",
+      "description": "Mechanisms • sluice, pool, water channel, journal and lever"
+    },
+    {
+      "path": "reference/puppets/nerali-boy-king-aadhirai-elder-king.png",
+      "bytes": 2847270,
+      "sha256": "a30ba523c98fd37fa4f2098b5e6479ac73e16720d6930d5cd16275a24a33ef06",
+      "width": 1920,
+      "height": 819,
+      "pages": [
+        3
+      ],
+      "kind": "original-reference",
+      "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king"
+    },
+    {
+      "path": "reference/weapons/staff-sceptre-signs-and-relics.png",
+      "bytes": 1969950,
+      "sha256": "3682d36558dc019b974a9e1dc0efc2686438462a8ae26830c2bf47206c5ea8fa",
+      "width": 1672,
+      "height": 941,
+      "pages": [
+        22
+      ],
+      "kind": "original-reference",
+      "description": "Walking staff, sceptre, four pillar signs, palm leaves and repaired pot"
+    },
+    {
+      "path": "source/preview.py",
+      "bytes": 1898,
+      "sha256": "2d471c693022bfd7faf24113b53222de2cbca2dfc9fe27d5ccad61fd83b0b80b"
+    },
+    {
+      "path": "source/prop-motion.mjs",
+      "bytes": 1095,
+      "sha256": "c05000e587a990e512780359fabab4f3cfc2757ae5709ad83b7de4b96d350ad6"
+    },
+    {
+      "path": "source/props.py",
+      "bytes": 7674,
+      "sha256": "8964d1b189580e343a1124ba6fc63096051c3d80ef2bbe7559cb3497df2e3a2f"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 2886,
+      "sha256": "ab6fdeae544184ce9b1117308e14718f3ba885ec286183af2c10119d60c0934c"
+    }
+  ]
+}

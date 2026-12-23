@@ -56,24 +56,29 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 ## Art and story
 
-![Four painted shadow puppet designs for the river, the boy king, the builder and the elder king](docs/koneru/reference/puppets/nerali-boy-king-aadhirai-elder-king.png)
+**Playable today** · Explore the Stepwell Court, watch the narrated shadow play, find three optional manuscripts and solve the pillar puzzle. Stay to explore after the river returns.
 
-The story opens with a minute of narrated shadow puppetry inspired by *tholu bommalata*, the leather puppet theatre of Andhra. The kingdom and its river are fictional. The stepped tank, palm-leaf books and lion-bodied yali draw on South Indian traditions.
+**Campaign 2.0** · The proposed adventure begins in Velaneri. Vinay carries water to the last house, learns the legend of a forgotten river and follows a dry channel into the forest. The court becomes Level 5 of 15. The new village and later locations still need building.
 
-**Playable today** · Chapter 1: one dry temple court, one puzzle, three optional pages and an ending. You can keep exploring after the river returns.
+[Read the illustrated game bible](docs/KONERU-Game-Bible.pdf) · [Browse the art and models](docs/koneru/) · [Development handoff](docs/koneru/CLAUDE-HANDOFF.md)
 
-**In the design documents** · A forest of pillars, a drowned street and an optional duel with the Gilt King. These are proposed additions. Both illustrations on this page are concept art.
+![Concept painting of Vinay arriving in the village beside the dry channel](docs/koneru/new/home.png)
 
 <details>
-<summary><strong>Explore the game bible and all 20 art sheets</strong> · Contains story and puzzle spoilers</summary>
+<summary><strong>Explore the five acts and production materials</strong> · Story and puzzle spoilers</summary>
 
-- [Illustrated game bible · 32 pages, PDF](docs/KONERU-Game-Bible.pdf)
-- [Full art index with page references](docs/koneru/README.md)
-- [Characters](docs/koneru/reference/characters/) · [Antagonists](docs/koneru/reference/antagonists/) · [NPCs](docs/koneru/reference/npcs/) · [Puppets](docs/koneru/reference/puppets/)
-- [Locations](docs/koneru/reference/locations/) · [Environments](docs/koneru/reference/environments/) · [Props](docs/koneru/reference/props/) · [Weapons](docs/koneru/reference/weapons/)
-- [Image dimensions and checksums](docs/koneru/manifest.json) · [Proposed English captions](docs/koneru/court.en.json)
+The puppet performance draws on the leather shadow theatre of Andhra, *tholu bommalata*. The kingdom and river are fictional. In the expanded story, Lakshmi Amma shares the tale in the village courtyard.
 
-The PNG sheets are visual references. The game loads its runtime assets from [assets/](assets/).
+![Four additional painted puppets for the river’s departure, the king’s middle age and the pot handoff](docs/koneru/new/puppet.png)
+
+| Material | Contents |
+| --- | --- |
+| [Illustrated bible](docs/KONERU-Game-Bible.pdf) · [Text edition](docs/koneru/CAMPAIGN.md) | 40 pages covering the five acts, characters and puzzle solutions |
+| [Levels](docs/koneru/data/levels.json) · [Dialogue](docs/koneru/data/lines.json) | 15 level briefs across six environment groups |
+| [New paintings](docs/koneru/new/) · [Original art](docs/koneru/reference/) | 36 visual references with [page numbers and checksums](docs/koneru/manifest.json) |
+| [3D previews](docs/koneru/props-preview.png) · [GLB files](docs/koneru/glb/) | 12 prototype props with [usage notes](docs/koneru/PROPS.md) and [source files](docs/koneru/source/) |
+
+The running game uses [assets/](assets/). Design references and new prototype models live in documentation until integrated. Validate the campaign pack with `python3 docs/koneru/verify.py`.
 
 </details>
 
@@ -90,7 +95,7 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Start-up and moving between chapters | [main.js](src/main.js) · [files.js](src/files.js) |
 | Renderer, quality and clean-up | [engine.js](src/engine.js) |
 | The list of chapters | [chapters/index.js](src/chapters/index.js) |
-| Chapter 1: puzzle, building, ending, light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
+| Current court puzzle, building, ending and light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
 | Vinay: control, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) · [vinay/](src/vinay/) |
 | Controls and camera | [input.js](src/input.js) · [camera.js](src/camera.js) |
 | Floors, walls and path finding | [world.js](src/world.js) |

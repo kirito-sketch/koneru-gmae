@@ -1,4 +1,6 @@
-# Opening storyboard
+# Puppet storyboard
+
+> **Campaign 2.0** moves this performance to Lakshmi’s courtyard in L03. The current build still plays it at startup. The [supplemental painting](koneru/new/puppet.png) supplies the two villagers, middle-aged king and rear view of the river. Cropping, joint reconstruction, rigging and animation remain. Keep both existing recordings.
 
 Times are seconds in the English recording. The recordings are unchanged. Nerali's name is never shown or said. She is "a river".
 
@@ -38,8 +40,6 @@ Times are seconds in the English recording. The recordings are unchanged. Nerali
 | Scene | Beats | New artwork needed |
 | --- | --- | --- |
 | 3 Construction | Aadhirai studies the stone, sets the chisel, lifts, strikes on the hammer sounds, chips fly. Steps appear one course at a time. The last strike finishes the river's word | Aadhirai recut with two arms, hammer and chisel as separate pieces. The painted sheet has enough of her |
-| 4 Prosperity | Water runs along the channel, pots pass from hand to hand, lotuses open. The king ages in three stages at the same place on the steps | Two villagers and a middle-aged king. **Not on the sheet**: they need to be painted or built from existing pieces |
+| 4 Prosperity | Water runs along the channel, pots pass from hand to hand, lotuses open. The king ages in three stages at the same place on the steps | Two villagers and a middle-aged king. Use the supplemental painting |
 | 5 Betrayal | The old king looks at the word, points at his own emblem. The carver hesitates. One strike, and the drum stops. The lamp dims | Elder king recut. The carver can reuse Aadhirai's arms with another head |
-| 6 Departure | She looks at the broken word, a pause, she turns and walks away smaller and smaller. Water sinks, plants fade. Empty steps, held in silence | **Nerali seen from behind** is not on the sheet. Without it she can only walk out of frame |
-
-The missing pictures can be painted from existing pieces without paid tools, at lower quality, or drawn new. That is a choice to make before those scenes start.
+| 6 Departure | She looks at the broken word, a pause, she turns and walks away smaller and smaller. Water sinks, plants fade. Empty steps, held in silence | Use the rear view in the supplemental painting |

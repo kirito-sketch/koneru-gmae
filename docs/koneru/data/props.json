@@ -1,0 +1,114 @@
+{
+  "pot": {
+    "use": "Carry at the waist. Add a separate fill surface.",
+    "levels": "01 06 14 15",
+    "triangles": 600,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 49380
+  },
+  "well": {
+    "use": "Animate Bucket vertically. Extend the two rope ends separately for long drops.",
+    "levels": "01 02 15",
+    "triangles": 1404,
+    "nodes": [
+      "Well",
+      "Bucket"
+    ],
+    "bytes": 115396
+  },
+  "channel": {
+    "use": "Two metres along Z. Water plane fits a 0.94 m opening.",
+    "levels": "01 02 04 07 14 15",
+    "triangles": 108,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 9520
+  },
+  "raft": {
+    "use": "Raise with pool height. Use one box collider and inherit motion on contact.",
+    "levels": "06",
+    "triangles": 248,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 22748
+  },
+  "sluice": {
+    "use": "Move Gate up by 0 to 0.57 m. The narrow centre bar slides through the header.",
+    "levels": "02 06 08 13 14",
+    "triangles": 452,
+    "nodes": [
+      "Frame",
+      "Gate"
+    ],
+    "bytes": 39464
+  },
+  "elbow": {
+    "use": "Quarter turns around Rotor local Y. Open ports initially +X and -Z.",
+    "levels": "07 12",
+    "triangles": 696,
+    "nodes": [
+      "Base",
+      "Rotor"
+    ],
+    "bytes": 60568
+  },
+  "wheel": {
+    "use": "Turn around local Y. Rotate a parent for wall placement.",
+    "levels": "08 11 13",
+    "triangles": 352,
+    "nodes": [
+      "Wheel"
+    ],
+    "bytes": 30336
+  },
+  "waystone": {
+    "use": "Three inlays denote a resting place. Readable from the +Z side.",
+    "levels": "04 07 09",
+    "triangles": 288,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 28788
+  },
+  "journal": {
+    "use": "Closed notebook with three dots. Open the journal UI on examine.",
+    "levels": "01 03 11",
+    "triangles": 180,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 17360
+  },
+  "mirror": {
+    "use": "Rotate Mirror around X. Use a baked echo or decal for the reflected arch.",
+    "levels": "09",
+    "triangles": 372,
+    "nodes": [
+      "Cradle",
+      "Mirror"
+    ],
+    "bytes": 33564
+  },
+  "staff": {
+    "use": "Attach Staff node to hand with translation reset. Grip origin at 1.2 m.",
+    "levels": "12",
+    "triangles": 768,
+    "nodes": [
+      "Staff"
+    ],
+    "bytes": 66288
+  },
+  "seal": {
+    "use": "Eight rays. Rotate parent to set against an inscription or chest.",
+    "levels": "05 12 13",
+    "triangles": 608,
+    "nodes": [
+      "Body"
+    ],
+    "bytes": 57784
+  }
+}

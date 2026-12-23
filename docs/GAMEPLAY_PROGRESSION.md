@@ -1,4 +1,6 @@
-# Gameplay progression
+# Gameplay progression · original court prototype
+
+> **Historical plan.** The status, chapter order and page references below belong to the earlier court edition. For current design work use the [campaign bible 2.0](KONERU-Game-Bible.pdf), [asset index](koneru/README.md) and [15 level briefs](koneru/data/levels.json). The existing court maps to L05.
 
 Every chapter follows the same rhythm: explore, discover, investigate, solve, reveal, move on. Story clues are always in the world. The journal only repeats what Vinay has already seen.
 

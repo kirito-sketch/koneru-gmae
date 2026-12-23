@@ -1,4 +1,6 @@
-# Development plan
+# Development plan · original court prototype
+
+> **Historical plan.** The status, chapter order and page references below belong to the earlier court edition. For current design work use the [campaign bible 2.0](KONERU-Game-Bible.pdf), [asset index](koneru/README.md) and [15 level briefs](koneru/data/levels.json). The existing court maps to L05.
 
 **Status:** Phase 1 is approved and on `main`. The chapter system (step 2 in section 5) is built on `development` and waiting for review. No Chapter 2 content exists yet. Sections 1 to 4 describe the game before Phase 1.
 

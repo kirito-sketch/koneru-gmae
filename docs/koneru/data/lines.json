@@ -1,0 +1,17 @@
+{
+ "language":"en",
+ "status":"proposed. Preserve the recorded theatre audio and timecodes.",
+ "scenes":[
+  {"id":"pot","level":"L01","lines":[["Lakshmi Amma","You’re Raghava’s boy. You used to fit inside this pot."],["Vinay","Why have you brought two?"],["Lakshmi Amma","One for the walk here. One in case there’s water."]]},
+  {"id":"rope","level":"L02","lines":[["Suri","I tied that knot where the water was last Tuesday."],["Kavya","Look at the wall behind the bucket. Does that cut look familiar?"],["Vinay","There are three of them. Give me a piece of paper."]]},
+  {"id":"lamp","level":"L03","lines":[["Vinay","What did he want with a map of a dry ditch?"],["Lakshmi Amma","Dry? We used to lose our slippers in it. Fetch me that lamp."]]},
+  {"id":"afterCloth","level":"L03","lines":[["Lakshmi Amma","He went looking for those steps too."],["Kavya","I’ll stay by the gauges. You take the map."]]},
+  {"id":"return","level":"L05","lines":[["Narrator","She came back."],["Narrator","Water filled the cuts beneath the king’s name."],["Narrator","Nerali. She who waits for the last pot."],["Narrator","Three knocks on the gate. Vinay tapped back."],["Kavya","The tank’s full. The pot’s still empty."]]},
+  {"id":"raft","level":"L06","lines":[["Vinay","All right. You go first."]]},
+  {"id":"mirror","level":"L09","lines":[["Nerali","Why did you come looking for me?"],["Vinay","There are people waiting for water."],["Nerali","There were people waiting then, too."]]},
+  {"id":"correction","level":"L11","lines":[["Dev","I heard him knock. I let them tell you I heard nothing."]]},
+  {"id":"release","level":"L14","lines":[["Nerali","He built me a house with steps. You gave me somewhere to go."]]},
+  {"id":"fullPot","level":"L15","lines":[["Lakshmi Amma","Leave the pot, Vinay. Sit a while."]]},
+  {"id":"farewell","level":"L15","lines":[["Narrator","At the last house the pot filled. Water ran over its lip."],["Lakshmi Amma","I’d forgotten it did that."],["Narrator","Across the channel, three knocks. Vinay tapped back."],["Narrator","By the time he looked up, only the river was there."]]}
+ ]
+}

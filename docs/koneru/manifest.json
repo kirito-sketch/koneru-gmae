@@ -1,182 +1,477 @@
 [
   {
-    "path": "reference/locations/nerali-at-the-tank.png",
-    "page": 1,
-    "description": "Nerali’s reflection in the restored tank",
+    "path": "new/echo.png",
+    "bytes": 3019936,
+    "sha256": "43ac4510fa42b5f6df31f8d7bddfa9108535295abaabf52394d656d6f1b3b22a",
     "width": 1672,
     "height": 941,
-    "bytes": 2992576,
-    "sha256": "6a0239899b1fcfd809d07a90c599eb8f8c34d38cd67612225ab076ea8b45631e"
+    "pages": [
+      1,
+      15
+    ],
+    "kind": "new-art",
+    "description": "First conversation at the mirror shrine",
+    "page": 1
+  },
+  {
+    "path": "new/home.png",
+    "bytes": 3526926,
+    "sha256": "e4512d40ba3c48bc2078b573cfdb048c7978096565f1c38b2fe4c84d5c2844e4",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      2,
+      7,
+      23
+    ],
+    "kind": "new-art",
+    "description": "Arrival in Velaneri before restoration",
+    "page": 2
+  },
+  {
+    "path": "new/return.png",
+    "bytes": 3307305,
+    "sha256": "41064f07ef3feed4227d714b3282c6f6228aabe5713ca471f6a87c0a2be94978",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      2,
+      21,
+      23
+    ],
+    "kind": "new-art",
+    "description": "Velaneri after irrigation",
+    "page": 2
   },
   {
     "path": "reference/puppets/nerali-boy-king-aadhirai-elder-king.png",
-    "page": 5,
-    "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king",
+    "bytes": 2847270,
+    "sha256": "a30ba523c98fd37fa4f2098b5e6479ac73e16720d6930d5cd16275a24a33ef06",
     "width": 1920,
     "height": 819,
-    "bytes": 2847270,
-    "sha256": "a30ba523c98fd37fa4f2098b5e6479ac73e16720d6930d5cd16275a24a33ef06"
+    "pages": [
+      3
+    ],
+    "kind": "original-reference",
+    "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king",
+    "page": 3
   },
   {
-    "path": "reference/characters/vinay-p.png",
-    "page": 6,
-    "description": "Vinay P. • field archaeologist, preserve the current khaki outfit",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1262028,
-    "sha256": "e586a06609beb1c1c25ea6159cac3d863f4403ea611dfbe45eecc575dfc37b62"
+    "path": "reference/locations/nerali-at-the-tank.png",
+    "bytes": 2992576,
+    "sha256": "6a0239899b1fcfd809d07a90c599eb8f8c34d38cd67612225ab076ea8b45631e",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      4
+    ],
+    "kind": "original-reference",
+    "description": "Nerali’s reflection in the restored tank",
+    "page": 4
   },
   {
-    "path": "reference/characters/nerali.png",
-    "page": 7,
-    "description": "Nerali • river goddess, seen after her name returns",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1941467,
-    "sha256": "be8634954ca61a02ccf1b31adcf68de25eae1f631264f46ace6e1bd9ec04e616"
+    "path": "new/puppet.png",
+    "bytes": 2127322,
+    "sha256": "e105a63097ffea54682e0da31a1f99df8aa58673eef393327600c36554260817",
+    "width": 1920,
+    "height": 819,
+    "pages": [
+      5
+    ],
+    "kind": "new-art",
+    "description": "Rear view of Nerali, middle-aged king, carrier and receiver",
+    "page": 5
+  },
+  {
+    "path": "new/portraits.png",
+    "bytes": 2701145,
+    "sha256": "9ec3d3d5e1e7c0fd7f68c9ee8fb0a23ca20c812c80b1381d669c3cb9c3a91ed5",
+    "width": 2172,
+    "height": 724,
+    "pages": [
+      6
+    ],
+    "kind": "new-art",
+    "description": "Dialogue sheet with Lakshmi, Suri, Kavya and Vinay",
+    "page": 6
+  },
+  {
+    "path": "new/kit.png",
+    "bytes": 2719846,
+    "sha256": "e1f168fb1ee6230ee3afd57d84ca3c3124caa799114902896c5eab70972521bf",
+    "width": 1536,
+    "height": 1024,
+    "pages": [
+      8
+    ],
+    "kind": "new-art",
+    "description": "Village kit with bus, tea stall, house, well, pots and rill",
+    "page": 8
+  },
+  {
+    "path": "new/desk.png",
+    "bytes": 3165754,
+    "sha256": "e98e21e4bb8ab60dd93f3740356a735e91f6b23eec0c2b3663b8e2e61a82f24b",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      9
+    ],
+    "kind": "new-art",
+    "description": "Raghava’s survey desk",
+    "page": 9
+  },
+  {
+    "path": "new/camp.png",
+    "bytes": 3623287,
+    "sha256": "a3a11d608184dbc3714ad8b5f045313aca0223e3fbf513ebf4ca8d80c7113583",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      10
+    ],
+    "kind": "new-art",
+    "description": "Abandoned field camp and sight line",
+    "page": 10
   },
   {
     "path": "reference/locations/stepwell-court.png",
-    "page": 9,
-    "description": "Stepped court • early composition, start with a dry tank",
+    "bytes": 2829608,
+    "sha256": "dc464d740c8096acee70a27c1d12d1b8fd4736a2ca7369bf520ef60cc6232038",
     "width": 1672,
     "height": 941,
-    "bytes": 2829608,
-    "sha256": "dc464d740c8096acee70a27c1d12d1b8fd4736a2ca7369bf520ef60cc6232038"
+    "pages": [
+      11
+    ],
+    "kind": "original-reference",
+    "description": "Stepped court • early composition, start with a dry tank",
+    "page": 11
+  },
+  {
+    "path": "new/under.png",
+    "bytes": 2733789,
+    "sha256": "a194b2c76cc0c30c7d2aa48227c002fc771e5a836edcb05431b4619446fc0e22",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      12
+    ],
+    "kind": "new-art",
+    "description": "Cistern with raft, gate and isolated pool",
+    "page": 12
+  },
+  {
+    "path": "new/jungle.png",
+    "bytes": 3804181,
+    "sha256": "49b180550496ca7d210078b148faf4d4b91b0f09d30b943e1ac28c7310a8b00f",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      13
+    ],
+    "kind": "new-art",
+    "description": "Forest of Pillars and channel junction",
+    "page": 13
+  },
+  {
+    "path": "new/gorge.png",
+    "bytes": 3586494,
+    "sha256": "94883265a9a2560214b144a445f920bf09cf86e7ff65676140903f9345bc5898",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      14
+    ],
+    "kind": "new-art",
+    "description": "Hanging aqueduct and bridge",
+    "page": 14
+  },
+  {
+    "path": "new/town.png",
+    "bytes": 3665645,
+    "sha256": "c846ee21588eea8b78ddb384714d48d1ff5f1273f423232eaee95111a18e7f31",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      16
+    ],
+    "kind": "new-art",
+    "description": "Workshop and modern pump in Sembaneri",
+    "page": 16
+  },
+  {
+    "path": "new/dig.png",
+    "bytes": 3183933,
+    "sha256": "6a22c04598d40c8ed22ac0984eeac0b6ac82d92e8c3cc8c6d4db342121bc6a8e",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      17
+    ],
+    "kind": "new-art",
+    "description": "Excavation and memory of the breach",
+    "page": 17
+  },
+  {
+    "path": "new/engine.png",
+    "bytes": 3238886,
+    "sha256": "023bdb97a29973919aadeee8b35de43cf86cedb7ef1a684639c01ed78fe3fff8",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      18,
+      32
+    ],
+    "kind": "new-art",
+    "description": "Gilt King and the royal works",
+    "page": 18
+  },
+  {
+    "path": "new/mechanisms.png",
+    "bytes": 2625462,
+    "sha256": "7e509b316ee7f422f493f863f2699a891217cb055316f66aabb28e5cf0e8cfbd",
+    "width": 1536,
+    "height": 1024,
+    "pages": [
+      19
+    ],
+    "kind": "new-art",
+    "description": "Twelve hydraulic, puzzle and story prop concepts",
+    "page": 19
+  },
+  {
+    "path": "new/last.png",
+    "bytes": 3073680,
+    "sha256": "15a7bdfe6f64b8f56f2b05f5ad22b11ba185548e236c5ce816504e6c90730aee",
+    "width": 1672,
+    "height": 941,
+    "pages": [
+      20,
+      40
+    ],
+    "kind": "new-art",
+    "description": "Last pot overflowing at the village spout",
+    "page": 20
   },
   {
     "path": "reference/weapons/staff-sceptre-signs-and-relics.png",
-    "page": 10,
-    "description": "Walking staff, sceptre, four pillar signs, palm leaves and repaired pot",
+    "bytes": 1969950,
+    "sha256": "3682d36558dc019b974a9e1dc0efc2686438462a8ae26830c2bf47206c5ea8fa",
     "width": 1672,
     "height": 941,
-    "bytes": 1969950,
-    "sha256": "3682d36558dc019b974a9e1dc0efc2686438462a8ae26830c2bf47206c5ea8fa"
+    "pages": [
+      22
+    ],
+    "kind": "original-reference",
+    "description": "Walking staff, sceptre, four pillar signs, palm leaves and repaired pot",
+    "page": 22
   },
   {
-    "path": "reference/characters/aadhirai.png",
-    "page": 11,
-    "description": "Aadhirai • builder of the steps",
+    "path": "reference/characters/vinay-p.png",
+    "bytes": 1262028,
+    "sha256": "e586a06609beb1c1c25ea6159cac3d863f4403ea611dfbe45eecc575dfc37b62",
     "width": 1774,
     "height": 887,
-    "bytes": 1397869,
-    "sha256": "8ed52648c66acbaeac683b57fc6933172a2843345c01350f5db543eb484700b9"
+    "pages": [
+      24
+    ],
+    "kind": "original-reference",
+    "description": "Vinay P. • field archaeologist, preserve the current khaki outfit",
+    "page": 24
   },
   {
-    "path": "reference/characters/kandan.png",
-    "page": 12,
-    "description": "Kandan • apprentice who tests the landings",
+    "path": "reference/characters/nerali.png",
+    "bytes": 1941467,
+    "sha256": "be8634954ca61a02ccf1b31adcf68de25eae1f631264f46ace6e1bd9ec04e616",
     "width": 1774,
     "height": 887,
-    "bytes": 1336786,
-    "sha256": "9ef573a85f419b06638ebfe76a84621f6544262c58256dd95acfab53a7fbef54"
-  },
-  {
-    "path": "reference/antagonists/veyaran-and-gilt-king.png",
-    "page": 13,
-    "description": "Veyaran and the Gilt King • living ruler and brass effigy",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1900558,
-    "sha256": "904573773411fe3590957a618aaab0cf24d29de3650dd4c75721a908568c67c9"
-  },
-  {
-    "path": "reference/antagonists/varadan.png",
-    "page": 14,
-    "description": "Varadan • keeper of records",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1817618,
-    "sha256": "8f209d381f80c6471c244a3e4257df243195fb9bf18d17245d018f315717402a"
-  },
-  {
-    "path": "reference/characters/raghava.png",
-    "page": 15,
-    "description": "Raghava • Vinay’s grandfather",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1490667,
-    "sha256": "f757113086a35a45c0a199e950e001836c8c732d406794c3093a08e0cb2dd6f1"
-  },
-  {
-    "path": "reference/antagonists/dev-raman.png",
-    "page": 16,
-    "description": "Dr. Dev Raman • modern rival",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1401165,
-    "sha256": "9e2773a2ce63086b6d7e3d2fc9ce6652d6ca17c33556bdfa0704b543942c8615"
-  },
-  {
-    "path": "reference/antagonists/dev-raman-first-expedition.png",
-    "page": 17,
-    "description": "Dev • expedition memory, twenty years earlier",
-    "width": 1774,
-    "height": 887,
-    "bytes": 1445732,
-    "sha256": "45850c333077edd56e936500e4f383254a729cca9ffb7c846a74ddfa7fce2d56"
+    "pages": [
+      25
+    ],
+    "kind": "original-reference",
+    "description": "Nerali • river goddess, seen after her name returns",
+    "page": 25
   },
   {
     "path": "reference/characters/kavya.png",
-    "page": 18,
-    "description": "Kavya • engineer tracking the flow to the last house",
+    "bytes": 1235966,
+    "sha256": "f67c1b068af9e02804804d53648d69f84ee85eb45eabe58e6c920b456662bc3a",
     "width": 1774,
     "height": 887,
-    "bytes": 1235966,
-    "sha256": "f67c1b068af9e02804804d53648d69f84ee85eb45eabe58e6c920b456662bc3a"
+    "pages": [
+      26
+    ],
+    "kind": "original-reference",
+    "description": "Kavya • engineer tracking the flow to the last house",
+    "page": 26
+  },
+  {
+    "path": "reference/characters/raghava.png",
+    "bytes": 1490667,
+    "sha256": "f757113086a35a45c0a199e950e001836c8c732d406794c3093a08e0cb2dd6f1",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      26
+    ],
+    "kind": "original-reference",
+    "description": "Raghava • Vinay’s grandfather",
+    "page": 26
   },
   {
     "path": "reference/npcs/lakshmi-amma-suri-nitya-mahesh.png",
-    "page": 19,
-    "description": "Lakshmi Amma, Suri, Nitya and Mahesh • left to right",
+    "bytes": 1660796,
+    "sha256": "5f4162e2dd48de29b0e65fdf8019cf96e92398fa15aafb70b258677273a60233",
     "width": 1774,
     "height": 887,
-    "bytes": 1660796,
-    "sha256": "5f4162e2dd48de29b0e65fdf8019cf96e92398fa15aafb70b258677273a60233"
+    "pages": [
+      27
+    ],
+    "kind": "original-reference",
+    "description": "Lakshmi Amma, Suri, Nitya and Mahesh • left to right",
+    "page": 27
+  },
+  {
+    "path": "reference/characters/aadhirai.png",
+    "bytes": 1397869,
+    "sha256": "8ed52648c66acbaeac683b57fc6933172a2843345c01350f5db543eb484700b9",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      28
+    ],
+    "kind": "original-reference",
+    "description": "Aadhirai • builder of the steps",
+    "page": 28
+  },
+  {
+    "path": "reference/characters/kandan.png",
+    "bytes": 1336786,
+    "sha256": "9ef573a85f419b06638ebfe76a84621f6544262c58256dd95acfab53a7fbef54",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      28
+    ],
+    "kind": "original-reference",
+    "description": "Kandan • apprentice who tests the landings",
+    "page": 28
+  },
+  {
+    "path": "reference/antagonists/varadan.png",
+    "bytes": 1817618,
+    "sha256": "8f209d381f80c6471c244a3e4257df243195fb9bf18d17245d018f315717402a",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      29
+    ],
+    "kind": "original-reference",
+    "description": "Varadan • keeper of records",
+    "page": 29
+  },
+  {
+    "path": "reference/antagonists/veyaran-and-gilt-king.png",
+    "bytes": 1900558,
+    "sha256": "904573773411fe3590957a618aaab0cf24d29de3650dd4c75721a908568c67c9",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      29
+    ],
+    "kind": "original-reference",
+    "description": "Veyaran and the Gilt King • living ruler and brass effigy",
+    "page": 29
+  },
+  {
+    "path": "reference/antagonists/dev-raman-first-expedition.png",
+    "bytes": 1445732,
+    "sha256": "45850c333077edd56e936500e4f383254a729cca9ffb7c846a74ddfa7fce2d56",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      30
+    ],
+    "kind": "original-reference",
+    "description": "Dev • expedition memory, twenty years earlier",
+    "page": 30
+  },
+  {
+    "path": "reference/antagonists/dev-raman.png",
+    "bytes": 1401165,
+    "sha256": "9e2773a2ce63086b6d7e3d2fc9ce6652d6ca17c33556bdfa0704b543942c8615",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      30
+    ],
+    "kind": "original-reference",
+    "description": "Dr. Dev Raman • modern rival",
+    "page": 30
   },
   {
     "path": "reference/npcs/ila-maran-senan-gate-attendant.png",
-    "page": 20,
-    "description": "Ila, Maran, Senan and the gate attendant • left to right",
+    "bytes": 1706350,
+    "sha256": "737abb8525e40a71da52b8430c9e5561e9ef1ce18b842d455a48e38e7a358148",
     "width": 1774,
     "height": 887,
-    "bytes": 1706350,
-    "sha256": "737abb8525e40a71da52b8430c9e5561e9ef1ce18b842d455a48e38e7a358148"
-  },
-  {
-    "path": "reference/environments/temple-stone-stairs-shrine.png",
-    "page": 25,
-    "description": "Architectural modules • pillars, steps, shrine and walls",
-    "width": 1536,
-    "height": 1024,
-    "bytes": 2373155,
-    "sha256": "40bb34107368d2cb3bd894ccc25e550bb8cc72c031f12396bd8d915adce02aa5"
+    "pages": [
+      31
+    ],
+    "kind": "original-reference",
+    "description": "Ila, Maran, Senan and the gate attendant • left to right",
+    "page": 31
   },
   {
     "path": "reference/environments/banyan-lotus-reeds-rocks.png",
-    "page": 26,
-    "description": "Foliage • banyan, palms, reeds, rocks and lotus",
+    "bytes": 2016872,
+    "sha256": "542a0baaba8854fbd15c9252adbe21d2897c05a3d85ba5d590ca80aa8691c485",
     "width": 1774,
     "height": 887,
-    "bytes": 2016872,
-    "sha256": "542a0baaba8854fbd15c9252adbe21d2897c05a3d85ba5d590ca80aa8691c485"
+    "pages": [
+      33
+    ],
+    "kind": "original-reference",
+    "description": "Foliage • banyan, palms, reeds, rocks and lotus",
+    "page": 33
   },
   {
-    "path": "reference/props/pillars-sluice-channel-pool-lever-journal.png",
-    "page": 27,
-    "description": "Mechanisms • sluice, pool, water channel, journal and lever",
-    "width": 1774,
-    "height": 887,
-    "bytes": 2119072,
-    "sha256": "8f6be3abf891fd93202d6d5a4f8ffa89ee751e767a4d5f222ff7783db4129fa0"
+    "path": "reference/environments/temple-stone-stairs-shrine.png",
+    "bytes": 2373155,
+    "sha256": "40bb34107368d2cb3bd894ccc25e550bb8cc72c031f12396bd8d915adce02aa5",
+    "width": 1536,
+    "height": 1024,
+    "pages": [
+      33
+    ],
+    "kind": "original-reference",
+    "description": "Architectural modules • pillars, steps, shrine and walls",
+    "page": 33
   },
   {
     "path": "reference/locations/cheruvu-reservoir-early-concept.png",
-    "page": 28,
-    "description": "Cheruvu • early reservoir and expedition studies",
+    "bytes": 3112717,
+    "sha256": "099400349ed3563a12bd0aa3b14426edfbaafd8ec0a446e109d7f0c4912c82d7",
     "width": 1672,
     "height": 941,
-    "bytes": 3112717,
-    "sha256": "099400349ed3563a12bd0aa3b14426edfbaafd8ec0a446e109d7f0c4912c82d7"
+    "pages": [
+      34
+    ],
+    "kind": "original-reference",
+    "description": "Cheruvu • early reservoir and expedition studies",
+    "page": 34
+  },
+  {
+    "path": "reference/props/pillars-sluice-channel-pool-lever-journal.png",
+    "bytes": 2119072,
+    "sha256": "8f6be3abf891fd93202d6d5a4f8ffa89ee751e767a4d5f222ff7783db4129fa0",
+    "width": 1774,
+    "height": 887,
+    "pages": [
+      34
+    ],
+    "kind": "original-reference",
+    "description": "Mechanisms • sluice, pool, water channel, journal and lever",
+    "page": 34
   }
 ]
