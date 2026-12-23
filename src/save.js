@@ -1,20 +1,25 @@
-// Progress and options, kept in the browser. Version 2 adds chapters; older saves are read and converted.
-const KEY = 'koneru.save', num = (v, d) => Number.isFinite(v) ? v : d;
+// Progress and options, kept in the browser. Version 2 has one entry per chapter; older saves are read and converted.
+import { CHAPTERS } from './chapters/index.js';
+const KEY = 'koneru.save';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, testing = /^#(record|parts)$/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+// timing pages and the chapter test must never touch a player's progress
+const testing = /^#(record|parts|rooms)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 export const options = { get: () => read('koneru.options'), set: v => write('koneru.options', v) };
-export const START_TURN = [3, 3, 1];
-export const fresh = mode => ({ v: 2, mode: mode === 'seek' ? 'seek' : 'wander', chapter: 'court', at: null, court: { opened: false, leaves: [0, 0, 0], hall: false, shrine: false, turn: [...START_TURN], pulls: 0, done: false, card: 0, named: false } });
 
-export function clean(d) { // anything odd in a save falls back to a safe value instead of breaking the court
-  if (!d || typeof d !== 'object') return null;
+// { v, mode, chapter: where he is, at: his position there, spots: where he stood in the others, <chapter id>: its progress }
+export const fresh = mode => ({ v: 2, mode: mode === 'seek' ? 'seek' : 'wander', chapter: CHAPTERS[0].id, at: null, spots: {}, ...Object.fromEntries(CHAPTERS.map(c => [c.id, c.fresh()])) });
+const spot = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) ? p : null, plain = v => v && typeof v === 'object' && !Array.isArray(v);
+
+export function clean(d) { // anything odd in a save falls back to a safe value instead of breaking a chapter
+  if (!plain(d)) return null;
   if (d.v === undefined) { // version 1: { mem, verse, set, done, turn, pages, seek, p }
     if (!Array.isArray(d.turn)) return null;
     d = { v: 2, mode: d.seek ? 'seek' : 'wander', chapter: 'court', at: d.p, court: { opened: true, leaves: [0, 1, 2].map(i => Array.isArray(d.pages) && d.pages.includes(i) ? 1 : 0), hall: d.mem, shrine: d.verse, turn: d.turn, pulls: 0, done: d.done, card: 0, named: false } };
   }
-  const n = fresh(d.mode), c = d.court || {}, t = c.turn;
-  n.chapter = 'court'; n.at = Array.isArray(d.at) && d.at.length === 3 && d.at.every(Number.isFinite) ? d.at : null;
-  n.court = { opened: !!c.opened, leaves: [0, 1, 2].map(i => Array.isArray(c.leaves) && c.leaves[i] ? 1 : 0), hall: !!c.hall, shrine: !!c.shrine, turn: Array.isArray(t) && t.length === 3 && t.every(v => Number.isInteger(v) && v >= 0 && v < 4) ? [...t] : [...START_TURN], pulls: Math.max(0, num(c.pulls, 0)), done: !!c.done, card: Math.min(5, Math.max(0, num(c.card, 0) | 0)), named: !!c.named };
-  if (n.court.done) n.court.turn = [0, 1, 2]; return n;
+  const n = fresh(d.mode), known = CHAPTERS.some(c => c.id === d.chapter); if (known) { n.chapter = d.chapter; n.at = spot(d.at); }
+  for (const c of CHAPTERS) { if (plain(d[c.id])) n[c.id] = c.clean(d[c.id]); const s = plain(d.spots) && spot(d.spots[c.id]); if (s) n.spots[c.id] = s; }
+  // progress in a chapter this version does not know is carried along untouched
+  for (const k in d) if (!(k in n) && plain(d[k])) n[k] = d[k]; return n;
 }
 export const load = () => clean(read(KEY)), save = d => write(KEY, d);

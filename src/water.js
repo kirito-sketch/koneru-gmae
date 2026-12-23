@@ -2,31 +2,36 @@
 import * as THREE from 'three';
 import { U, SKY } from './kit.js';
 
-export const W = { tScene: { value: null }, tDepth: { value: null }, uAsp: { value: new THREE.Vector2() }, uRip: { value: null }, uRes: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() }, tHer: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }, uHer: { value: 0 }, uHerP: { value: new THREE.Vector4(10, 9, 4, .5) } }; W.tHer.value.needsUpdate = true;
-export const POOL = { x0: -.2, z0: -9.6, w: 28, d: 24 };           // area covered by the ripple simulation
+export const W = { tScene: { value: null }, tDepth: { value: null }, uAsp: { value: new THREE.Vector2() }, uRip: { value: null }, uRes: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() }, tHer: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }, uHer: { value: 0 }, uHerP: { value: new THREE.Vector4(10, 9, 4, .5) }, uRipA: { value: new THREE.Vector4(0, 0, 1, 1) }, uEdge: { value: new THREE.Vector3() }, uCut: { value: new THREE.Vector2(-99, -99) } }; export const NOBODY = W.tHer.value; W.tHer.value.needsUpdate = true;
+
+// Where ripples live. rip: area simulated (x0, z0, width, depth). edge: shore (x0, x1, z1). cut: a corner of land (x below, z below)
+export function setPool({ rip, edge, cut }) { W.uRipA.value.set(...rip); W.uEdge.value.set(...edge); W.uCut.value.set(...cut); }
 
 export function makeRipples(R) {
   const N = [320, 272], o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }; let a = new THREE.WebGLRenderTarget(...N, o), b = new THREE.WebGLRenderTarget(...N, o);
-  const drops = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), queue = [], u = { t: { value: null }, px: { value: new THREE.Vector2(1 / N[0], 1 / N[1]) }, d: { value: drops }, ext: { value: new THREE.Vector4(POOL.x0, POOL.z0, POOL.w, POOL.d) } };
-  const m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform vec4 d[8]; uniform vec4 ext;
-    void main(){ vec2 w=ext.xy+v*ext.zw; if((w.x<9.6&&w.y<4.75)||w.y>13.6||w.x>27.5||w.x<.1){ gl_FragColor=vec4(0.); return; }
+  const drops = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)), queue = [], u = { t: { value: null }, px: { value: new THREE.Vector2(1 / N[0], 1 / N[1]) }, d: { value: drops }, ext: W.uRipA, uEdge: W.uEdge, uCut: W.uCut };
+  const m = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 v; uniform sampler2D t; uniform vec2 px; uniform vec4 d[8]; uniform vec4 ext; uniform vec3 uEdge; uniform vec2 uCut;
+    void main(){ vec2 w=ext.xy+v*ext.zw; if((w.x<uCut.x&&w.y<uCut.y)||w.y>uEdge.z||w.x>uEdge.y||w.x<uEdge.x){ gl_FragColor=vec4(0.); return; }
       vec2 c=texture2D(t,v).rg; float s=texture2D(t,v+vec2(px.x,0.)).r+texture2D(t,v-vec2(px.x,0.)).r+texture2D(t,v+vec2(0.,px.y)).r+texture2D(t,v-vec2(0.,px.y)).r;
       float n=(s*.5-c.g)*.984; for(int i=0;i<8;i++) if(d[i].w!=0.){ float r=length(w-d[i].xy)/d[i].z; n+=d[i].w*(exp(-r*r*3.)-.25*exp(-r*r*.8)); } gl_FragColor=vec4(clamp(n,-1.,1.),c.r,0.,1.); }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; s.add(q); let acc = 0;
-  const api = { on: false, drop(x, z, r = .35, k = .25) { if (queue.length < 40) queue.push([x, z, r, k]); }, step(dt) { if (!api.on) { queue.length = 0; return; } acc = Math.min(acc + dt, .05); while (acc > .0166) { acc -= .0166; for (const d of drops) { const e = queue.shift(); if (e) d.set(...e); else d.w = 0; } u.t.value = a.texture; R.setRenderTarget(b); R.render(s, c);[a, b] = [b, a]; } W.uRip.value = a.texture; } }; return api;
+  const api = { on: false, drop(x, z, r = .35, k = .25) { if (queue.length < 40) queue.push([x, z, r, k]); }, step(dt) { if (!api.on) { queue.length = 0; return; } acc = Math.min(acc + dt, .05); while (acc > .0166) { acc -= .0166; for (const d of drops) { const e = queue.shift(); if (e) d.set(...e); else d.w = 0; } u.t.value = a.texture; R.setRenderTarget(b); R.render(s, c);[a, b] = [b, a]; } W.uRip.value = a.texture; },
+    // still water for the next place
+    clear() { queue.length = 0; acc = 0; api.on = false; drops.forEach(d => d.set(0, 0, 1, 0)); const t = R.getRenderTarget(); for (const o of [a, b]) { R.setRenderTarget(o); R.clear(); } R.setRenderTarget(t); } }; return api;
 }
 
-export const waterMat = (falls, gate, up) => new THREE.ShaderMaterial({ uniforms: { ...U, ...W, uF: { value: falls }, uUp: { value: up }, uGate: { value: gate } },
+// kind 0: open tank, 1: narrow channel, 2: distant. path: GLSL for how far along the channel a point p lies
+export const waterMat = (falls, gate, up, path = '0.') => new THREE.ShaderMaterial({ uniforms: { ...U, ...W, uF: { value: falls }, uUp: { value: up }, uGate: { value: gate } },
   vertexShader: 'varying vec3 vWP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vWP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-  fragmentShader: SKY + `varying vec3 vWP; uniform vec3 uF[4]; uniform vec3 uGate; uniform float uUp,uFlow,uFogD,uFront,uSpread,uHer; uniform vec4 uFl,uHerP; uniform sampler2D tHer; uniform sampler2D tScene,uRip; uniform highp sampler2D tDepth; uniform vec2 uAsp,uRes; uniform mat4 uProj;
+  fragmentShader: SKY + `varying vec3 vWP; uniform vec3 uF[4]; uniform vec3 uGate; uniform float uUp,uFlow,uFogD,uFront,uSpread,uHer; uniform vec4 uFl,uHerP,uRipA; uniform sampler2D tHer; uniform sampler2D tScene,uRip; uniform highp sampler2D tDepth; uniform vec2 uAsp,uRes; uniform mat4 uProj;
     float lin(vec2 u){ return .5*900./(900.-texture2D(tDepth,u).x*(900.-.5)); }
     vec4 trace(vec3 o,vec3 d){ // march the reflected ray through what is already on screen
       float t=.12; float st=.16; vec2 last=vec2(0.); for(int i=0;i<20;i++){ t+=st; st*=1.24; vec3 p=o+d*t; vec4 v=viewMatrix*vec4(p,1.); if(-v.z<.6) break; vec4 c=uProj*v; vec2 u=c.xy/c.w*.5+.5; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) break; float z=lin(u), dz=-v.z-z; if(dz>.0&&dz<.35+st*1.3){ float lo=t-st/1.24,hi=t; for(int j=0;j<5;j++){ float m=(lo+hi)*.5; v=viewMatrix*vec4(o+d*m,1.); c=uProj*v; u=c.xy/c.w*.5+.5; if(-v.z>lin(u)) hi=m; else lo=m; } vec2 e=smoothstep(vec2(0.),vec2(.08),u)*smoothstep(vec2(0.),vec2(.08),1.-u); return vec4(min(texture2D(tScene,u).rgb,vec3(4.)),e.x*e.y); } } return vec4(0.); }
     void main(){ vec3 v=normalize(vWP-cameraPosition); vec2 p=vWP.xz; vec4 a=texture2D(uNoise,p*.07+uTime*vec2(.010,.006)), b=texture2D(uNoise,p*.15-uTime*vec2(.009,.012)), c=texture2D(uNoise,p*.42+uTime*.02);
       vec2 n=(vec2(a.r+b.a-1.,a.a+b.r-1.)*.8+(c.rg-.5)*.4)*.55; float foam=0., crest=0., rim=0.;
       if(uUp<.5){ float md=99.; for(int i=0;i<4;i++) if(uFl[i]>.02) md=min(md,length(p-uF[i].xz)); md+=(a.r-.5)*4.+(c.g-.5)*1.2; if(md>uSpread) discard; rim=smoothstep(.9,.0,uSpread-md); }
-      else if(uUp<1.5){ float D=p.x>9.6?p.y+9.3:4.5+(9.6-p.x); D+=(c.r-.5)*1.3+(b.r-.5)*.8; if(D>uFront) discard; rim=smoothstep(1.1,.0,uFront-D); }
-      if(uUp<.5){ vec2 q=(p-vec2(${POOL.x0},${POOL.z0.toFixed(1)}))/vec2(${POOL.w}.,${POOL.d}.); vec2 e=vec2(1./320.,1./272.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float h=texture2D(uRip,q).r; vec2 g=vec2(texture2D(uRip,q+vec2(e.x,0.)).r-texture2D(uRip,q-vec2(e.x,0.)).r,texture2D(uRip,q+vec2(0.,e.y)).r-texture2D(uRip,q-vec2(0.,e.y)).r); n-=clamp(g*6.,-1.1,1.1); crest=smoothstep(.015,.10,h); }
+      else if(uUp<1.5){ float D=${path}; D+=(c.r-.5)*1.3+(b.r-.5)*.8; if(D>uFront) discard; rim=smoothstep(1.1,.0,uFront-D); }
+      if(uUp<.5){ vec2 q=(p-uRipA.xy)/uRipA.zw; vec2 e=vec2(1./320.,1./272.); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float h=texture2D(uRip,q).r; vec2 g=vec2(texture2D(uRip,q+vec2(e.x,0.)).r-texture2D(uRip,q-vec2(e.x,0.)).r,texture2D(uRip,q+vec2(0.,e.y)).r-texture2D(uRip,q-vec2(0.,e.y)).r); n-=clamp(g*6.,-1.1,1.1); crest=smoothstep(.015,.10,h); }
         for(int i=0;i<4;i++){ float l=length(p-uF[i].xz); foam+=smoothstep(1.15,.1,l+c.g*.8)*uFl[i]; } }
       else if(uUp<1.5){ vec2 d=p-uGate.xz; float l=abs(d.y)+max(abs(d.x)-1.6,0.)*2.; foam+=smoothstep(1.3,.0,l+c.g*.8)*1.3*uFlow; n+=vec2(0.,sin(d.y*7.-uTime*6.))*exp(-l*.5)*uFlow*.8; }
       vec3 N=normalize(vec3(n.x*.24,1.,n.y*.24)); vec2 uv=gl_FragCoord.xy*uRes; float my=length(vWP-cameraPosition)*dot(v,normalize(-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])));

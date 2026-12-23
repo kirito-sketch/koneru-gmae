@@ -49,6 +49,8 @@ export const U = {
   uSun: { value: new THREE.Vector3(.5, .2, -.8).normalize() }, uSunCol: { value: new THREE.Color() },
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
   uFogD: { value: .0031 }, uWY: { value: -6 }, uFlow: { value: 0 }, uFl: { value: new THREE.Vector4() }, uFront: { value: -9 }, uSpread: { value: 0 }, uLife: { value: 0 }, uName: { value: new THREE.Vector3() }, uGiT: { value: new THREE.Color(1, 1, 1) }, uFeet: { value: new THREE.Vector3(0, -99, 0) },
+  // each chapter sets these: the tank's area (x0,z0,x1,z1), its rim and bed height, and where green spreads from (x, z, stretch)
+  uTank: { value: new THREE.Vector4() }, uTankY: { value: new THREE.Vector2() }, uLifeAt: { value: new THREE.Vector3(0, 0, 1) },
   uStoneA: { value: null }, uStoneN: { value: null }, uGrassA: { value: null }, uGrassN: { value: null }, uEarthA: { value: null }, uEarthN: { value: null }, uWoodA: { value: null }, uWoodN: { value: null }, uBarkA: { value: null }, uBarkN: { value: null },
   uShS: { value: null }, uShD: { value: null }, mShS: { value: new THREE.Matrix4() }, mShD: { value: new THREE.Matrix4() }, uLamp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uLampC: { value: [0, 1, 2, 3].map(() => new THREE.Color(1, .50, .18)) },
   uGA: { value: null }, uGD: { value: null }, uG0: { value: new THREE.Vector3(-20, -5, -12) }, uG1: { value: new THREE.Vector3(29, 10, 19) }, uGOn: { value: 0 },
@@ -85,9 +87,9 @@ float sunlit(vec3 p,vec3 n){ p+=n*.03; vec3 q=(mShS*vec4(p,1.)).xyz; q.z-=.0007;
   return s; }
 vec3 lamps(vec3 p,vec3 n){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec3 d=uLamp[i].xyz-p; float l2=dot(d,d); s+=uLampC[i]*uLamp[i].w*max(dot(n,d)/sqrt(l2+.01)*.8+.2,0.)/(1.+l2*(1.2+l2*.12)); } return s; }`;
 const GI = /* glsl */`
-uniform sampler3D uGA,uGD; uniform vec3 uG0,uG1,uGiT,uName; uniform float uGOn,uLife;
-// green spreads outwards from the tank as the court comes back to life
-float alive(vec3 p){ float d=min(length((p.xz-vec2(9.,2.))*vec2(1.,1.15)),64.)+p.y*.4; return smoothstep(d-9.,d+3.,uLife*76.-6.); }
+uniform sampler3D uGA,uGD; uniform vec3 uG0,uG1,uGiT,uName; uniform vec3 uLifeAt; uniform float uGOn,uLife;
+// green spreads outwards from the water as a place comes back to life
+float alive(vec3 p){ float d=min(length((p.xz-uLifeAt.xy)*vec2(1.,uLifeAt.z)),64.)+p.y*.4; return smoothstep(d-9.,d+3.,uLife*76.-6.); }
 vec3 bounce(vec3 p,vec3 n){
   vec3 sky=mix(vec3(.40,.31,.19),vec3(.56,.74,1.02),n.y*.5+.5)*1.35;
   vec3 g=(p+n*.42-uG0)/(uG1-uG0); vec3 e=smoothstep(vec3(0.),vec3(.04),g)*smoothstep(vec3(0.),vec3(.04),1.-g); float k=e.x*e.y*e.z*uGOn;
@@ -121,7 +123,7 @@ export function patch(m, o = {}) {
       w4=modelMatrix*w4;
       ${o.leaf ? 'vec2 pf=w4.xz-uFeet.xz; float pl=length(pf); float hh=w4.y-uFeet.y; float pk=(1.-smoothstep(.15,.85,pl))*step(-.2,hh)*step(hh,1.3); w4.xz+=pf/max(pl,.05)*pk*.30; w4.y-=pk*.05;' : ''}
       vWP=w4.xyz; vec4 mvPosition=viewMatrix*w4; gl_Position=projectionMatrix*mvPosition;`);
-    f = `varying vec3 vWP,vWN; ${o.stone || o.wood ? 'varying float vR; varying vec4 vE;' : ''} uniform float uTime,uFogD,uWY; uniform sampler2D uNoise,uStoneA,uStoneN,uGrassA,uGrassN,uEarthA,uEarthN,uWoodA,uWoodN,uBarkA,uBarkN; uniform vec3 uSun,uSunCol,uHor,uHaze;
+    f = `varying vec3 vWP,vWN; ${o.stone || o.wood ? 'varying float vR; varying vec4 vE;' : ''} uniform float uTime,uFogD,uWY; uniform vec4 uTank; uniform vec2 uTankY; uniform sampler2D uNoise,uStoneA,uStoneN,uGrassA,uGrassN,uEarthA,uEarthN,uWoodA,uWoodN,uBarkA,uBarkN; uniform vec3 uSun,uSunCol,uHor,uHaze;
       ${o.leaf || o.thru ? '#define LEAF' : ''}
       ${SUN}
       ${GI}
@@ -131,12 +133,13 @@ export function patch(m, o = {}) {
       vec4 triN(sampler2D t,vec3 p,vec3 b,float k){ vec3 dx=gX*k,dy=gY*k; vec3 n=vec3(0.); float h=0.; if(b.x>.02){ vec3 a=textureGrad(t,p.zy,dx.zy,dy.zy).rgb; n+=vec3(0.,a.g*2.-1.,a.r*2.-1.)*b.x; h+=a.b*b.x; } if(b.y>.02){ vec3 a=textureGrad(t,p.xz,dx.xz,dy.xz).rgb; n+=vec3(a.r*2.-1.,0.,a.g*2.-1.)*b.y; h+=a.b*b.y; } if(b.z>.02){ vec3 a=textureGrad(t,p.xy,dx.xy,dy.xy).rgb; n+=vec3(a.r*2.-1.,a.g*2.-1.,0.)*b.z; h+=a.b*b.z; } return vec4(n,h); }\n` + (o.fhead || '') + f;
     f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n vec3 gn=normalize(mix(vWN,inverseTransformDirection(normal,viewMatrix),.7)); irradiance=bounce(vWP,gn)+lamps(vWP,gn); float sunShade=dot(vWN,uSun)>-.35?sunlit(vWP,normalize(vWN)):0.; reflectedLight.directDiffuse*=sunShade; reflectedLight.directSpecular*=sunShade;');
     const WET = `
-        if(vWP.y<-1.72&&vWP.x>-.75&&vWP.x<29.&&vWP.z>-10.6&&vWP.z<14.3){ // the empty tank: old water lines on the walls, cracked silt on the floor
-          float up=smoothstep(uWY-.05,uWY+.30,vWP.y), tl=vWP.y+n2.r*.34+n1.r*.2; float bands=smoothstep(.16,.02,abs(fract(tl*1.1)-.5))*.30+smoothstep(-2.1,-1.8,tl)*.0; diffuseColor.rgb*=mix(1.,(1.-bands)*mix(1.12,.86,smoothstep(-2.,-4.6,vWP.y)),up);
-          if(up>0.&&wn.y>.55&&vWP.y<-4.35){ vec2 cp=vWP.xz*1.25+n2.rg*.5, ci=floor(cp), cf=cp-ci; float d1=9.,d2=9.; for(int j=-1;j<2;j++) for(int i=-1;i<2;i++){ vec2 g=vec2(float(i),float(j)), h=fract(sin(vec2(dot(ci+g,vec2(127.1,311.7)),dot(ci+g,vec2(269.5,183.3))))*43758.5); float d=length(g+h-cf); if(d<d1){ d2=d1; d1=d; } else d2=min(d2,d); }
+        bool tank=vWP.x>uTank.x&&vWP.x<uTank.z&&vWP.z>uTank.y&&vWP.z<uTank.w;
+        if(tank&&vWP.y<uTankY.x){ // the empty tank: old water lines on the walls, cracked silt on the floor
+          float up=smoothstep(uWY-.05,uWY+.30,vWP.y), tl=vWP.y+n2.r*.34+n1.r*.2; float bands=smoothstep(.16,.02,abs(fract(tl*1.1)-.5))*.30; diffuseColor.rgb*=mix(1.,(1.-bands)*mix(1.12,.86,smoothstep(uTankY.x-.28,uTankY.y-.25,vWP.y)),up);
+          if(up>0.&&wn.y>.55&&vWP.y<uTankY.y){ vec2 cp=vWP.xz*1.25+n2.rg*.5, ci=floor(cp), cf=cp-ci; float d1=9.,d2=9.; for(int j=-1;j<2;j++) for(int i=-1;i<2;i++){ vec2 g=vec2(float(i),float(j)), h=fract(sin(vec2(dot(ci+g,vec2(127.1,311.7)),dot(ci+g,vec2(269.5,183.3))))*43758.5); float d=length(g+h-cf); if(d<d1){ d2=d1; d1=d; } else d2=min(d2,d); }
             vec3 mud=texture2D(uEarthA,vWP.xz*.23).rgb; mud*=mud; { float mg=dot(mud,vec3(.3,.6,.1)); mud=mix(vec3(mg)*vec3(1.16,1.0,.80),mud,.38); } mud*=vec3(1.75,1.66,1.52)*(.75+.5*n1.r); float cr=smoothstep(.02,.10,d2-d1); mud*=mix(.42,1.,cr); mud*=.92+.16*smoothstep(.1,.5,d2-d1); diffuseColor.rgb=mix(diffuseColor.rgb,mud,up*smoothstep(.25,.55,n1.a+n2.g*.35)); }
         }
-        if(vWP.y<uWY+.4&&vWP.x>-.75&&vWP.x<29.&&vWP.z>-10.6&&vWP.z<14.3){ wet=smoothstep(uWY+.4,uWY+.04,vWP.y+n2.r*.25); diffuseColor.rgb*=mix(1.,.55,wet);
+        if(tank&&vWP.y<uWY+.4){ wet=smoothstep(uWY+.4,uWY+.04,vWP.y+n2.r*.25); diffuseColor.rgb*=mix(1.,.55,wet);
           float dp=max(uWY-vWP.y,0.); if(dp>0.){ vec2 cp=vWP.xz*.21; float c1=texture2D(uNoise,cp+uTime*.018).g, c2=texture2D(uNoise,cp*1.3-uTime*.015).g; float ca=smoothstep(.62,.95,min(c1,c2)+.18);
           diffuseColor.rgb*=1.35; diffuseColor.rgb+=vec3(.42,.46,.34)*ca*exp(-dp*.5); } }`;
     if (o.stone || o.wood) {
@@ -240,3 +243,7 @@ export const pixels = async (url) => { const b = await (await fetch(base + url))
 export async function loadTexture(url, { srgb = false, repeat = false } = {}) {
   const t = await TL.loadAsync(base + url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
+
+// Between chapters every shared input goes back to neutral, so nothing of one place shows up in the next.
+const NEUTRAL = Object.fromEntries(['uFogD', 'uWY', 'uFlow', 'uFl', 'uFront', 'uSpread', 'uLife', 'uName', 'uGiT', 'uTank', 'uTankY', 'uLifeAt', 'uG0', 'uG1', 'uGOn', 'uLamp', 'uLampC'].map(k => { const c = v => Array.isArray(v) ? v.map(c) : v?.clone ? v.clone() : v; return [k, c(U[k].value)]; }));
+export function neutral() { for (const k in NEUTRAL) { const n = NEUTRAL[k], v = U[k].value; if (Array.isArray(n)) n.forEach((q, i) => v[i].copy(q)); else if (n?.isVector2 || n?.isVector3 || n?.isVector4 || n?.isColor) v.copy(n); else U[k].value = n; } }

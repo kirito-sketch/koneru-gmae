@@ -1,9 +1,9 @@
 // The river comes home. First a film that plays by itself, then six cards the player turns.
 import * as THREE from 'three';
-import { U, clamp, smooth, lerp, loadTexture } from './kit.js';
+import { U, clamp, smooth, lerp, loadTexture } from '../../kit.js';
 import { WY, TOP, BED, level, PIL } from './place.js';
-import { W } from './water.js';
-import { ENDING } from './text.js';
+import { W, NOBODY } from '../../water.js';
+import { ENDING } from '../../text.js';
 
 const RETURN = 21.4, RIP = { x: 12.6, z: -7.6 };
 // [seconds, x, y, z, turn, tilt, distance, 'cut' to jump there]
@@ -23,7 +23,7 @@ const sample = (f, t) => { let i = 0; while (i < f.length - 1 && t >= f[i + 1][0
 
 export function makeEnding(ctx) {
   const { A, snd, hero, phys, rip, scene, place, $, calm, look } = ctx;
-  let t = -1, card = -1, ct = 0, shown = '', cut = -1, fired = new Set(), her = 0, herOn = false, loaded = false, eve = 0, eveTo = 0, ring = 0, over = null, dip = 0;
+  let gone = false, t = -1, card = -1, ct = 0, shown = '', cut = -1, fired = new Set(), her = 0, herOn = false, loaded = false, eve = 0, eveTo = 0, ring = 0, over = null, dip = 0;
   const once = (k, at, now, f) => { if (now >= at && !fired.has(k)) { fired.add(k); if (now < at + 1.2) f(); } };
 
   // sparks of light carried by the water, then drawn up around her
@@ -53,7 +53,7 @@ export function makeEnding(ctx) {
     restored(named) { water(60); api.glow = [1, 1, 1]; U.uName.value.set(1, 1, 1); eve = eveTo = named ? 1 : 0; quiet(); motes.visible = false; if (!named) U.uName.value.set(0, 0, 0); },
     begin(done) { over = done; fired.clear(); t = 0; card = -1; cut = -1; snd.hush(true); ctx.body.add('film'); motes.visible = true; mu.k.value = 0; mu.up.value = 0; api.fetch(); $('beat').className = 'skip'; $('btext').textContent = ''; },
     resume(from, done) { over = done; fired.clear(); t = -1; api.restored(false); if (from > 1) U.uName.value.x = 1; if (from > 2) U.uName.value.set(1, 1, 1); if (from > 4) eve = 1; ctx.body.add('film'); api.fetch(); api.turn(from); },
-    fetch() { if (loaded) return; loaded = true; loadTexture('assets/nerali.webp', { srgb: true }).then(x => { W.tHer.value = x; }).catch(() => { loaded = false; }); },
+    fetch() { if (loaded) return; loaded = true; loadTexture('assets/nerali.webp', { srgb: true }).then(x => { if (gone) x.dispose(); else W.tHer.value = x; }).catch(() => { loaded = false; }); },
     // the player turns a card, or skips ahead to the first one
     next() { if (t >= 0) { if (t < 1.2) return; t = -1; water(60); api.glow = [1, 1, 1]; quiet(); dip = 1; api.turn(0); return; } if (card < 0 || ct < 1.1) return; if (card === 2 && ct < 5.4) { ct = 5.2; U.uName.value.set(1, 1, 1); return; } if (card === 3 && ct < 5.4) return; card < 5 ? api.turn(card + 1) : api.finish(); },
     turn(n) { card = n; ct = 0; cut = -1; fired.clear(); herOn = false; shown = ''; ctx.turned(n); const b = $('beat'), x = $('btext'); b.className = ''; $('dots').className = n === 3 ? 'on' : ''; [...$('dots').children].forEach(e => e.className = ''); x.textContent = ''; b.dataset.n = n; eveTo = n >= 4 ? 1 : eveTo; hero.kneel(0); if (n > 2) U.uName.value.set(1, 1, 1); else if (n > 1) U.uName.value.x = 1; },
@@ -77,6 +77,6 @@ export function makeEnding(ctx) {
         if (ct > (n === 2 ? 6.4 : n === 3 ? 7.4 : n === 5 ? 2.4 : 2.2)) $('beat').classList.add('go'); }
       her = lerp(her, herOn ? 1 : 0, 1 - Math.exp(-dt * (herOn ? .75 : 2.2))); W.uHer.value = her < .004 ? 0 : her; if (card >= 0 || her > .01) { motes.visible = her > .02 || card === 2; mu.up.value = 1; mu.k.value = her * .8; }
     },
-    motes, W };
+    leave() { over = null; loaded = true; if (W.tHer.value !== NOBODY) W.tHer.value.dispose(); W.tHer.value = NOBODY; W.uHer.value = 0; gone = true; }, motes, W };
   W.uHerP.value.set(8.6, 9.0, 4.3, .48); mu.at.value.set(8.6, WY, 9.0); return api;
 }

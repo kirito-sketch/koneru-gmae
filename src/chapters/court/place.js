@@ -1,25 +1,17 @@
 // The stepwell court: every stone, vine and drop of water, plus where you can walk.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { waterMat as wmat } from './water.js';
-import { Build, M, U, SKY, patch, instanced, rnd, setSeed, clamp, smooth, lerp, fbm, vnoise } from './kit.js';
+import { buildInto, wall, post, bulb, floor, stairs, column, guardian, archNiche, reliefs, wallBox, pad, disc, uvBox, SPR, DARK, C, pick } from '../../masonry.js';
+import { makeSky } from '../../air.js';
+import { waterMat as wmat } from '../../water.js';
+import { Build, M, U, patch, instanced, rnd, setSeed, clamp, smooth, lerp, fbm, vnoise } from '../../kit.js';
 
-const C = [0xffffff, 0xf1e6df, 0xffeee0, 0xe4d4ca, 0xf6eae6], DARK = 0x9c8676, pick = () => C[Math.floor(rnd(0, 5))];
 export const WY = -2, TOP = -.32, BED = -4.68;               // full tank, full channel, tank floor
 export const level = { y: BED - 1.4 };                       // where the water stands now. Below the bed means dry
 export const PIL = [1.4, 4.4, 7.4], PILZ = .1;
-
-// ---------- where you can stand ----------
-export const pads = [], walls = [], discs = [];
-const pad = (x0, x1, z0, z1, t) => pads.push({ x0, x1, z0, z1, t });
-export const wallBox = (x0, x1, z0, z1, y0 = -9, y1 = 9) => { const w = { x0, x1, z0, z1, y0, y1 }; walls.push(w); return w; };
-const disc = (x, z, r) => discs.push({ x, z, r });
-export function groundAt(x, z, y) { let g = -99; for (const b of pads) if (b.t <= y + .45 && b.t > g && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) g = b.t; return g; }
-export function blocked(x, z, y, R = .3) {
-  for (const b of walls) if (y + 1.4 > b.y0 && y + .2 < b.y1 && x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R) return true;
-  for (const d of discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r + R) ** 2) return true;
-  return groundAt(x, z, y) < y - .62;
-}
+// the tank as the shaders and ripples see it
+export const TANK = { area: [-.75, -10.6, 29, 14.3], height: [-1.72, -4.35], green: [9, 2, 1.15], pool: { rip: [-.2, -9.6, 28, 24], edge: [.1, 27.5, 13.6], cut: [9.6, 4.75] } };
+const CHANNEL = 'p.x>9.6?p.y+9.3:4.5+(9.6-p.x)';                // from the gate, then along the wall behind the pillars
 
 // the inscription over the gate. uName: water in the king's letters, the older name rising, the same name made readable
 const NAME = `{ vec2 q=vMapUv; vec3 k=texture2D(map,q).rgb; vec2 e=vec2(.0016,-.005); vec3 l=texture2D(map,q+e).rgb-texture2D(map,q-e).rgb; float n=texture2D(uNoise,q*vec2(1.7,.6)).r, m=texture2D(uNoise,q*vec2(5.,1.6)+.3).a;
@@ -28,64 +20,11 @@ const NAME = `{ vec2 q=vMapUv; vec3 k=texture2D(map,q).rgb; vec2 e=vec2(.0016,-.
   diffuseColor.rgb=st; float sh=.75+.35*sin(uTime*1.7+q.x*9.+n*8.);
   totalEmissiveRadiance+=vec3(.05,.50,.62)*k.r*w1*(1.-w2)*sh*.55+vec3(.10,1.05,1.25)*k.g*w2*(1.-w3)*sh+vec3(.30,1.75,1.9)*k.b*w3*(.85+.15*sh)+vec3(.02,.20,.26)*w2*(1.-smoothstep(.0,.5,abs(q.y-.5)))*.35; }`;
 
-// ---------- masonry ----------
-function wall(b, x0, z0, x1, z1, y0, y1, th = .8, o = {}) {      // axis-aligned wall of separate worn blocks
-  const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0), len = alongX ? Math.abs(x1 - x0) : Math.abs(z1 - z0), sx = Math.min(x0, x1), sz = Math.min(z0, z1);
-  const rows = Math.max(1, Math.round((y1 - y0) / .56)), rh = (y1 - y0) / rows, top = o.top || (() => y1);
-  const at = (q, y, w, h, d, c, bev) => alongX ? b.box(sx + q, y, z0, w, h, d, c, [0, 0, 0], bev) : b.box(x0, y, sz + q, d, h, w, c, [0, 0, 0], bev);
-  for (let r = 0; r < rows; r++) { let q = r % 2 ? -.45 : 0; while (q < len) { const w = Math.min(rnd(.8, 1.45), len - q), a = Math.max(q, 0), ww = q + w - a, y = y0 + r * rh; if (ww > .12 && y + rh * .6 < top(a + ww / 2)) at(a + ww / 2, y, ww - .015, rh - .012, th + rnd(-.04, .05), pick(), .055); q += w; } }
-  const n = Math.max(1, Math.round(len / 1.0)); for (let i = 0; i < n; i++) { const q = (i + .5) * len / n, t = Math.min(y0 + Math.round((top(q) - y0) / rh) * rh, y1); at(q, y0, len / n, Math.max(.05, t - y0 - .08), th - .16, DARK, 0); if (!o.bare) at(q, t, len / n - .02, .26, th + .26, pick(), .08); }
-}
-function post(b, x, z, y0, h, w = 1.0) {
-  if (b.rel && w >= .95 && h > 1.2) { b.rel.put(5, x, y0 + h - .52, z + w / 2 + .01, w * .66, w * .66, .06); b.rel.put(5, x + w / 2 + .01, y0 + h - .52, z, w * .66, w * .66, .06, Math.PI / 2); }
-  const n = Math.max(1, Math.round(h / .6)); for (let i = 0; i < n; i++) b.box(x, y0 + i * h / n, z, w + rnd(-.03, .03), h / n - .01, w + rnd(-.03, .03), pick(), [0, 0, 0], .06);
-  b.box(x, y0 + h, z, w + .28, .24, w + .28, pick(), [0, 0, 0], .08); b.box(x, y0 + h + .24, z, w * .78, .2, w * .78, pick(), [0, 0, 0], .06); b.box(x, y0 + h + .44, z, w * .5, .16, w * .5, pick(), [0, 0, 0], .05);
-}
-const bulb = (b, x, z, y0, h, w = .9) => { b.box(x, y0, z, w, h, w, pick(), [0, 0, 0], .08); b.box(x, y0 + h, z, w + .22, .2, w + .22, pick(), [0, 0, 0], .07); b.lathe([[0, 0], [.34, 0], [.3, .1], [.44, .24], [.42, .38], [.26, .5], [.12, .56], [0, .68]], [x, y0 + h + .2, z], pick(), 10, w); };
-function floor(b, x0, x1, z0, z1, y, hole) {
-  let z = z0; while (z < z1 - .05) { const d = Math.min(rnd(.85, 1.25), z1 - z); let x = x0 - rnd(0, .6); while (x < x1) { const w = rnd(.8, 1.7), a = Math.max(x, x0), e = Math.min(x + w, x1); if (e - a > .12 && !(hole && hole((a + e) / 2, z + d / 2))) b.box((a + e) / 2, y - .3, z + d / 2, e - a - .035, .3 + rnd(-.018, .012), d - .035, pick(), [rnd(-.006, .006), 0, rnd(-.006, .006)], .035); x += w; } z += d; }
-  b.box((x0 + x1) / 2, y - .5, (z0 + z1) / 2, x1 - x0, .42, z1 - z0, 0x7d8a4c);
-}
-function stairs(b, axis, a0, a1, c0, c1, y0, y1) {             // climbs from c0 (height y0) to c1 (height y1); a0..a1 is the width
-  const n = Math.round(Math.abs(y1 - y0) / .3), run = (c1 - c0) / n; for (let i = 0; i < n; i++) { const y = y0 + (i + 1) * (y1 - y0) / n, c = c0 + (i + .5) * run, m = Math.round((a1 - a0) / 1.3); for (let k = 0; k < m; k++) { const a = a0 + (k + .5) * (a1 - a0) / m, w = (a1 - a0) / m - .02, d = Math.abs(run) + .06; axis === 'z' ? b.box(a, y - .5, c, w, .5 + rnd(-.012, .012), d, pick(), [0, 0, 0], .045) : b.box(c, y - .5, a, d, .5 + rnd(-.012, .012), w, pick(), [0, 0, 0], .045); }
-    const l = Math.min(c - run / 2, c + run / 2), h = Math.max(c - run / 2, c + run / 2); axis === 'z' ? pad(a0, a1, l - .02, h + .02, y) : pad(l - .02, h + .02, a0, a1, y); }
-}
-// carved column in the Vijayanagara manner: square, octagon, square, round, lotus, bracket
-function column(b, x, z, y, h, s = 1) {
-  const w = .8 * s, B = (yy, hh, ww, bev = .06) => b.box(x, y + yy, z, ww, hh, ww, pick(), [0, 0, 0], bev), R = (yy, hh, r0, r1, n = 16) => b.cyl(x, y + yy, z, r0, r1, hh, n, pick());
-  B(0, .3, w * 1.7, .08); B(.3, .24, w * 1.4, .08); B(.54, h * .2, w * 1.06); const y1 = .54 + h * .2; R(y1, h * .05, w * .62, w * .62, 8); R(y1 + h * .05, h * .1, w * .5, w * .5, 8); B(y1 + h * .15, h * .16, w, .06);
-  if (b.rel) for (const [ry, dx, dz] of [[0, 0, 1], [Math.PI / 2, 1, 0]]) { b.rel.put(5, x + dx * w * .5, y + y1 + h * .23, z + dz * w * .5, w * .84, h * .14, .07, ry); b.rel.put(6, x + dx * w * .53, y + .54 + h * .1, z + dz * w * .53, w * .92, h * .185, .08, ry); }
-  const y2 = y1 + h * .31; R(y2, h * .025, w * .6, w * .6); R(y2 + h * .025, h * .13, w * .45, w * .42); R(y2 + h * .07, h * .03, w * .52, w * .52); R(y2 + h * .155, h * .03, w * .56, w * .56); R(y2 + h * .185, h * .05, w * .42, w * .68); B(y2 + h * .235, h * .05, w * 1.42, .06);
-  const y3 = y2 + h * .285; b.box(x, y + y3, z, w * 2.5, h * .06, w * .9, pick(), [0, 0, 0], .1); b.box(x, y + y3, z, w * .9, h * .06, w * 2.5, pick(), [0, 0, 0], .1);
-}
-// a standing guardian carved in the round, four-armed and crowned
-export function guardian(b, x, y, z, s, c = 0xffe9d4) {
-  const S = (px, py, pz, r, sc = [1, 1, 1]) => b.add(new THREE.SphereGeometry(r * s, 12, 9), [x + px * s, y + py * s, z + pz * s], undefined, sc, c), T = (p, r) => b.tube(p.map(q => [x + q[0] * s, y + q[1] * s, z + q[2] * s]), r * s, c, 8, 7, .3);
-  b.cyl(x, y, z, .42 * s, .36 * s, .12 * s, 14, c); T([[.1, .98, 0], [.15, .55, .04], [.13, .14, .02]], .12); T([[-.08, .98, 0], [-.17, .56, .07], [-.12, .14, .04]], .12); S(.13, .15, .08, .08, [1, .6, 1.6]); S(-.12, .15, .1, .08, [1, .6, 1.6]);
-  b.lathe([[.0, .0], [.23, 0], [.2, .2], [.24, .3], [.14, .44], [0, .45]], [x, y + .78 * s, z], c, 14, s); S(0, 1.38, 0, .2, [1.12, 1.1, .8]); b.add(new THREE.TorusGeometry(.24 * s, .035 * s, 6, 18), [x, y + 1.02 * s, z], [Math.PI / 2, 0, 0], undefined, c); b.add(new THREE.TorusGeometry(.15 * s, .03 * s, 6, 16), [x, y + 1.5 * s, z + .05 * s], [1.0, 0, 0], undefined, c);
-  for (const k of [-1, 1]) { S(k * .24, 1.5, 0, .09); T([[k * .24, 1.5, 0], [k * .4, 1.24, .04], [k * .34, 1.0, .16]], .065); T([[k * .22, 1.5, -.02], [k * .46, 1.5, 0], [k * .5, 1.82, .04]], .06); S(k * .5, 1.88, .04, .1, [1, 1, .5]); S(k * .16, 1.72, 0, .06, [.6, 1.2, .6]); T([[k * .2, 1.0, .1], [k * .33, .7, .1], [k * .28, .4, .08]], .035); }
-  S(0, 1.77, .02, .15, [.95, 1.15, 1]); b.lathe([[0, 0], [.17, 0], [.19, .05], [.15, .1], [.16, .2], [.11, .3], [.12, .34], [.05, .46], [0, .54]], [x, y + 1.86 * s, z], c, 12, s);
-}
-function archNiche(b, x, y, z, w, h, d) {                     // pointed arch frame, opening faces +z
-  const sh = (k, up) => { const s = new THREE.Shape(), r = w / 2 + k; s.moveTo(-r, 0); s.lineTo(-r, h * .58); s.bezierCurveTo(-r, h * .86 + up * .6, -r * .3, h * .92 + up * .6, 0, h + up); s.bezierCurveTo(r * .3, h * .92 + up * .6, r, h * .86 + up * .6, r, h * .58); s.lineTo(r, 0); s.lineTo(-r, 0); return s; };
-  for (const [k, up, dep] of [[.3, .42, d], [.14, .2, d + .1]]) { const o = sh(k, up); o.holes.push(sh(k === .3 ? .1 : 0, k === .3 ? .1 : 0)); b.add(new THREE.ExtrudeGeometry(o, { depth: dep, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 1, curveSegments: 10 }), [x, y, z], undefined, undefined, k === .3 ? 0xf0dfd2 : 0xfff0e0); }
-  b.add(new THREE.ExtrudeGeometry(sh(.05, .05), { depth: .05, bevelEnabled: false }), [x, y, z + .01], undefined, undefined, 0x84695a);
-}
-
-// ---------- carvings, lifted from the prop sheet ----------
-// atlas order: 0 lotus, 1 yali, 2 river, 3 sun, 4 elephant, 5 rosette, 6 beast
 export const FACE = [2, 0, 1, 3];                            // what each pillar face shows, in puzzle order: river, lotus, yali, sun
-function reliefs(art) {
-  const { w, h, d } = art, list = [], at = (k, u, v) => { const x = Math.min(w - 1, (k % 4 + clamp(u, .01, .99)) * w / 4 | 0), y = Math.min(h - 1, ((k >> 2) + clamp(1 - v, .01, .99)) * h / 2 | 0); return d[(y * w + x) * 4] / 255; };
-  const geo = (k, W, H, dep, R = 0, n = 60) => { const g = new THREE.PlaneGeometry(W, H, n, n), P = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < P.count; i++) { const u = uv.getX(i), v = uv.getY(i), edge = Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 14), z = at(k, u, v) * dep * edge, x = P.getX(i); if (R) P.setXYZ(i, Math.sin(x / R) * (R + z), P.getY(i), Math.cos(x / R) * (R + z)); else P.setZ(i, z); uv.setXY(i, (k % 4 + lerp(.012, .988, u)) / 4, 1 - ((k >> 2) + 1 - lerp(.012, .988, v)) / 2); } g.computeVertexNormals(); return g; };
-  const tex = k => { const t = art.bump.clone(); t.needsUpdate = true; t.repeat.set(.25, .5); t.offset.set((k % 4) / 4, 1 - ((k >> 2) + 1) / 2); return t; };
-  return { geo, tex, put(k, x, y, z, W, H, dep, ry = 0) { const g = geo(k, W, H, dep, 0, W > 1.2 ? 22 : 8); g.rotateY(ry); g.translate(x, y, z); list.push(g); }, merged: () => mergeGeometries(list) };
-}
-const SPR = { bush: [4, 4, 690, 443], palm: [704, 4, 490, 628], reeds: [1204, 4, 408, 468], canopy: [1620, 4, 398, 290], canopy2: [1620, 310, 414, 242], sprig: [1620, 570, 286, 187], fern: [4, 470, 260, 272], leaf: [560, 630, 384, 384] };
-const uvBox = (g, n) => { const [x, y, w, h] = SPR[n], uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / 2048, 1 - (y + (1 - uv.getY(i)) * h) / 1024); return g; };
 
 // ---------- build ----------
-export async function buildPlace(scene, art, tick) {
+export async function buildPlace(scene, art, tick, world) {
+  buildInto(world);
   const A = {}, add = o => (scene.add(o), o), fx = o => (o.traverse(q => q.layers.set(1)), add(o)), leaves = [], big = [], cards = [], afloat = [], clumps = [], rel = reliefs(art); setSeed(5);
   const leafC = [0xf2f4e4, 0xdfe8c0, 0xb9d09a, 0xf4f0c0, 0x9fbb88];
   const cmat = patch(new THREE.MeshStandardMaterial({ map: art.carve, bumpMap: art.bump, bumpScale: 3, roughness: .82 }), { fbody: '{ float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.22,.92,.74)*l,.62)*1.55; }' }), pmat = o => new THREE.MeshLambertMaterial({ map: art.plants, alphaTest: .45, side: THREE.DoubleSide, ...o });
@@ -100,7 +39,7 @@ export async function buildPlace(scene, art, tick) {
   await tick('Laying the paving');
   // court, stairs, landing
   floor(b, -9, -.3, -4, 6.5, 0); floor(b, -.3, 9, -4, 4.4, 0); floor(b, -9, -4.2, -9.4, -4, 0); pad(-9, -.3, -9.4, 6.5, 0); pad(-.3, 9, -4, 4.4, 0);
-  walls.push({ x0: -4.2, x1: 9, z0: -9.4, z1: -4.05, y0: -9, y1: 9 });
+  wallBox(-4.2, 9, -9.4, -4.05);
   b.box(1.4 + 3, -.012, .1, 9.4, .03, 3.4, 0xb09c90, [0, 0, 0], .01);
   for (let i = 0; i < 12; i++) for (const z of [-1.45, 1.65]) b.box(.1 + i * .79, -.02, z, .76, .06, .3, pick(), [0, 0, 0], .02);
   stairs(b, 'z', -6.9, -2.1, 11, 9.2, -3, -1.5); stairs(b, 'z', -6.9, -2.1, 8.3, 6.5, -1.5, 0); for (let k = 0; k < 3; k++) b.box(-6.1 + k * 1.6, -2.0, 8.75, 1.58, .5, .94, pick(), [0, 0, 0], .05); b.box(-4.5, -1.515, 8.95, 1.2, .03, .34, 0xc9b6a6, [0, 0, 0], .012); pad(-6.9, -2.1, 8.28, 9.24, -1.5); floor(b, -9, 0, 11, 17.5, -3); pad(-8.6, -.4, 11, 17.2, -3);
@@ -198,7 +137,7 @@ export async function buildPlace(scene, art, tick) {
   await tick('Filling the pools');
   // ---------- water ----------
   const falls = [...PIL.map(x => new THREE.Vector3(x, 0, 6.15)), new THREE.Vector3(17.25, 0, -4.8)];
-  A.falls = falls; const gateV = new THREE.Vector3(GX, 0, GZ + .7), waterMat = (lvl, up) => wmat(falls, gateV, up);
+  A.falls = falls; const gateV = new THREE.Vector3(GX, 0, GZ + .7), waterMat = (lvl, up) => wmat(falls, gateV, up, CHANNEL);
   const sheet = (x0, x1, z0, z1, y, up) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), waterMat(y, up)); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.renderOrder = 2; return fx(m); };
   A.lower = [sheet(-.2, 27.6, 4.6, 13.7, WY, 0), sheet(9.5, 27.6, -9.6, 4.6, WY, 0)]; A.upper = [sheet(-4.2, 9.6, -7.85, -4.6, -1.7, 1), sheet(9.6, 15.9, -10.3, -3.2, -1.7, 1)];
   // falling water
@@ -273,8 +212,7 @@ export async function buildPlace(scene, art, tick) {
     for (const [x, z, q] of [[2, -72, 11], [-6, -70, 9], [58, -78, 12], [55, -82, 9.5], [33, -106, 13], [8, -108, 13], [-24, -62, 10], [40, -36, 10], [36, -34, 11], [68, -70, 10], [-40, -55, 11], [24, -30, 9], [-14, -40, 10]]) card('palm', x, h(x, z) - .3, z, q * 1.15, .3); }
   A.cards();
   add(new THREE.Mesh(rel.merged(), cmat)).receiveShadow = true;
-  // sky
-  { const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: SKY + 'varying vec3 vD; void main(){ vec3 d=normalize(vD); vec3 c=skyBase(d); vec2 u=vec2(atan(d.x,-d.z)*1.1,d.y*2.6); float a=texture2D(uNoise,u*.33+uTime*.0006).r*.6+texture2D(uNoise,u*.95+uTime*.0009).a*.4; float cl=smoothstep(.46,.66,a)*smoothstep(-.02,.06,d.y)*(1.-smoothstep(.35,.8,d.y)); float sh=smoothstep(.45,.8,texture2D(uNoise,u*.33+vec2(-.02,.05)).r); c=mix(c,mix(vec3(1.25,1.2,1.12),vec3(.72,.82,.95),sh*.7),cl*.85); gl_FragColor=vec4(mix(uHaze,c,smoothstep(-.06,.05,d.y)),1.); }' }); const s = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), m); s.frustumCulled = false; s.renderOrder = -1; add(s); }
+  add(makeSky());
   // palm-leaf pages to find
   A.pages = [[-6.7, .05, 2.3], [-11.75, 1.55, -3.6], [-5.0, .05, -7.7]].map(([x, y, z], i) => { const g = new THREE.Group(), p = new Build(); for (let k = 0; k < 3; k++) p.box(0, k * .035, 0, .95, .03, .2, [0xe6c98a, 0xd8b873, 0xecd49c][k], [0, k * .12 - .1, 0], .01); p.add(new THREE.TorusGeometry(.12, .018, 6, 14), [0, .05, 0], [0, Math.PI / 2, 0], undefined, 0xb0301c); const m = p.mesh(patch(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x6a4a10 }))); g.add(m); g.position.set(x, y + .35, z); add(g); return { g, x, z, i, got: false }; });
   A.GX = GX; A.GZ = GZ; A.HY = HY; return A;
