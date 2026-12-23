@@ -38,13 +38,13 @@ const G = {
   place() { state.at = state.spots[G.chapter.id] = P.pos.toArray(); }, save() { G.place(); writeSave(state); }, play, travel, step,
 };
 const E = G.E = makeEngine(G), { PU } = E, V = G.V = makeCamera(G), saved = readSave(), first = chapter(saved?.chapter);
-cover(first);
+G.mark('script'); cover(first);
 let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shared(art, classic), ...coming[1]]), coming[0]]);
 G.mark('files'); bar(.45, 'Waking the explorer'); await breathe(); const hero = G.hero = await makeHero(); E.scene.add(hero.root); E.shade.moving(hero.root);
 // the shadow play belongs to Level 3. Until that is built it only runs in the first prototype
 const quiet = { telling: false, reading: false, begin() { }, end() { }, arrive() { }, step() { }, seek() { }, at() { }, prepare: async () => { } };
 const story = G.story = classic ? makeStory($('puppets'), art.pup, art) : null, ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = classic ? makeOpening(G) : quiet, talk = G.talk = makeTalk(G); makeInput(G);
-const kept = new Set([art.plants, art.carve, art.bump]);
+G.mark('hero'); const kept = new Set([art.plants, art.carve, art.bump]);
 
 // ---------- chapters ----------
 // A chapter is either a whole place (module.build) or one level of a place that several levels share (module.stage + module.level).
@@ -159,4 +159,4 @@ window.koneru = Object.assign(get({
 });
 body.add('loaded'); G.mark('ready'); window.__ready = performance.now(); const tool = location.hash;
 if (tool === '#parts') (await import('./bench.js')).parts(window.koneru);
-else if (!window.__still) { if (tool === '#measure') setTimeout(async () => (await import('./review/village.js')).measure(window.koneru), 1200); if (tool === '#record') setTimeout(async () => (await import('./bench.js')).record(window.koneru, 'Play test'), 1500); requestAnimationFrame(loop); setTimeout(() => ($('mAgain').hidden ? $('mNew') : $('mAgain')).focus({ preventScroll: true }), 500); }
+else if (!window.__still) { if (tool === '#measure-load') (await import('./review/village.js')).showLoading(G); if (tool === '#measure') setTimeout(async () => (await import('./review/village.js')).measure(window.koneru), 1200); if (tool === '#record') setTimeout(async () => (await import('./bench.js')).record(window.koneru, 'Play test'), 1500); requestAnimationFrame(loop); setTimeout(() => ($('mAgain').hidden ? $('mNew') : $('mAgain')).focus({ preventScroll: true }), 500); }
