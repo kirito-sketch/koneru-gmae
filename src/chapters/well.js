@@ -136,7 +136,7 @@ export default {
         // a Wanderer who stands still for long is told where to look. A Seeker is left alone
         idle += dt; if (easy() && idle > 34 && t > hinted) { hinted = t + 30; idle = 0; const h = s.done ? null : s.feederRubbing ? null : s.cleared ? 'rub' : s.lip ? (s.walked > LONG - 1 ? 'weeds' : 'feeder') : s.ran ? null : s.cup === 1 ? 'pour' : s.matched ? (s.pours ? outcome || 'dip' : 'dip') : s.cuts ? 'book' : s.pulls >= 4 ? 'wall' : 'rope'; if (h) tell(SAY.hint[h], 5); }
       },
-      leave() { letGo(); hero.carry(0, true); suri.M.carry(0, true); if (cup.parent !== own) own.attach(cup); if (A.board.parent !== S.root) S.root.attach(A.board); A.boardAt(false); A.gateAt(0); A.rope.visible = true; life.wheel = 0; A.bucket.position.set(WELL[0], A.bucketY, WELL[1] + .02); A.bucket.rotation.set(0, 0, 0); uncover(0); wetWall(0); own.sheet = null; talk.stop(); G.$('match').className = G.$('rub').className = ''; },
+      leave() { letGo(); hero.carry(0, true); if (cup.parent !== own) own.attach(cup); if (A.board.parent !== S.root) S.root.attach(A.board); A.boardAt(false); A.gateAt(0); A.rope.visible = true; life.wheel = 0; A.bucket.position.set(WELL[0], A.bucketY, WELL[1] + .02); A.bucket.rotation.set(0, 0, 0); uncover(0); wetWall(0); own.sheet = null; talk.stop(); G.$('match').className = G.$('rub').className = ''; },
       jump: { take, pull, look, match, matched, dip, pour, lift, slot, gate, clear, rub, finish, way: up, LONG, get gripping() { return gripping; }, get pulling() { return pulling; }, ROPE, SIDE },
     });
   },

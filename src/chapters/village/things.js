@@ -1,6 +1,7 @@
 // What fills the village besides houses: the bus, the pots, and the inside of Raghava's house.
 import * as THREE from 'three';
-import { M, Build, U, patch, rnd, setSeed, base, lerp } from '../../kit.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { M, Build, U, patch, rnd, setSeed, base } from '../../kit.js';
 import { IN } from './plan.js';
 import { door } from './place.js';
 
@@ -28,10 +29,16 @@ export function makeDust(root, n = 60) {
 }
 
 // ---------- pots ----------
-// Every pot is the supplied model. Lakshmi Amma's two have the pale seam of an old repair.
-export function potGeometry(model, { tint = [1, 1, 1], seam = false, s = 1 } = {}) { const g = model('pot'), P = g.attributes.position, K = g.attributes.color; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(x, z), n = .86 + .28 * Math.abs(Math.sin(a * 3.1 + y * 19) * Math.sin(y * 31 + a)); const r = K.getX(i), q = K.getY(i), l = K.getZ(i), g = (r + q + l) / 3; let k = [lerp(r, g, .22) * tint[0] * n * .8, lerp(q, g, .22) * tint[1] * n * .86, lerp(l, g, .22) * tint[2] * n * .86]; if (seam && Math.abs(a - .5 - Math.sin(y * 22) * .22) < .16 && y > .08 && y < .34) k = [.74, .62, .48]; K.setXYZ(i, ...k); } g.scale(s, s, s); return g; }
+// The supplied pot's own outline and colours, turned smooth on a wheel. Lakshmi Amma's two have a crack that was filled long ago.
+const TURN = [[0, .012, 0], [.115, 0, 0], [.150, .035, 0], [.180, .072, 0], [.206, .122, 0], [.2205, .178, 1], [.2225, .212, 1], [.2205, .236, 2], [.2145, .260, 1], [.2090, .272, 2], [.1870, .308, 1], [.1490, .344, 1], [.1110, .366, 1], [.0980, .382, 1], [.1160, .394, 1], [.1450, .402, 3], [.1480, .413, 3], [.1400, .420, 3], [.1180, .414, 3], [.0900, .394, 4], [.0860, .372, 5], [.1300, .330, 5]];
+export function potGeometry(model, { tint = [1, 1, 1], seam = false, s = 1, seg = 20 } = {}) {
+  const CLAY = [[.30, .070, .036], [.44, .120, .058], [.72, .56, .36], [.50, .150, .075], [.16, .05, .03], [.035, .016, .012]], P = [], K = [], I = [], n = TURN.length; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; for (const [r, y, c] of TURN) { P.push(Math.sin(a) * r, y, Math.cos(a) * r); const m = .86 + .28 * Math.abs(Math.sin(a * 3 + y * 19) * Math.sin(y * 31 + a * 2)); K.push(...CLAY[c].map((v, k) => v * tint[k] * m)); } } for (let i = 0; i < seg; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); { const N = g.attributes.normal; for (let j = 0; j < n; j++) { const e = seg * n + j, x = N.getX(j) + N.getX(e), y = N.getY(j) + N.getY(e), z = N.getZ(j) + N.getZ(e), l = Math.hypot(x, y, z) || 1; N.setXYZ(j, x / l, y / l, z / l); N.setXYZ(e, x / l, y / l, z / l); } }
+  if (seam) { const at = y => { let k = 1; while (TURN[k + 1][1] < y) k++; const [r0, y0] = TURN[k], [r1, y1] = TURN[k + 1]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0); }, line = (a0, y0, d, w, c) => { const b = new Build(), pts = []; for (let i = 0; i <= 7; i++) { const y = y0 + d * i / 7, a = a0 + [0, .10, .03, .16, .08, .20, .13, .22][i], r = at(y) + .0006; pts.push([Math.sin(a) * r, y, Math.cos(a) * r]); } b.tube(pts, w, c, 12, 4); return b.geometry(); }; const q = [g, line(.45, .405 - .03, -.20, .0042, 0xb59a78), line(.452, .374, -.198, .0022, 0x2a1510), line(.66, .24, -.09, .0030, 0xb59a78)]; g = mergeGeometries(q.map(o => { for (const k in o.attributes) if (!/^(position|normal|color)$/.test(k)) o.deleteAttribute(k); return o; })); }
+  g.scale(s, s, s); return g;
+}
 export function makePots(root, model) {
-  const spots = [[2.55, 2.12, 1, 0], [3.02, 2.50, .92, 1], [3.50, 2.72, .80, 2], [3.94, 2.78, .78, 1], [4.38, 2.72, .74, 3], [5.35, 2.15, .70, 1]], tints = [[1, .92, .86], [.92, .80, .74], [1.1, .95, .85], [1.0, .86, .70]], b = []; for (const [x, z, s, t] of spots) { const g = potGeometry(model, { s: s * .95, tint: tints[t] }); g.rotateY(x * 7); g.translate(x, .575, z); b.push(g); }
+  const spots = [[2.55, 2.12, 1, 0], [3.02, 2.50, .92, 1], [3.50, 2.72, .80, 2], [3.94, 2.78, .78, 1], [4.38, 2.72, .74, 3], [5.35, 2.15, .70, 1]], tints = [[1, .92, .86], [.92, .80, .74], [1.1, .95, .85], [1.0, .86, .70]], b = []; for (const [x, z, s, t] of spots) { const g = potGeometry(model, { s: s * .95, tint: tints[t], seg: 16 }); g.rotateY(x * 7); g.translate(x, .575, z); b.push(g); }
   const can = new Build(); for (const [x, z, s] of [[4.92, 2.42, 1], [1.85, -.55, .8]]) { can.lathe([[0, 0], [.13, 0], [.14, .03], [.14, .26], [.09, .33], [.085, .38], [.10, .40], [.075, .40], [.07, .30], [0, .30]], [x, .575, z], 0xb9bab4, 14, s); for (const k of [-1, 1]) can.tube([[x + k * .10 * s, .575 + .34 * s, z], [x + k * .18 * s, .575 + .31 * s, z], [x + k * .15 * s, .575 + .24 * s, z]], .009, 0x9a9a94, 6, 5); }
   const merged = b.map(g => new THREE.Mesh(g, M.plain)); merged.forEach(m => { m.castShadow = m.receiveShadow = true; root.add(m); }); const c = can.mesh(M.clay); root.add(c);
   const own = [0, 1].map(i => { const m = new THREE.Mesh(potGeometry(model, { seam: true, tint: i ? [.92, .82, .76] : [1.04, .92, .84] }), M.plain); m.castShadow = m.receiveShadow = true; root.add(m); return m; }); return { own, queue: [...merged, c] };
@@ -70,3 +77,6 @@ export async function makeRoom(root, mat, model, world, art) {
     // what he sees through the window is the village itself, drawn once from where the window is
     look(R, scene, sky) { const c = new THREE.PerspectiveCamera(46, win.w / win.h, .3, 900); c.position.set(4.6, 1.9, 8.8); c.lookAt(-2.4, 1.9, -6); c.updateMatrixWorld(); g.visible = false; const t = R.getRenderTarget(); R.setRenderTarget(view); R.clear(); R.render(scene, c); R.setRenderTarget(t); g.visible = true; }, dispose() { view.dispose(); photo?.dispose(); } };
 }
+
+// Suri's rope, looped in his hands, with a tail that has a knot in it
+export function makeCoil() { const b = new Build(); for (let i = 0; i < 5; i++) b.add(new THREE.TorusGeometry(.098 + (i % 2) * .010, .0105, 5, 18), [(i % 3 - 1) * .006, -.075 - i * .002, (i - 2) * .017], [.10 * (i - 2), .12 * (i % 2 ? 1 : -1), 0], [1, 1.16, 1], [0xb79c6c, 0xc4a977, 0xa98e60][i % 3]); b.tube([[.03, -.17, .03], [.045, -.30, .045], [.03, -.44, .04], [.05, -.56, .05]], .0105, 0xb79c6c, 10, 5); b.add(new THREE.TorusKnotGeometry(.016, .009, 24, 5, 2, 3), [.036, -.38, .043], undefined, undefined, 0xc9ae7c); b.add(new THREE.TorusGeometry(.022, .009, 5, 10), [0, .04, 0], [Math.PI / 2, 0, 0], undefined, 0xa98e60); return b.mesh(M.plain); }

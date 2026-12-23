@@ -241,8 +241,8 @@ export function canvasTex(w, h, draw) {
 const TL = new THREE.TextureLoader();
 export const base = new URL('../', import.meta.url).href;
 export const pixels = async (url) => { const b = await (await fetch(base + url)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data }; };
-export async function loadTexture(url, { srgb = false, repeat = false } = {}) {
-  const t = await TL.loadAsync(base + url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+export async function loadTexture(url, { srgb = false, repeat = false, flip = true } = {}) {
+  const t = await TL.loadAsync(base + url); t.flipY = flip; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 
 // Between chapters every shared input goes back to neutral, so nothing of one place shows up in the next.

@@ -30,7 +30,7 @@ export default {
     }
     function placeFolk() {
       const s = me(); if (s.step === 0) S.at(lakshmi, HOME[0], .575, HOME[1], -.1); else { if (s.step >= 3) s.walked = LONG; const u = s.walked, q = onWay(u); S.at(lakshmi, q[0], world.groundAt(q[0], q[1], .9), q[1], s.step >= 3 ? turn(q, LEDGE) : q[2]); }
-      S.at(suri, .35, 0, -3.1, -1.1); if (s.called) wait([1, 3]); else S.away(kavya); if (s.step === 1 || s.step === 2) lakshmi.disc.x = -99; // walking with him, she is never in his way
+      S.at(suri, .35, 0, -3.1, -1.1); suri.M.carry(1, true, 'coil'); if (s.called) wait([1, 3]); else S.away(kavya); if (s.step === 1 || s.step === 2) lakshmi.disc.x = -99; // walking with him, she is never in his way
     }
 
     // ---------- conversations ----------
@@ -42,7 +42,7 @@ export default {
       if (first) { s.walked = 0; lakshmi.disc.x = -99; lakshmi.M.reach('lift'); soon(() => { lakshmi.root.add(b); lakshmi.M.carry(1); snd.clay(.4); }, .66); } ui.goal(); G.save();
     }
     function drop(home) {
-      const s = me(), a = pots.own[0], x = home ? LEDGE[0] : P.pos.x + Math.sin(P.face) * .46, z = home ? LEDGE[1] : P.pos.z + Math.cos(P.face) * .46, y = home ? .06 : Math.max(-.18, world.groundAt(x, z, P.pos.y + .1)); P.look({ x, z }); hero.reach('lower'); P.busy = 1.5; S.busy = true; P.cap = 0;
+      const s = me(), a = pots.own[0], x = home ? LEDGE[0] : P.pos.x + Math.sin(P.face) * .48, z = home ? LEDGE[1] : P.pos.z + Math.cos(P.face) * .48, y = home ? .06 : Math.max(-.18, world.groundAt(x, z, P.pos.y + .1)); P.look({ x, z }); hero.reach('lower'); P.busy = 1.5; S.busy = true; P.cap = 0;
       s.step = home ? 3 : 2; s.pot = home ? null : [x, y, z]; soon(() => { hero.carry(0); S.setDown(a, x, y, z, home ? .6 : P.face); S.life.clay(a.position, 1); snd.knock(.25); if (home) { snd.memory(.04); s.walked = Math.max(s.walked, LONG - 6); ui.newNote(); soon(check, .9); } }, .72); soon(() => { S.busy = false; }, 1.2); if (!home) tell(SAY.drop, 3); ui.goal(); G.save();
     }
     // when the pot is home and the notebook has been read, in either order, Kavya calls

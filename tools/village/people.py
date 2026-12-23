@@ -144,4 +144,4 @@ def sculpt(name, faces=7000, only=''):                    # only: a lighter shap
     print(name, 'face', round(fx, 4), n, 'points', len(T), 'triangles', os.path.getsize(OUT + name + '.json') // 1024, 'KB +', 0 if only else os.path.getsize(OUT + name + '_skin.webp') // 1024, 'KB', {k: [round(float(q_), 2) for q_ in J[k]] for k in ('hips', 'uaL', 'uaR', 'haL', 'haR', 'head', 'shL')}, 'box', P.min(0).round(2), P.max(0).round(2))
 if __name__ == '__main__':
     [sculpt(p) for p in (sys.argv[1:] or WHO)]
-    if len(sys.argv) < 2: sculpt('lakshmi', 2600, '_far'); sculpt('suri', 2600, '_far')
+    if len(sys.argv) < 2: sculpt('lakshmi', 2600, '_far'); sculpt('suri', 2600, '_far'); sculpt('kavya', 2200, '_far')   # and then kavya_head.py

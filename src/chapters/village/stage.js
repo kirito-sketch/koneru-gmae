@@ -7,7 +7,7 @@ import { makeAir } from '../../air.js';
 import { loadPerson, makePerson, seat } from '../../people.js';
 import { say } from '../../talk.js';
 import { buildVillage } from './place.js';
-import { makePots, makeRoom } from './things.js';
+import { makePots, makeRoom, makeCoil } from './things.js';
 import { daylight, indoors } from './mood.js';
 import { makeLife } from './life.js';
 import { START, FACE, LEDGE, terrain, outside } from './plan.js';
@@ -22,20 +22,21 @@ export default {
   world: { grid: { cell: .42, nx: 104, nz: 190, ox: -14, oz: -36 }, rooms: [{ cell: .3, nx: 22, nz: 18, ox: 196.8, oz: -2.6 }], levels: [.9, .6, .575, .3, .26, .18, .13, .03, 0, -.18], shade: { x: 2, y: 0, z: 2, w: 36, h: 36 }, sun: [.52, .76, -.17], terrain, outside },
   async build({ G, root, world, files, tick }) {
     const { E, V, P, ui, snd, state, hero, talk, opt } = G, vil = () => state.village, w = o => say(o, opt), tell = (o, s = 4.5) => ui.say(w(o), s), T = () => U.uTime.value;
-    const near = ['lakshmi', 'suri', 'kavya'].map(n => loadPerson(n)), forms = Promise.all([...near, loadPerson('lakshmi', near[0]), loadPerson('suri', near[1])]); forms.catch(() => { }); // these arrive while the houses go up
+    const near = ['lakshmi', 'suri', 'kavya'].map(n => loadPerson(n)), forms = Promise.all([...near, loadPerson('lakshmi', near[0]), loadPerson('suri', near[1]), loadPerson('kavya', near[2])]); forms.catch(() => { }); // these arrive while the houses go up
     const A = await buildVillage(root, G.art, files, tick, world); await tick('Calling the neighbours');
-    const [lk, sr, kv, lf, sf] = await forms;
+    const [lk, sr, kv, lf, sf, kf] = await forms; lk.shade = lf.g; sr.shade = sf.g; kv.shade = kf.g; // the light shapes cast the shadows of the full ones
+   
     const add = p => (root.add(p.root), p), lakshmi = add(makePerson(lk, { wear: 'bun', style: { brisk: .64 } })), suri = add(makePerson(sr, { style: { brisk: .94 } })), kavya = add(makePerson(kv, { wear: 'braid', style: { brisk: .92 } })), folk = [lakshmi, suri, kavya];
     // two neighbours in the queue, and the tea stall's regulars
     const women = [[3.0, 3.42, 2.9, { cloth: 0x8d4a63, hair: 0x453a34, scale: .99 }], [3.74, 3.40, -2.6, { cloth: 0x3f6f86, hair: 0x574a42, scale: 1.03 }]].map(([x, z, a, l]) => { const p = add(makePerson(lf, { ...l, style: { brisk: .74 } })); p.stand(x, 0, z, a); return p; });
     const st = A.stall, sit = [[-1.95, 1.74, .05, { cloth: 0x8fa7b8 }, {}], [-1.05, 1.72, -.05, { cloth: 0xd9d2c0, hair: 0x6b6560 }, { lean: 10, arm: -58, fore: -78 }], [-1.50, 2.84, Math.PI, { cloth: 0xe2ddd0 }, { lean: 3, arm: -40, fore: -70 }]].map(([x, z, a, l, pose], i) => { const p = add(makePerson(sf, l)), [X, Z] = st(x, 2.2 + z); p.root.position.set(X, .18, Z); p.root.rotation.y = a - .36; return { p, breathe: seat(p, { h: .46, ...pose }), i }; });
     const keeper = add(makePerson(sf, { cloth: 0xb9a98a, hair: 0x2a2320 })); { const [x, z] = st(-.02, 2.2 + .02); keeper.stand(x, .3, z, -.36); }
-    await tick('Lifting the pots'); const pots = makePots(root, A.model), room = await makeRoom(root, A.mat, A.model, world, G.art);
+    await tick('Lifting the pots'); const pots = makePots(root, A.model), coil = makeCoil(); suri.root.add(coil); let tie = 7; const room = await makeRoom(root, A.mat, A.model, world, G.art);
     const phys = makePhysics(root, E.rip, snd, world, { pots: [], ball: null, stones: [], crates: [], bells: [] }), air = makeAir(root, 20), life = makeLife(G, root, A); folk.concat(women).forEach(p => { p.disc = world.disc(p.root.position.x, p.root.position.z, .34); });
 
     let inside = false, fade = 1, film = null, fT = 0, level = null; const eye = { x: 0, y: 0, z: 0 }, due = [];
     const S = {
-      G, root, world, A, lakshmi, suri, kavya, folk, women, keeper, sit, pots, room, phys, air, life, w, tell, T, due, busy: false, stood: 0, OUT, ROOM,
+      G, root, world, A, lakshmi, suri, kavya, folk, women, keeper, sit, pots, coil, room, phys, air, life, w, tell, T, due, busy: false, stood: 0, OUT, ROOM,
       get inside() { return inside; }, get fade() { return fade; }, set fade(v) { fade = v; }, get film() { return film; }, get fT() { return fT; }, set fT(v) { fT = v; },
       // small delays run on the game's own clock, so they wait when the game waits and are forgotten on a new journey
       soon(f, s) { due.push([T() + s, f]); },
@@ -93,7 +94,8 @@ export default {
         inside ? indoors(E.sun, E.PU, room, t) : daylight(E.sun, E.PU, E.shafts); if (!inside) air.step(t); life.step(dt, t);
         S.stood = P.speed < .15 && !P.air ? S.stood + dt : 0; eye.x = P.pos.x; eye.y = P.pos.y; eye.z = P.pos.z; if (inside) return;
         const seen = (p, r) => Math.hypot(p.root.position.x - E.cam.position.x, p.root.position.z - E.cam.position.z) < r, dist = p => Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z);
-        for (const p of folk) { if (p.disc.x > -90) { p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; } if (p.root.visible && seen(p, 30)) p.step(dt, S.ground(p), dist(p) < 7 ? eye : null); } for (const p of women) if (seen(p, 18)) p.step(dt, S.ground(p), dist(p) < 3 ? eye : null); if (seen(keeper, 18)) keeper.step(dt, () => .3, seen(keeper, 8) ? eye : null); for (const q of sit) if (seen(q.p, 18)) q.breathe(t + q.i * 2, Math.sin(t * .23 + q.i * 2.1) * 22);
+        for (const p of folk) { if (p.disc.x > -90) { p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; } if (p.root.visible && seen(p, 30)) p.step(dt, S.ground(p), dist(p) < 7 ? eye : null); } suri.M.under(coil, .01, .03); coil.rotation.set(.15, .2, 0); if (t > tie) { tie = t + 9; if (suri.M.carrying > .9 && !suri.M.working && !talk.on) suri.M.reach('tie'); } // he works at his knots
+        for (const p of women) if (seen(p, 18)) p.step(dt, S.ground(p), dist(p) < 3 ? eye : null); if (seen(keeper, 18)) keeper.step(dt, () => .3, seen(keeper, 8) ? eye : null); for (const q of sit) if (seen(q.p, 18)) q.breathe(t + q.i * 2, Math.sin(t * .23 + q.i * 2.1) * 22);
       },
       // back to how a place is found when nothing is happening in it
       reset() { due.length = 0; inside = P.pos.x > 100; S.roll(null); fade = 1; S.stood = 0; S.busy = false; hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; life.quiet(); },

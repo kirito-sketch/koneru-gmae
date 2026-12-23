@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { patch, loadTexture, base, clamp, M as MAT } from './kit.js';
 import { braid, bun } from './hair.js';
 import { makeMotion } from './vinay/motion.js';
+import { skinShape, shadowOf, paint } from './hero.js';
 
 const FILES = 'assets/village/', R = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // fetch one villager's shape and picture. far: the full version (or a promise of it), whose picture the lighter shape shares. Several people can wear one shape in other colours
@@ -11,7 +12,7 @@ export async function loadPerson(name, far) {
   const [d, map] = await Promise.all([fetch(base + FILES + name + (far ? '_far' : '') + '.json').then(r => { if (!r.ok) throw Error(name); return r.json(); }), far ? Promise.resolve(far).then(f => f.map) : loadTexture(FILES + name + '_skin.webp', { srgb: true })]);
   const buf = Uint8Array.from(atob(d.data), c => c.charCodeAt(0)).buffer, n = d.n; let at = 0; delete d.data; const take = (T, k) => { const a = new T(buf.slice(at, at + k * T.BYTES_PER_ELEMENT)); at += k * T.BYTES_PER_ELEMENT; return a; };
   const p = Float32Array.from(take(Int16Array, n * 3), v => v / 16000), ix = take(Uint16Array, d.t * 3), si = take(Uint8Array, n * 4), sw = take(Uint8Array, n * 4), nn = take(Int8Array, n * 3), g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); return { d, g, map };
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); const head = d.head && await Promise.all([fetch(base + FILES + name + '_head.json').then(r => r.json()), loadTexture(FILES + name + '_head.webp', { srgb: true, flip: false })]); return { d, g, map, head: head && { g: skinShape(head[0]), m: paint(head[1]) } };
 }
 const f = x => x.toFixed(6), rgb = c => { const k = new THREE.Color(c); return new THREE.Vector4(k.r, k.g, k.b, 1); };
 // cloth, hair: another colour for the parts of the picture marked as cloth or hair
@@ -28,7 +29,7 @@ function skin({ d, map }, { cloth, hair } = {}) {
 
 export function makePerson(form, look = {}) {
   const { d, g } = form, bones = {}, list = d.bones.map(([n, , x, y, z]) => { const o = new THREE.Bone(); o.name = n; o.userData = { x, y, z }; bones[n] = o; return o; }); d.bones.forEach(([n, p, x, y, z], i) => { const q = p ? bones[p].userData : { x: 0, y: 0, z: 0 }; list[i].position.set(x - q.x, y - q.y, z - q.z); if (p) bones[p].add(list[i]); });
-  const mesh = new THREE.SkinnedMesh(g, skin(form, look)); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.castShadow = mesh.receiveShadow = true; const root = new THREE.Group(); root.add(mesh); root.scale.setScalar(look.scale || 1);
+  const mesh = new THREE.SkinnedMesh(g, skin(form, look)); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.castShadow = mesh.receiveShadow = true; const root = new THREE.Group(); root.add(mesh); if (form.head) { const h = new THREE.SkinnedMesh(form.head.g, form.head.m); h.bind(mesh.skeleton, mesh.bindMatrix); h.receiveShadow = true; root.add(h); } if (form.shade) { root.add(shadowOf(mesh, form.shade)); } root.scale.setScalar(look.scale || 1);
   const rest = Object.fromEntries(d.bones.map(([n, , x, y, z]) => [n, new THREE.Vector3(x, y, z)])), arm = s => Math.atan2(Math.abs(rest['fa' + s].x - rest['ua' + s].x), rest['ua' + s].y - rest['fa' + s].y) / R;
   const M = makeMotion(root, bones, rest, { arms: { L: arm('L') - 7, R: arm('R') - 7 }, ...look.style });
   if (look.wear) { const q = new THREE.Mesh(look.wear === 'braid' ? braid() : bun(), MAT.plain), on = look.wear === 'braid' ? 'neck' : 'head'; q.position.copy(rest.head).sub(rest[on]); q.userData.airy = true; bones[on].add(q); }
