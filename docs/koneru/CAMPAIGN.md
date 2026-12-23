@@ -1,6 +1,6 @@
 # KONERU  /  The Forgotten Waters
 
-Game bible 2.0 • Searchable handoff. Page numbers match the PDF. See data/levels.json for objectives, level gates and destinations.
+Game bible 2.1 • Searchable handoff. Page numbers match the PDF. See data/levels.json for objectives, level gates and destinations.
 
 ## 01 / Illustrated game bible — KONERU
 
@@ -11,29 +11,37 @@ A village opens the story. Its last empty pot tells us when the story is over.
 
 **The promise to the player**  Walk through a drought before hearing the legend. Meet the people at the end of a dry channel, then follow it uphill. Learn what water remembers. Bring it back to the last doorstep and walk that same road again.
 
-**What changes in edition 2.0**  The village replaces the court as the start. Lakshmi Amma introduces the puppet tale in Level 3. The existing court becomes Level 5. The later chapters form a single campaign. Combat remains optional. All new levels, exits and conversations need building.
+**What changes in edition 2.1**  The village prototype opens the journey. In Level 3, Lakshmi tells of a king who crossed the world for water. A sage sends him home. The banyan in the tale guides Vinay through Level 4. The goddess’s name returns in Level 5. See page 41 for the English recording.
 
 **Reading guide**  03–06   Folk tale and staging      /      07–21   Playable sequence      /      22–23   Screen text
-24–31   Character direction      /      32–35   Encounter and art      /      36–40   Build and review
+24–31   Character direction      /      32–35   Encounter and art      /      36–41   Build and script
 
 
-## 03 / A   /   the background story     1 of 2 — The woman who let her rice go cold
+## 03 / A   /   the background story     1 of 2 — The girl at the last house
 
-In Velanaduva there was a king so young his feet swung above the floor. One morning a woman with dripping hair walked into his court. The boy watched the little dark marks her feet made in the dust.
+On the day the last well in Velanaduva ran dry, a little girl walked into the palace with an empty pot. Young Veyaran tipped his own cup into it. The clay drank the water before she could.
 
-“Build me a house with steps,” she said, “and I will stay.”
+“Where do you live?” he asked. “The last house,” she said. “We always run dry first.”
 
-“How many steps?” he asked. “Enough for a child to reach me in May.”
+The king went all round the world looking for water. He crossed deserts. He climbed mountains. He sailed the seven seas. Everywhere he went, people filled his cup. How was he to carry a river home?
 
-Veyaran climbed down to give her his hand. Aadhirai, the builder, took a length of string and a boy named Kandan down to the valley. She made him carry a pot uphill. Wherever he put it down to catch his breath, she gave him a landing.
+On the road back he met a sage. “You know the hill above your village? Find the banyan growing out of a split rock. Kneel there, and pray.”
 
-The day the tank filled, the king brought the woman sweet rice. A little girl was waiting at the end of the line. The woman sat beside her till her pot was full. By then the rice was cold. That was how the river got her name.
+He found the tree. One root had grown through the stone like a stitch. “Let there be water for every house,” he prayed. “Even the very last one.”
 
-Aadhirai cut the name above the gate. She cut it again in pictures on three turning stones. Kandan could read those long before he could read the letters.
+Deep under the hill, water pressed against the rock. The crack opened. A spring burst up between his hands. Out of it rose a goddess, her hair dripping wet.
 
-For a hundred years no well ran dry. Then the old king heard a song about the river, the builder and the little girl. He waited for his own name. The song ended.
+“Your wish is granted,” she said. “Build me a house with steps, and I will stay. But whose pot will you fill first?”
 
-That evening he called Varadan, the keeper of records. “Make room for me.”
+“The little girl’s.” He carried it all the way to her door.
+
+Aadhirai, the builder, sent her apprentice Kandan uphill with a full pot. Wherever he stopped for breath, she gave him a landing. She cut the river’s name above the gate.
+
+At the first feast, the goddess let her rice go cold waiting for the last pot to fill. For a hundred years no well ran dry.
+
+One evening the old king heard children singing of the river, the builder and the girl. He waited for his own name. The song ended.
+
+He called Varadan, keeper of the records. “Make room for me.”
 
 
 ## 04 / A   /   the background story     2 of 2 — Three knocks on wood
@@ -50,9 +58,9 @@ Vinay was nine when Raghava went down to the drowned town with a young scholar n
 
 Twenty years later the last village well began to give mud. Kavya, an engineer and Vinay’s oldest friend, sent him a picture. Three little cuts in stone. He had drawn those very marks beside his grandfather’s map.
 
-He came home by bus to help pack up the house. Before he got there, Lakshmi Amma handed him a pot. By the time he had carried it to the far lane he knew what the walk cost her. That night she told him about the woman who let her rice go cold.
+He came home by bus to help pack up the house. Before he got there, Lakshmi Amma handed him a pot. By the time he had carried it to the far lane he knew what the walk cost her. That night she told him about the girl who went to a king for water.
 
-He found the steps. He found the name. It was Nerali, she who waits for the last pot. Yet the pot he had carried was still empty.
+He found the split rock, the steps and the name. It was Nerali, she who waits for the last pot. Yet the pot he had carried was still empty.
 
 So he went farther. Once, he emptied his own way forward to let her out. Later, when he could go no farther, she held the water still for him. Together they found the mark of a house the king had left out.
 
@@ -61,23 +69,31 @@ Weeks later a girl sailed a leaf boat under the slab outside Vinay’s door. Acr
 
 ## 05 / B   /   puppet theatre     •     level 03 — The tale by lamplight
 
-Lakshmi hangs a cloth in her courtyard. A boy king swings his feet.
+The Last House    /    Lakshmi Amma    /    English    /    96.8 seconds
 
-**Supplemental puppet art   /   new • needs separation**  From left, Nerali departing, Veyaran in middle age, a pot carrier and a receiver. Cut and repaint hidden joints before rigging. Keep the earlier painted sheet on page 3 for the first two scenes.
+**Tholu Bommalata   /   performance notes**  Begin with the rim of the pot from Level 1. The new figures on page 3 are drawing references. Separate their joints, repaint overlaps and test every turn against the cloth. Keep the young king’s crown recognisable into old age.
 
-00.00   A river walked into a boy king’s court, her hair dripping wet.   He hears the drops. His feet stop swinging.
+00.00   The empty pot   The child tips it. Nothing falls. The boy king comes down to her height.
 
-13.35   “Build me a house with steps,” she said, “and I will stay.”   She marks the steps in the air. He comes down and takes her hand.
+14.30   The journey   Sand gives way to mountain folds and then a sail. The pot stays at the frame edge.
 
-22.33   Aadhirai cut the steps and carved the woman’s name above the gate.   Strike on the chisel cue. Keep the letters in shadow.
+22.60   The sage   The sage turns his staff towards home. The tree grows from a split in the hill.
 
-29.34   For a hundred years, no well in the kingdom ran dry.   Pass one pot. Hold the crown in place through three ages.
+35.40   The prayer   The king kneels. Hold his hands still through “Even the very last one.”
 
-37.31   Then the king had his own name carved over hers.   The carver hesitates. A sun covers the word. The drum stops.
+42.80   The aquifer   Show water rising through a buried crack. The rock opens. A goddess rises at 49.1.
 
-44.12   That night she left. By morning, everyone had forgotten her name.   Turn to the rear puppet. Hold on empty steps, then the courtyard cloth.
+54.20   The bargain   She traces steps. He lifts the child’s pot and carries it home himself.
 
-**Audio lock**  The six lines are condensed reading cards. Keep the recorded Telugu and English tracks and their actual subtitles. Times above follow the English storyboard in seconds to 59.39. Map the Telugu cues separately. No name before Level 5.
+67.10   A hundred years   Aadhirai strikes. Steps unfold. A pot passes from hand to hand as the king ages.
+
+74.70   The betrayal   A brass sun hides the letters. Turn the stream towards the palace gardens.
+
+83.40   The departure   She turns. The spring recedes. Hold the bare steps until the last question.
+
+89.60   The last house   Dissolve from the child’s pot to the pot at Lakshmi’s door. Return to the lamp.
+
+**Playback**  Use English audio and timed captions. Skip or interruption must leave a map clue and replay access. Keep the goddess unnamed through Level 4. Use the separate legacy court for the previous opening.
 
 
 ## 06 / Village   /   dialogue and staging — The walk home
@@ -106,13 +122,13 @@ The player can sit until they choose to get up. Give the scene the sound of wate
 
 Find the house with the blue door.
 
-**Arrival**  A bus pulls away. Give control before the dust settles. At the tea stall, Vinay recognises Lakshmi Amma wrestling a water carrier onto her hip. Her two pots have a pale seam. One is empty.
+**Arrival**  The bus pulls away. At the well Lakshmi Amma is minding two pots. One holds a little for the walk. The one Vinay carries to the last house is empty. The queue has hardly moved.
 
-**Player solution**  Ask about the queue. Carry one pot along the dry channel to the last doorstep. Lakshmi points back to Raghava’s blue door. Inside, find his notebook by the packed boxes. A family photo explains the three taps.
+**Player solution**  Carry the empty pot along the dry channel and leave it by the ring. Read the notebook by the packed boxes in the blue house. The three taps recall Raghava. Let Lakshmi point out the house only if Vinay still needs to visit it.
 
 **If the player gets stuck**  Let players go straight home. If they find the book first, hearing the pot strike stone draws them back. Dropping a pot sets it safely on a ledge. The second conversation picks up where it stopped.
 
-**Checkpoint and exit**  Save both the delivery and the notebook, in either order. Kavya calls from the well. Return to the neem tree. Keep the empty pot’s exact position for the finale.
+**Checkpoint and exit**  Save the delivery and the notebook in either order. Kavya calls. Speak to her at the well to finish. Keep the exact position of the empty pot for the finale. Offer Continue to The Last Well when it is playable.
 
 > Lakshmi Amma • “Put your bag down, boy. Pick up the other end.”
 
@@ -138,7 +154,7 @@ Fit the rubbing to the survey.
 
 **Arrival**  Slide the rubbing on the desk. Match the forked channel and three dots to the torn map. Vinay finds a pot beside a hill that has no well. Ask Lakshmi what people used to carry up there.
 
-**Player solution**  Fit fork to fork, then rotate until the dots sit uphill. At dusk, Lakshmi hangs a cloth across the courtyard. Play the six puppet scenes here. Return control at the lamp. She marks the old footpath on the map.
+**Player solution**  Pin the fork. Rotate the dots uphill. At dusk Lakshmi hangs a cloth across her courtyard and tells The Last House in English. When the lamp returns, mark the split rock beneath the banyan on the survey.
 
 **If the player gets stuck**  If the fork matches but the dots do not, keep the fork pinned and let the player turn the paper. A captioned summary and the marked route survive skipping or interrupting the performance.
 
@@ -151,7 +167,7 @@ Fit the rubbing to the survey.
 
 Walk the path a pot carrier could climb.
 
-**Arrival**  Find the ruined survey camp. The tripod faces a dead end. Beyond it, banyan roots have lifted the trail. A single blue butterfly sits by three inlaid dots, then leaves.
+**Arrival**  At the ruined survey camp the tripod faces a dead end. Across the slope, find the banyan growing out of a split rock, just as the sage described. The old landings climb towards it.
 
 **Player solution**  Follow three broad landings at a steady rise. Take the low left fork, cross the fallen trunk, then turn right beneath the roots. Align the sighting post with the notch on the ridge to reveal the hidden stairs.
 
@@ -434,7 +450,7 @@ The height of a landing is a human measurement.
 
 The king supplies the order. A clerk gives it a life beyond the throne.
 
-**Veyaran   /   a promise broken**  He climbed down from his throne to meet the river. A century later he could barely stand. He wanted children singing beside the tank to remember who had paid for it. Repeat the boy’s open hand as an old man’s pointing finger.
+**Veyaran   /   a promise broken**  He knelt at the split rock for the child. A century later he could barely stand. He wanted children singing beside the tank to remember who had paid for it. Repeat the boy’s open hand as an old man’s pointing finger.
 
 **Varadan   /   keeper of records**  He seals the overwritten name with a sun and deletes the last settlement’s mark. Palace gardens take the share that once went to the far end. Carry the same broken edge through the forest frieze, the copper tally and the empty socket.
 
@@ -511,7 +527,7 @@ These are historical references. Use KONERU for every player-facing title.
 
 **Court kit**  The prop sheet gives the proportions of the pillars, pool, channel, gate, lever and journal. Reuse the working court components before substituting a prototype. The court starts dry even when a painting shows the restored state.
 
-**What is supplied**  The handoff retains all 20 earlier PNGs under reference/ and adds 16 original paintings and sheets under new/. The manifest maps their names to these pages. Four dialogue portraits share a sheet. Four additional puppets share another.
+**What is supplied**  The base pack has 20 earlier references and 16 additional sheets. Edition 2.1 adds the girl, sage, praying king and spring on one sheet. Use page 3 for silhouettes and page 5 for staging.
 
 **What still needs building**  Final village meshes, extra NPC rigs, animation-ready puppet segments, Nerali’s live form, the guardian rig and remaining hydraulic components. The paintings describe the intended finish. Prototype meshes on the next page describe interaction scale.
 
@@ -582,12 +598,12 @@ Keep a stable story ID even when the player returns to familiar ground.
 
 **Revisit and replay**  Continue resumes the current story. Revisit keeps finished puzzles and global changes. Replay runs a separate copy of a level without overwriting campaign progress. Unlock by story events alone. Leave #rooms exclusively for tests.
 
-**Previous saves**  Keep court as the legacy save key. Map an existing slot to L05 with its original puzzle, leaves and name state. Offer an opt-in start at the village in a separate slot. Never invent completed village conversations for an older player.
+**Previous saves**  Keep #court on koneru.save and Velaneri on koneru.campaign. Preserve finished Homecoming saves. Offer Continue to Level 2 once it is ready. Do not infer campaign progress from a stand-alone court visit.
 
 
 ## 38 / Engineering   /   targets — The browser budget
 
-Planning targets for testing. The expanded campaign has no measured device results.
+Planning targets for testing. The village has a desktop report. Actual phone performance remains open.
 
 **Runtime**  Keep the existing JavaScript, Three.js and cannon-es setup. Load the first village block and common controls on demand. Fetch the theatrical art when needed. Keep one simulated level, one input owner and one active camera. Share Vinay and common materials by explicit ownership.
 
@@ -595,9 +611,9 @@ Planning targets for testing. The expanded campaign has no measured device resul
 
 **Rendering**  Instance repeated masonry and foliage. Bake ambient light, cache static puppet layers and lower effect resolution before sacrificing silhouettes. Use a small local reflection or hand-placed echo. Start with a few authored NPCs near Vinay. Limit offscreen updates.
 
-**Audio and accessibility**  Preserve recorded Telugu and English narration, subtitle timing, skip and replay. Use birds, hand pump, flute and knocks sparsely. Lower ambience under speech. Pair every sound clue with captions or visible movement. Offer independent motion reduction and player-paced text.
+**Audio and accessibility**  Use the English tale, timed captions, skip and replay. Use birds, hand pump, flute and knocks sparsely. Lower ambience under speech. Pair every sound clue with captions or visible movement. Offer independent motion reduction and player-paced text.
 
-**Measurement**  Run #record and #parts along the same route before and after. Log cold and warm start, first control, p95 and worst frame, peak heap, textures, draw calls and transfer size. Test a physical phone separately. Do not treat the desktop run as phone evidence.
+**Measurement**  Run #measure in the village and #record in the court. Log cold and warm start, first control, p95 and worst frame, peak heap, textures, draw calls and transfer size. Test a physical phone separately. Do not treat the desktop run as phone evidence.
 
 **Teardown**  Stop old physics, callbacks, audio loops and timers. Release owned geometries, textures, skeleton resources, render targets and listeners. Test ten round trips and compare counts after settling. Track shared resources and downloaded files separately.
 
@@ -606,11 +622,11 @@ Planning targets for testing. The expanded campaign has no measured device resul
 
 Build from the bus stop to the first reflection. Keep the court playable throughout.
 
-**01   /   Protect the baseline**  Record the current court on both modes. Preserve saves, the separate animation review work, #intro, #animations and both narration tracks. Keep campaign work on development until review. The existing playable court is the regression reference.
+**01   /   Protect the baseline**  Record the current court on both modes. Preserve saves, the separate animation review work, #intro, #animations and the archived court recordings. Keep campaign work on development until review. The existing playable court is the regression reference.
 
 **02   /   A village you can walk through**  Use one lane, the well, the tea stall, the last doorway and the desk. Give Lakshmi, Kavya and Suri local interactions. Prototype with shared poses and short text. Verify the book-first route, the pot-first route and a safe exit from dialogue.
 
-**03   /   A tale told in place**  Move playback into the lamp event. Cover English, Telugu, skip and interrupted playback. Make the map legible after skipping. Rig the additional puppet artwork before replacing the later scenes. Keep the river unnamed in the performance.
+**03   /   A tale told in place**  Move playback into the lamp event. Test English, mute, skip and interrupted playback. Make the map legible after skipping. Rig the additional puppet artwork before replacing the later scenes. Keep the river unnamed in the performance.
 
 **04   /   Connect the discovery**  Build one forest trail, three landings and a controlled reveal. Hand the player into the court at the new entrance. Test all 64 pillar states, extra lever taps, no leaves, every leaf, both clue orders, muted play and a refresh before the name appears.
 
@@ -625,8 +641,43 @@ Final screen copy • Follow the current out of the village before the credits.
 
 At the last house the pot filled. Water ran over its lip. Lakshmi Amma laughed. “I’d forgotten it did that.” Across the channel, three knocks. Vinay tapped back. By the time he looked up, only the river was there.
 
-**The companion pack**  Start with README.md and data/levels.json. Use manifest.json to find the 16 new art sheets and 20 earlier references by page. The 12 GLBs are standalone prototypes. Source scripts rebuild them. The pictures, story and data do not install new levels in the game.
+**The companion pack**  Read the English story update alongside the original asset pack. Keep the 12 prototype GLBs and existing art. The update adds a puppet sheet, narration, captions, cues and revised campaign data. See page 41 for the spoken text.
 
 **What the schedule means**  The level estimates total 281 minutes, about 4 hours 41 minutes before optional exploration. This is a pacing proposal. Test with new players and revise it after the first five levels.
 
 **Source trail**  KONERU 1.0 and the project’s gameplay progression, cinematic storyboard and animation notes inform this edition. New art and design decisions describe the proposed campaign. All people, spirits, sites and the kingdom are fictional.
+
+
+## 41 / Appendix   /   English performance — The Last House
+
+Level 03    /    Lakshmi Amma tells the tale    /    English voice only
+
+0.35  The day the last well ran dry, a little girl came to the palace with an empty pot.
+
+7.1  “Where do you live?” the young king asked. “The last house,” she said. “We always run dry first.”
+
+14.3  The king travelled the world. He crossed deserts, climbed mountains, and sailed the seven seas, looking for water for his people.
+
+22.6  At last, on the road home, he met a sage.
+
+26.8  “Go back to the hill above your village. Find the banyan growing out of a split rock. Kneel there, and pray.”
+
+35.4  The king knelt. “Let there be water for every house,” he prayed. “Even the very last one.”
+
+42.8  Deep beneath his knees, something stirred. Water burst through the rock.
+
+49.1  And out of the spring rose a goddess, her hair dripping wet.
+
+54.2  “Your wish is granted,” she said. “Build me a house with steps, and I will stay. But whose pot will you fill first?”
+
+63.5  “The little girl’s,” he said. And he did.
+
+67.1  He built her a house with steps. For a hundred years, no well in the kingdom ran dry.
+
+74.7  Then the old king had his own name carved over hers. He turned the water to his palace gardens.
+
+83.4  That night, she left. By morning, no one remembered her name.
+
+89.6  And do you know which house ran dry first? The one at the end of our lane.
+
+> Leave the lamp burning. Let the player see the shape of the split rock on the map before Lakshmi speaks again.

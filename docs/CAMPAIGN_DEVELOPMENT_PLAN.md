@@ -1,5 +1,7 @@
 # Campaign development plan
 
+> **Current direction · 2.1** — Use [Claude’s implementation brief](koneru/CLAUDE-HANDOFF.md) for the next review. Polish Homecoming, connect The Last Well and prepare an isolated English storyboard preview. The full performance belongs at the Level 3 lamp. The earlier audit below describes the baseline.
+
 Written after the Stage 1 audit of repository commit `517ec21` against the campaign bible 2.0, and updated once the first village prototype was playable. Companion documents: [assets](CAMPAIGN_ASSET_TRACKER.md), [village](VILLAGE_ENVIRONMENT_DESIGN.md), [people and dialogue](NPC_AND_DIALOGUE_ARCHITECTURE.md), [progression and saves](LEVEL_PROGRESSION_SYSTEM.md), [water](WATER_MECHANICS_DESIGN.md), [performance](UPDATED_PERFORMANCE_BUDGET.md).
 
 ## Where things stand

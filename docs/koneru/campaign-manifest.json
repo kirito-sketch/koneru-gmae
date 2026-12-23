@@ -1,20 +1,30 @@
 {
-  "edition": "2.0",
+  "edition": "2.1",
   "files": [
     {
       "path": "../KONERU-Game-Bible.pdf",
-      "bytes": 9947162,
-      "sha256": "122c150e6ae0d61d1af43d5667ae1251983e37d214d4bcb7a5fcb5eb5a254cba"
+      "bytes": 10191984,
+      "sha256": "7b671e7257fd39c54821db3f5bbb20a62a2e8a7d34a1cb8ca1c91328c542e430"
     },
     {
       "path": "CAMPAIGN.md",
-      "bytes": 47886,
-      "sha256": "65b0b10b3d6c5e3d2b22bf83895800b2cdf8340be7ba38705990ce4db2e69300"
+      "bytes": 50023,
+      "sha256": "1c072f572db4d4d98bc9c7e5552fd021f5c931de01527e578afe09a1fcca2a0a"
     },
     {
       "path": "CLAUDE-HANDOFF.md",
-      "bytes": 4847,
-      "sha256": "0680dc42295061e7e5595007f1297b39e70d6fd15b3cc01faa6fd3525b8e1f97"
+      "bytes": 9510,
+      "sha256": "0cd77059104d09a9f92bb3196f179bb2a6f7bff0238bead84c76a82c44a0a773"
+    },
+    {
+      "path": "KONERU-Claude-Brief.txt",
+      "bytes": 8377,
+      "sha256": "bc357c3550e30adb69ba281d4a738d7f2dd6bc9ab8d00ce219890e7bc902344b"
+    },
+    {
+      "path": "KONERU-English-Story-2.1.zip",
+      "bytes": 12127825,
+      "sha256": "61c7c36894a73f5962d7e4ccb6b5fefe61ced8d22770406f8aa3639ceb8abfb5"
     },
     {
       "path": "PROPS.md",
@@ -23,23 +33,48 @@
     },
     {
       "path": "README.md",
-      "bytes": 6344,
-      "sha256": "1cd98950f043052708537e0345abaef4531ca61a68a12d4c061bf311125c9c0f"
+      "bytes": 6888,
+      "sha256": "0418b8a258c292dbb60421cbeb3c3e2ad80bab59863b4fe1c8db28cb08f05d06"
+    },
+    {
+      "path": "audio/KONERU-The-Last-House.mp3",
+      "bytes": 1625924,
+      "sha256": "dc1c6bd9fa85b24c776fd45a8fab8574d07653c245644f8d1cf27efd7716f21a"
+    },
+    {
+      "path": "audio/KONERU-The-Last-House.vtt",
+      "bytes": 2223,
+      "sha256": "a01b4143267c968b85847b53de7fd9649cea36d0ca1a1c9ddf245b2d7c90cf12"
+    },
+    {
+      "path": "audio/KONERU-The-Last-House.wav",
+      "bytes": 18585678,
+      "sha256": "5afc46f0c931651fa8da121cb4df14d015ca9d3e409e9fe09dd87274713f631d"
+    },
+    {
+      "path": "audio/Script.txt",
+      "bytes": 1217,
+      "sha256": "12256288598ab5c08c3fa6a6fc038d46f0f405f19aa345cfe16d7d6a4e246c0f"
     },
     {
       "path": "data/levels.json",
-      "bytes": 19282,
-      "sha256": "e31295b87afee67ff6877488011bb7a85dc25af9591cdbf06766453bd64a0c98"
+      "bytes": 19372,
+      "sha256": "70637f2241cb8407c640714707194960fbde1a7b25179f26148d67123e9273b8"
     },
     {
       "path": "data/lines.json",
-      "bytes": 2120,
-      "sha256": "eac0a5d281266f06d953873a8a435733bfb33a795a3b6deb9d8fed8908511159"
+      "bytes": 3863,
+      "sha256": "0bf7a4176ef634f6274a3d6b59f142d80b13a7262f5eee385c2d48f132adcf6c"
     },
     {
       "path": "data/props.json",
       "bytes": 2481,
       "sha256": "2f8a214e24c313986cb8631c61b1c147abb3876cca4bba4fc51fe2cc5e3f8b38"
+    },
+    {
+      "path": "data/scene-cues.json",
+      "bytes": 2255,
+      "sha256": "ae2290a417294b0b877631d431032b3791ce5b9c6a8ce82e3d1e77627ba33b22"
     },
     {
       "path": "glb/channel.glb",
@@ -227,8 +262,8 @@
     },
     {
       "path": "manifest.json",
-      "bytes": 12318,
-      "sha256": "424a4f23d30e4b9ce720bec2f1202171b3a933b533438b1eadd01a5ee2df525f"
+      "bytes": 12645,
+      "sha256": "45f822a3e95fc755a216f86f0bf69b80050451e9cab80223ad44bcf5f5b977fe"
     },
     {
       "path": "new/camp.png",
@@ -240,7 +275,8 @@
         10
       ],
       "kind": "new-art",
-      "description": "Abandoned field camp and sight line"
+      "description": "Abandoned field camp and sight line",
+      "page": 10
     },
     {
       "path": "new/desk.png",
@@ -252,7 +288,8 @@
         9
       ],
       "kind": "new-art",
-      "description": "Raghava’s survey desk"
+      "description": "Raghava’s survey desk",
+      "page": 9
     },
     {
       "path": "new/dig.png",
@@ -264,7 +301,8 @@
         17
       ],
       "kind": "new-art",
-      "description": "Excavation and memory of the breach"
+      "description": "Excavation and memory of the breach",
+      "page": 17
     },
     {
       "path": "new/echo.png",
@@ -277,7 +315,8 @@
         15
       ],
       "kind": "new-art",
-      "description": "First conversation at the mirror shrine"
+      "description": "First conversation at the mirror shrine",
+      "page": 1
     },
     {
       "path": "new/engine.png",
@@ -290,7 +329,8 @@
         32
       ],
       "kind": "new-art",
-      "description": "Gilt King and the royal works"
+      "description": "Gilt King and the royal works",
+      "page": 18
     },
     {
       "path": "new/gorge.png",
@@ -302,7 +342,8 @@
         14
       ],
       "kind": "new-art",
-      "description": "Hanging aqueduct and bridge"
+      "description": "Hanging aqueduct and bridge",
+      "page": 14
     },
     {
       "path": "new/home.png",
@@ -316,7 +357,8 @@
         23
       ],
       "kind": "new-art",
-      "description": "Arrival in Velaneri before restoration"
+      "description": "Arrival in Velaneri before restoration",
+      "page": 2
     },
     {
       "path": "new/jungle.png",
@@ -328,7 +370,8 @@
         13
       ],
       "kind": "new-art",
-      "description": "Forest of Pillars and channel junction"
+      "description": "Forest of Pillars and channel junction",
+      "page": 13
     },
     {
       "path": "new/kit.png",
@@ -340,7 +383,8 @@
         8
       ],
       "kind": "new-art",
-      "description": "Village kit with bus, tea stall, house, well, pots and rill"
+      "description": "Village kit with bus, tea stall, house, well, pots and rill",
+      "page": 8
     },
     {
       "path": "new/last.png",
@@ -353,7 +397,21 @@
         40
       ],
       "kind": "new-art",
-      "description": "Last pot overflowing at the village spout"
+      "description": "Last pot overflowing at the village spout",
+      "page": 20
+    },
+    {
+      "path": "new/legend.png",
+      "bytes": 2395670,
+      "sha256": "e85a791a7240861813c3bf42953d3fa4fea89c987a81017649d4ae8c40a6799d",
+      "width": 2172,
+      "height": 724,
+      "kind": "new-art",
+      "description": "Girl, sage, praying king and the banyan above the spring",
+      "pages": [
+        3
+      ],
+      "page": 3
     },
     {
       "path": "new/mechanisms.png",
@@ -365,7 +423,8 @@
         19
       ],
       "kind": "new-art",
-      "description": "Twelve hydraulic, puzzle and story prop concepts"
+      "description": "Twelve hydraulic, puzzle and story prop concepts",
+      "page": 19
     },
     {
       "path": "new/portraits.png",
@@ -377,7 +436,8 @@
         6
       ],
       "kind": "new-art",
-      "description": "Dialogue sheet with Lakshmi, Suri, Kavya and Vinay"
+      "description": "Dialogue sheet with Lakshmi, Suri, Kavya and Vinay",
+      "page": 6
     },
     {
       "path": "new/puppet.png",
@@ -389,7 +449,8 @@
         5
       ],
       "kind": "new-art",
-      "description": "Rear view of Nerali, middle-aged king, carrier and receiver"
+      "description": "Rear view of Nerali, middle-aged king, carrier and receiver",
+      "page": 5
     },
     {
       "path": "new/return.png",
@@ -403,7 +464,8 @@
         23
       ],
       "kind": "new-art",
-      "description": "Velaneri after irrigation"
+      "description": "Velaneri after irrigation",
+      "page": 2
     },
     {
       "path": "new/town.png",
@@ -415,7 +477,8 @@
         16
       ],
       "kind": "new-art",
-      "description": "Workshop and modern pump in Sembaneri"
+      "description": "Workshop and modern pump in Sembaneri",
+      "page": 16
     },
     {
       "path": "new/under.png",
@@ -427,7 +490,8 @@
         12
       ],
       "kind": "new-art",
-      "description": "Cistern with raft, gate and isolated pool"
+      "description": "Cistern with raft, gate and isolated pool",
+      "page": 12
     },
     {
       "path": "props-preview.png",
@@ -450,7 +514,8 @@
         30
       ],
       "kind": "original-reference",
-      "description": "Dev • expedition memory, twenty years earlier"
+      "description": "Dev • expedition memory, twenty years earlier",
+      "page": 30
     },
     {
       "path": "reference/antagonists/dev-raman.png",
@@ -462,7 +527,8 @@
         30
       ],
       "kind": "original-reference",
-      "description": "Dr. Dev Raman • modern rival"
+      "description": "Dr. Dev Raman • modern rival",
+      "page": 30
     },
     {
       "path": "reference/antagonists/varadan.png",
@@ -474,7 +540,8 @@
         29
       ],
       "kind": "original-reference",
-      "description": "Varadan • keeper of records"
+      "description": "Varadan • keeper of records",
+      "page": 29
     },
     {
       "path": "reference/antagonists/veyaran-and-gilt-king.png",
@@ -486,7 +553,8 @@
         29
       ],
       "kind": "original-reference",
-      "description": "Veyaran and the Gilt King • living ruler and brass effigy"
+      "description": "Veyaran and the Gilt King • living ruler and brass effigy",
+      "page": 29
     },
     {
       "path": "reference/characters/aadhirai.png",
@@ -498,7 +566,8 @@
         28
       ],
       "kind": "original-reference",
-      "description": "Aadhirai • builder of the steps"
+      "description": "Aadhirai • builder of the steps",
+      "page": 28
     },
     {
       "path": "reference/characters/kandan.png",
@@ -510,7 +579,8 @@
         28
       ],
       "kind": "original-reference",
-      "description": "Kandan • apprentice who tests the landings"
+      "description": "Kandan • apprentice who tests the landings",
+      "page": 28
     },
     {
       "path": "reference/characters/kavya.png",
@@ -522,7 +592,8 @@
         26
       ],
       "kind": "original-reference",
-      "description": "Kavya • engineer tracking the flow to the last house"
+      "description": "Kavya • engineer tracking the flow to the last house",
+      "page": 26
     },
     {
       "path": "reference/characters/nerali.png",
@@ -534,7 +605,8 @@
         25
       ],
       "kind": "original-reference",
-      "description": "Nerali • river goddess, seen after her name returns"
+      "description": "Nerali • river goddess, seen after her name returns",
+      "page": 25
     },
     {
       "path": "reference/characters/raghava.png",
@@ -546,7 +618,8 @@
         26
       ],
       "kind": "original-reference",
-      "description": "Raghava • Vinay’s grandfather"
+      "description": "Raghava • Vinay’s grandfather",
+      "page": 26
     },
     {
       "path": "reference/characters/vinay-p.png",
@@ -558,7 +631,8 @@
         24
       ],
       "kind": "original-reference",
-      "description": "Vinay P. • field archaeologist, preserve the current khaki outfit"
+      "description": "Vinay P. • field archaeologist, preserve the current khaki outfit",
+      "page": 24
     },
     {
       "path": "reference/environments/banyan-lotus-reeds-rocks.png",
@@ -570,7 +644,8 @@
         33
       ],
       "kind": "original-reference",
-      "description": "Foliage • banyan, palms, reeds, rocks and lotus"
+      "description": "Foliage • banyan, palms, reeds, rocks and lotus",
+      "page": 33
     },
     {
       "path": "reference/environments/temple-stone-stairs-shrine.png",
@@ -582,7 +657,8 @@
         33
       ],
       "kind": "original-reference",
-      "description": "Architectural modules • pillars, steps, shrine and walls"
+      "description": "Architectural modules • pillars, steps, shrine and walls",
+      "page": 33
     },
     {
       "path": "reference/locations/cheruvu-reservoir-early-concept.png",
@@ -594,7 +670,8 @@
         34
       ],
       "kind": "original-reference",
-      "description": "Cheruvu • early reservoir and expedition studies"
+      "description": "Cheruvu • early reservoir and expedition studies",
+      "page": 34
     },
     {
       "path": "reference/locations/nerali-at-the-tank.png",
@@ -606,7 +683,8 @@
         4
       ],
       "kind": "original-reference",
-      "description": "Nerali’s reflection in the restored tank"
+      "description": "Nerali’s reflection in the restored tank",
+      "page": 4
     },
     {
       "path": "reference/locations/stepwell-court.png",
@@ -618,7 +696,8 @@
         11
       ],
       "kind": "original-reference",
-      "description": "Stepped court • early composition, start with a dry tank"
+      "description": "Stepped court • early composition, start with a dry tank",
+      "page": 11
     },
     {
       "path": "reference/npcs/ila-maran-senan-gate-attendant.png",
@@ -630,7 +709,8 @@
         31
       ],
       "kind": "original-reference",
-      "description": "Ila, Maran, Senan and the gate attendant • left to right"
+      "description": "Ila, Maran, Senan and the gate attendant • left to right",
+      "page": 31
     },
     {
       "path": "reference/npcs/lakshmi-amma-suri-nitya-mahesh.png",
@@ -642,7 +722,8 @@
         27
       ],
       "kind": "original-reference",
-      "description": "Lakshmi Amma, Suri, Nitya and Mahesh • left to right"
+      "description": "Lakshmi Amma, Suri, Nitya and Mahesh • left to right",
+      "page": 27
     },
     {
       "path": "reference/props/pillars-sluice-channel-pool-lever-journal.png",
@@ -654,7 +735,8 @@
         34
       ],
       "kind": "original-reference",
-      "description": "Mechanisms • sluice, pool, water channel, journal and lever"
+      "description": "Mechanisms • sluice, pool, water channel, journal and lever",
+      "page": 34
     },
     {
       "path": "reference/puppets/nerali-boy-king-aadhirai-elder-king.png",
@@ -663,10 +745,11 @@
       "width": 1920,
       "height": 819,
       "pages": [
-        3
+        5
       ],
       "kind": "original-reference",
-      "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king"
+      "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king",
+      "page": 5
     },
     {
       "path": "reference/weapons/staff-sceptre-signs-and-relics.png",
@@ -678,7 +761,8 @@
         22
       ],
       "kind": "original-reference",
-      "description": "Walking staff, sceptre, four pillar signs, palm leaves and repaired pot"
+      "description": "Walking staff, sceptre, four pillar signs, palm leaves and repaired pot",
+      "page": 22
     },
     {
       "path": "source/preview.py",
@@ -697,8 +781,8 @@
     },
     {
       "path": "verify.py",
-      "bytes": 2886,
-      "sha256": "ab6fdeae544184ce9b1117308e14718f3ba885ec286183af2c10119d60c0934c"
+      "bytes": 3771,
+      "sha256": "dc57e110b766dfd7a19e7a0979c8f876f4fa2a0e44aa136d44904b9d5787ebb4"
     }
   ]
 }

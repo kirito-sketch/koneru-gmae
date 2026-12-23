@@ -60,7 +60,9 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 **Level 1 prototype** · The game now opens in Velaneri: the bus leaves, Lakshmi Amma has two pots, and grandfather's door is blue. See the [campaign plan](docs/CAMPAIGN_DEVELOPMENT_PLAN.md). The Stepwell Court is on the title screen and at `#court`.
 
-**Campaign 2.0** · The proposed adventure begins in Velaneri. Vinay carries water to the last house, learns the legend of a forgotten river and follows a dry channel into the forest. The court becomes Level 5 of 15. The new village and later locations still need building.
+**Campaign 2.1** · Vinay carries an empty pot to the last house in Velaneri. In Level 3, Lakshmi Amma tells how a king crossed the world in search of water, only to find the spring above his own village. The split rock in her story guides Vinay to the court in Level 5. The campaign spans 15 planned levels. Level 1 is in development.
+
+[English narration](docs/koneru/audio/KONERU-The-Last-House.mp3) · [Script](docs/koneru/audio/Script.txt) · [Puppet storyboard](docs/CINEMATIC_STORYBOARD.md) · [2.1 update ZIP](docs/koneru/KONERU-English-Story-2.1.zip)
 
 [Read the illustrated game bible](docs/KONERU-Game-Bible.pdf) · [Browse the art and models](docs/koneru/) · [Development handoff](docs/koneru/CLAUDE-HANDOFF.md)
 
@@ -75,9 +77,9 @@ The puppet performance draws on the leather shadow theatre of Andhra, *tholu bom
 
 | Material | Contents |
 | --- | --- |
-| [Illustrated bible](docs/KONERU-Game-Bible.pdf) · [Text edition](docs/koneru/CAMPAIGN.md) | 40 pages covering the five acts, characters and puzzle solutions |
+| [Illustrated bible](docs/KONERU-Game-Bible.pdf) · [Text edition](docs/koneru/CAMPAIGN.md) | 41 pages covering the five acts, characters and puzzle solutions |
 | [Levels](docs/koneru/data/levels.json) · [Dialogue](docs/koneru/data/lines.json) | 15 level briefs across six environment groups |
-| [New paintings](docs/koneru/new/) · [Original art](docs/koneru/reference/) | 36 visual references with [page numbers and checksums](docs/koneru/manifest.json) |
+| [New paintings](docs/koneru/new/) · [Original art](docs/koneru/reference/) | 37 visual references with [page numbers and checksums](docs/koneru/manifest.json) |
 | [3D previews](docs/koneru/props-preview.png) · [GLB files](docs/koneru/glb/) | 12 prototype props with [usage notes](docs/koneru/PROPS.md) and [source files](docs/koneru/source/) |
 
 The running game uses [assets/](assets/). Design references and new prototype models live in documentation until integrated. Validate the campaign pack with `python3 docs/koneru/verify.py`.

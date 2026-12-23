@@ -60,7 +60,8 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Rope and knot | new/kit | 2 | No | Code | 500 |  | hauling | 8 | Missing |
 | Rubbing, survey map pieces | new/desk | 2 3 | No | Paint | 0 (interface) | one sheet | fit pieces | 11 | Missing |
 | Oil lamp, cloth, puppet frame | new/puppet | 3 | Lamp | Code | 2,000 |  | lamp light |  | Missing |
-| Puppet film | new/puppet, puppets/… | 3 | Yes | Canvas, already animated | 0 | puppets sheets | timed to the voice |  | Exists. Plays in `#court`. Scenes 3 to 6 want the new puppet sheet |
+| Puppet film | [Storyboard](CINEMATIC_STORYBOARD.md), new/legend, new/puppet, puppets/… | 3 | Rig available | Canvas | 0 | puppet sheets | 10 beats | #court rig | New sequence needs building |
+| Girl, sage, praying king and spring | [new/legend.png](koneru/new/legend.png) | 3 | Reference | Painted sheet | 0 | one sheet | jointed pieces | 4 landmark | Cut, paint overlap and rig |
 | Upland path, forest, streambed | new/camp, new/jungle | 4 7 | No | Height field, painted trees | 120,000 | new forest sheet | wind | 7 | Missing |
 | Survey camp | new/camp | 4 | No | Code | 12,000 | cloth |  | 11 | Missing |
 | Stepwell court | locations/stepwell-court | 5 6 | Yes | Code, baked light | 274,000 in view | own | pillars, water | 6 | Done. Low quality needs trimming |
@@ -81,7 +82,7 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Footsteps, clay, wood, stone, water, birds |  | all | Yes | Public domain recordings + browser synthesis |  |  |  | all | Done |
 | Bus engine |  | 1 | Yes | Browser synthesis |  |  |  |  | Done, first version |
 | Village ambience: hens, voices, radio |  | 1 2 15 | No | Record or public domain |  |  |  |  | Missing |
-| Narration, Telugu and English |  | 3 | Yes | Your recordings. Untouched |  |  |  |  | Done |
+| The Last House · English | [Voice and captions](koneru/audio/), [cues](koneru/data/scene-cues.json) | 3 | Supplied | MP3, WAV master and WebVTT | | | 96.8 s | | Needs in-game sync. Existing English and Telugu tracks stay with #court |
 
 ## The twelve GLB files
 

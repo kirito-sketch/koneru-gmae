@@ -1,0 +1,71 @@
+{
+  "level": "L03",
+  "language": "en",
+  "narrator": "Lakshmi Amma",
+  "seconds": 96.8,
+  "audio": "../audio/KONERU-The-Last-House.mp3",
+  "captions": "../audio/KONERU-The-Last-House.vtt",
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 14.3,
+      "title": "The empty pot",
+      "action": "The child tips it. Nothing falls. The boy king comes down to her height."
+    },
+    {
+      "start": 14.3,
+      "end": 22.6,
+      "title": "The journey",
+      "action": "Sand gives way to mountain folds and then a sail. The pot stays at the frame edge."
+    },
+    {
+      "start": 22.6,
+      "end": 35.4,
+      "title": "The sage",
+      "action": "The sage turns his staff towards home. The tree grows from a split in the hill."
+    },
+    {
+      "start": 35.4,
+      "end": 42.8,
+      "title": "The prayer",
+      "action": "The king kneels. Hold his hands still through “Even the very last one.”"
+    },
+    {
+      "start": 42.8,
+      "end": 54.2,
+      "title": "The aquifer",
+      "action": "Show water rising through a buried crack. The rock opens. A goddess rises at 49.1."
+    },
+    {
+      "start": 54.2,
+      "end": 67.1,
+      "title": "The bargain",
+      "action": "She traces steps. He lifts the child’s pot and carries it home himself."
+    },
+    {
+      "start": 67.1,
+      "end": 74.7,
+      "title": "A hundred years",
+      "action": "Aadhirai strikes. Steps unfold. A pot passes from hand to hand as the king ages."
+    },
+    {
+      "start": 74.7,
+      "end": 83.4,
+      "title": "The betrayal",
+      "action": "A brass sun hides the letters. Turn the stream towards the palace gardens."
+    },
+    {
+      "start": 83.4,
+      "end": 89.6,
+      "title": "The departure",
+      "action": "She turns. The spring recedes. Hold the bare steps until the last question."
+    },
+    {
+      "start": 89.6,
+      "end": 96.8,
+      "title": "The last house",
+      "action": "Dissolve from the child’s pot to the pot at Lakshmi’s door. Return to the lamp."
+    }
+  ],
+  "skipSummary": "A king prayed beneath the banyan growing from a split rock. A spring opened. He built the woman of the spring a house with steps. When he covered her name and took the water, she left. Find the split rock above the village."
+}
