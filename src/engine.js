@@ -17,8 +17,11 @@ export function makeEngine(G) {
   const rip = makeRipples(R), shade = makeShadows(R, scene), post = makePost(R, scene, cam);
   const px = new Uint8Array(4), sync = () => { const gl = R.getContext(); R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
 
+  // where the sun stands; every place has its own hour
+  const sunAt = (x = .60, y = .60, z = .32) => { U.uSun.value.set(x, y, z).normalize(); sun.position.copy(U.uSun.value).multiplyScalar(60); };
+
   const E = {
-    R, scene, cam, sun, rip, shade, post, PU: post.P, W: 0, H: 0, q: 1, auto: 1, shafts: 1, bad: 0,
+    sunAt, R, scene, cam, sun, rip, shade, post, PU: post.P, W: 0, H: 0, q: 1, auto: 1, shafts: 1, bad: 0,
     size() {
       const W = E.W = innerWidth, H = E.H = innerHeight, gfx = GFX[G.opt.gfx], q = E.q = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(gfx[0] / (W * H))) * E.auto;
       cam.aspect = W / H; cam.updateProjectionMatrix(); post.size(Math.max(2, Math.round(W * q)), Math.max(2, Math.round(H * q)));

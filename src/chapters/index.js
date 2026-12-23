@@ -15,8 +15,16 @@ const court = {
   finished: c => c.named,
 };
 
+const V = 'assets/village/', village = {
+  id: 'village', name: 'Velaneri', load: () => import('./village.js'),
+  files: { tile: [V + 'tile.webp', { srgb: true, repeat: true }], tile_n: [V + 'tile_n.webp', { repeat: true }], wash: [V + 'wash.webp', { repeat: true }], wash_n: [V + 'wash_n.webp', { repeat: true }], leaves: [V + 'leaves.webp', { srgb: true }], trees: [V + 'trees.webp', { srgb: true }] },
+  fresh: () => ({ opened: false }), clean: c => ({ opened: !!c.opened }), status: () => 'Not finished.', finished: () => false,
+};
+
 // A bare yard for testing chapter changes. It only exists when the address ends in #rooms, and it is not part of the story.
 const yard = { id: 'yard', name: 'Test yard', test: true, load: () => import('./yard.js'), files: {}, fresh: () => ({ opened: false, visits: 0 }), clean: c => ({ opened: !!c.opened, visits: c.visits | 0 }), status: () => 'For testing only.', finished: () => false };
 
-export const CHAPTERS = [court, ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
+// The first prototype, the Stepwell Court on its own, stays playable at #court with the save it always had.
+export const classic = /^#(court|rooms|record|parts)\b/.test(globalThis.location?.hash || '') || !!globalThis.__classic || !!globalThis.__rooms;
+export const CHAPTERS = [...(classic ? [court] : [village]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
 export const chapter = id => CHAPTERS.find(c => c.id === id) || CHAPTERS[0];

@@ -50,7 +50,7 @@ async function enter(def, module, files) {
   let part = 0; const ch = await module.build({ G, root, world, files, later, tick: async t => { bar(Math.min(.46 + .045 * ++part, .84), t); await breathe(); } });
   Object.assign(ch, { id: def.id, world, later }); bar(.88, 'Setting out the pots'); await breathe();
   const w = world.water; if (w?.area) { U.uTank.value.set(...w.area); U.uTankY.value.set(...w.height); U.uLifeAt.value.set(...w.green); setPool(w.pool); }
-  ch.moving.forEach(E.shade.moving); E.shade.still(world.shade); ch.settle(!!window.__full); if (ch.near) E.cam.add(ch.near);
+  ch.moving.forEach(E.shade.moving); E.sunAt(...module.world.sun || []); E.shade.still(world.shade); ch.settle(!!window.__full); if (ch.near) E.cam.add(ch.near);
   here = { ch, root, files, waiting }; G.chapter = ch; V.home(); V.set(ch.title);
   bar(.93, 'Letting the light in'); await breathe(); E.auto = 1; E.size(); arrange(); step(.016); await E.prepare(ch, breathe, bar);
 }

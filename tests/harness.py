@@ -8,13 +8,13 @@ READY = 'document.body.classList.contains("loaded")'
 
 class Game:
     """One browser page. fast=True stops the frame loop, so a test steps time itself with N(frames)."""
-    def __init__(self, deps, save=None, options=None, hash='', rooms=False, fast=True, size=(480, 270), init=''):
+    def __init__(self, deps, save=None, options=None, hash='', rooms=False, fast=True, size=(480, 270), init='', classic=True):
         self.deps, self.blocked, self.errors = deps.rstrip('/') + '/node_modules/', set(), []
         self.pw = sync_playwright().start(); self.browser = self.pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
         self.page = self.browser.new_page(viewport={'width': size[0], 'height': size[1]}); self.page.set_default_timeout(120000); self.page.route('**/*', self.serve)
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         first = 'if(!sessionStorage.seeded){sessionStorage.seeded=1;' + (f'localStorage.setItem("koneru.save",{json.dumps(save if isinstance(save, str) else json.dumps(save))});' if save is not None else '') + (f'localStorage.setItem("koneru.options",{json.dumps(json.dumps(options))});' if options else '') + '}'
-        self.page.add_init_script('if(location.protocol==="http:"){' + ('window.__still=1;' if fast else '') + ('window.__rooms=1;' if rooms else '') + first + init + '}'); self.open(hash)
+        self.page.add_init_script('if(location.protocol==="http:"){' + ('window.__still=1;' if fast else '') + ('window.__rooms=1;' if rooms else '') + ('window.__classic=1;' if classic else '') + first + init + '}'); self.open(hash)
     def open(self, hash=''):
         self.page.goto('about:blank'); self.page.goto('http://k.test/' + hash); self.ready()
     def ready(self):

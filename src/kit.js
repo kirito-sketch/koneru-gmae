@@ -152,7 +152,7 @@ export function patch(m, o = {}) {
         ${o.wood ? '' : `
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.06,.95,.86),smoothstep(.5,.85,n1.a)*.5);
         float streak=texture2D(uNoise,vec2((vWP.x+vWP.z)*.21,vWP.y*.018)).a; diffuseColor.rgb*=1.-smoothstep(.52,.8,streak)*.30*(1.-bl.y);
-        float moss=smoothstep(.60,.90,wn.y*.17+n1.g*.46+n2.a*.36+(.55-ht)*.26); vec3 mc=texture2D(uGrassA,(vWP.xz+vWP.y)*.9).rgb; mc*=mc; mc*=mix(vec3(1.9,1.45,.85),vec3(1.7,1.9,1.0),alive(vWP)); diffuseColor.rgb=mix(diffuseColor.rgb,mc,moss*.70);`}
+        float moss=${o.bare ? '0.*' : ''}smoothstep(.60,.90,wn.y*.17+n1.g*.46+n2.a*.36+(.55-ht)*.26); vec3 mc=texture2D(uGrassA,(vWP.xz+vWP.y)*.9).rgb; mc*=mc; mc*=mix(vec3(1.9,1.45,.85),vec3(1.7,1.9,1.0),alive(vWP)); diffuseColor.rgb=mix(diffuseColor.rgb,mc,moss*.70);`}
         ${WET}`);
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float nk=(1.-smoothstep(14.,60.,length(vViewPosition)))*${o.wood ? '.8' : '.95'}; vec3 q=normalize(wn+tn.xyz*nk); normal=normalize((viewMatrix*vec4(q,0.)).xyz); }`);
@@ -169,11 +169,12 @@ export function patch(m, o = {}) {
     }
     if (o.leaf) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n { float lf=alive(vWP), gl=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(mix(diffuseColor.rgb,gl*vec3(1.72,1.22,.58),uDry),diffuseColor.rgb,lf); }').replace('void main() {', 'uniform float uDry;\nvoid main() {');
     if (o.leaf) f = f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal*=faceDirection;');
+    if (o.nbody) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.nbody);
     if (o.fbody) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.fbody);
     f = f.replace('#include <fog_fragment>', HAZE);
     s.vertexShader = v; s.fragmentShader = f;
   };
-  const key = JSON.stringify([m.type, o.stone, o.ground, o.wood, o.wind, o.leaf, o.thru, o.vbody, o.fbody, o.vhead]);
+  const key = JSON.stringify([m.type, o.bare, o.stone, o.ground, o.wood, o.wind, o.leaf, o.thru, o.vbody, o.fbody, o.vhead, o.fhead, o.nbody]);
   m.customProgramCacheKey = () => key;
   return m;
 }
