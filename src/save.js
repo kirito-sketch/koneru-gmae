@@ -1,7 +1,7 @@
 // Progress and options, kept in the browser. Version 2 adds chapters; older saves are read and converted.
 const KEY = 'koneru.save', num = (v, d) => Number.isFinite(v) ? v : d;
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, testing = /^#(record|parts)$/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 export const options = { get: () => read('koneru.options'), set: v => write('koneru.options', v) };
 export const START_TURN = [3, 3, 1];
 export const fresh = mode => ({ v: 2, mode: mode === 'seek' ? 'seek' : 'wander', chapter: 'court', at: null, court: { opened: false, leaves: [0, 0, 0], hall: false, shrine: false, turn: [...START_TURN], pulls: 0, done: false, card: 0, named: false } });
