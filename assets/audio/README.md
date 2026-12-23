@@ -27,3 +27,7 @@ Found through [Openverse](https://openverse.org/). Each linked Freesound page li
 The echo is a trimmed rendering of the water/plop design from [Earshot 1.0.0](https://github.com/Leonxlnx/earshot). The hall plays it at the first touch of the pool. [Real SFX](https://github.com/Clipwing/skills/tree/main/skills/real-sfx) arrival and level measurements informed the edits. These tools run offline during production. The game needs neither tool at runtime.
 
 The flute, drone, birds, tuned puzzle notes, drum pulses and fallback sounds are synthesized locally in [sound.js](../../src/sound.js). The bell is a sound-design reference, not a reconstruction of a specific historical instrument.
+
+## Narration
+
+[story-en.mp3](story-en.mp3) and [story-te.mp3](story-te.mp3) are edits of two multi-speaker voice recordings supplied by the project owner. Pauses inside sentences were shortened, pauses between scenes were set to match the puppets, and the pitch jumps between phrases were evened out. No words were added. Check the usage terms of the voice tool they were made with before a public release.

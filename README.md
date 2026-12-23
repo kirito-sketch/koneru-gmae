@@ -18,9 +18,9 @@
 
 For a hundred years, no well in the kingdom ran dry. Then the king carved his own name over the river’s. By morning she was gone, and nobody remembered what to call her.
 
-The steps are still there.
+The steps are still there. The tank below them is dry.
 
-Explore a ruined South Indian temple court beneath a banyan tree. Climb to the old hall and touch the one pool that still holds water. What you see there might help you turn three carved pillars and open the sluice. Three palm-leaf pages tell the rest of the story, if you can find them.
+Explore a ruined South Indian temple court beneath a banyan tree. Climb to the old hall and touch the one pool that still holds water. What you see there might help you turn three carved pillars, pull the brass lever and bring the river home. Three palm-leaf pages tell the rest of the story, if you can find them.
 
 ## Play locally
 
@@ -39,7 +39,7 @@ Open the local address printed in the terminal and choose **New Journey**. The g
 | **Wanderer** | Get hints when you need them and see what each stone depicts. |
 | **Seeker** | Read the carvings and follow the clues without extra hints. |
 
-Progress is saved in the browser. Choose **Continue** on the same device, browser and local address to return. Under **Options** you can adjust sound, graphics and camera motion.
+Progress is saved in the browser. Choose **Continue** on the same device, browser and local address to return. Under **Options** you can adjust sound, narration (English, Telugu or off), graphics and camera motion. Saves from earlier versions still load.
 
 ## Controls
 
@@ -58,11 +58,11 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 ![Four painted shadow puppet designs for the river, the boy king, the builder and the elder king](docs/koneru/reference/puppets/nerali-boy-king-aadhirai-elder-king.png)
 
-The story opens with 43 seconds of shadow puppetry inspired by *tholu bommalata*, the leather puppet theatre of Andhra. The kingdom and its river are fictional. The stepped tank, palm-leaf books and lion-bodied yali draw on South Indian traditions.
+The story opens with a minute of narrated shadow puppetry inspired by *tholu bommalata*, the leather puppet theatre of Andhra. The kingdom and its river are fictional. The stepped tank, palm-leaf books and lion-bodied yali draw on South Indian traditions.
 
-**Playable today** · One temple court, one water puzzle and three optional pages. You can keep exploring after the gate opens.
+**Playable today** · Chapter 1: one dry temple court, one puzzle, three optional pages and an ending. You can keep exploring after the river returns.
 
-**In the design documents** · Vinay’s family history, a forest of pillars, a drowned street and an optional duel with the Gilt King. These are proposed additions. Both illustrations on this page are concept art.
+**In the design documents** · A forest of pillars, a drowned street and an optional duel with the Gilt King. These are proposed additions. Both illustrations on this page are concept art.
 
 <details>
 <summary><strong>Explore the game bible and all 20 art sheets</strong> · Contains story and puzzle spoilers</summary>
@@ -79,7 +79,7 @@ The PNG sheets are visual references. The game loads its runtime assets from [as
 
 ## Inside the game
 
-The court is built in JavaScript, stone by stone. Bounced sunlight is calculated in advance, while the moving shadows and water respond as you play. The browser synthesizes the birds, drums and a bamboo flute in raga Mohana. [Recorded sounds](assets/audio/README.md) bring the footsteps, bells and flowing water to life. A single 319 KiB audio file loads after a player gesture with sound enabled. If the file is unavailable, the procedural effects take over.
+The court is built in JavaScript, stone by stone. Bounced sunlight is calculated in advance, while the moving shadows and water respond as you play. The browser synthesizes the birds, drums and a bamboo flute in raga Mohana. [Recorded sounds](assets/audio/README.md) bring the footsteps, bells and flowing water to life. A single 319 KiB audio file loads after a player gesture with sound enabled. If the file is unavailable, the procedural effects take over. The narration is one 407 KiB file per language and loads only when the opening plays.
 
 <details>
 <summary><strong>Find your way around the source</strong></summary>
@@ -88,7 +88,12 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | --- | --- |
 | Menus, panels and lettering | [index.html](index.html) · [style.css](style.css) |
 | Loading, controls, camera, saves and puzzle logic | [main.js](src/main.js) |
-| Shadow-puppet opening and captions | [story.js](src/story.js) |
+| Every line of story text | [text.js](src/text.js) |
+| Shadow-puppet opening and narration | [story.js](src/story.js) · [voice.js](src/voice.js) |
+| The river’s return and the closing cards | [ending.js](src/ending.js) |
+| Dry, restored and evening light | [mood.js](src/mood.js) |
+| Saves, including older ones | [save.js](src/save.js) |
+| Leaving out stone nobody can see | [seen.js](src/seen.js) |
 | Architecture, vegetation, paths and materials | [place.js](src/place.js) · [kit.js](src/kit.js) |
 | Ripples, refraction and reflections | [water.js](src/water.js) |
 | Shadows, light shafts, bloom and colour | [shadow.js](src/shadow.js) · [post.js](src/post.js) |
@@ -108,10 +113,10 @@ Append a fragment to the local game URL to start a diagnostic run.
 
 | Fragment | Test |
 | --- | --- |
-| `#record` | Run a scripted minute of play and list slow frames with the action taking place. |
+| `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
 
-An earlier project benchmark on an Apple M4 at 1654 × 947 recorded a change from 18.4 ms to 6.6 ms per frame. Use a fresh run on the target device when comparing changes.
+An earlier project benchmark on an Apple M4 at 1654 × 947 recorded a change from 18.4 ms to 6.6 ms per frame. Use a fresh run on the target device when comparing changes. These pages never touch your saved game. The latest numbers are in the [performance budget](docs/PERFORMANCE_BUDGET.md).
 
 </details>
 
@@ -124,6 +129,12 @@ The baker needs Playwright, NumPy, SciPy, OpenCV and GCC. Pass the directory con
 
 ```sh
 python3 tools/bake/bake.py /path/to/dependency-folder
+```
+
+Then rerun [the hidden-face finder](tools/cull/cull.py), always last. It looks at the court from every place the camera can reach and writes `assets/seen.json`. If the geometry has changed since, the game notices and draws everything.
+
+```sh
+python3 tools/cull/cull.py /path/to/dependency-folder 3200
 ```
 
 The art scripts in `tools/art/` use four source sheets in `tools/art/sheets/` named `hero.png`, `props.png`, `plants.png` and `ruins.png`. Run the scripts from `tools/art/`. The painted title has its own [logo tools](tools/logo/).
