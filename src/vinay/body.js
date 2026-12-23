@@ -1,0 +1,42 @@
+// Where Vinay is and how he gets up to speed: weight, momentum, turning, jumping and stopping. No drawing and no feet in here.
+// The game and the #animations page both use this, so what is reviewed there is what is played.
+export const PACE = { walk: 1.9, run: 4.8, stairs: .95, stairsRun: 1.9 };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+export function makeBody(pos) {
+  let vy = 0, slope = 0;
+  const B = {
+    pos, face: 0, go: 0, speed: 0, vx: 0, vz: 0, air: false, hit: false, landed: 0,
+    get steep() { return slope; },
+    still() { B.speed = B.vx = B.vz = vy = 0; B.go = B.face; B.air = false; },
+    leap() { if (B.air) return false; vy = 4.7; B.air = true; return true; },
+    // o: { x, z } the way he is told to go, want: how fast, ground(x, z, y), blocked(x, z, y), steer: following a path closely
+    step(dt, o) { B.landed = 0; B.hit = false; for (let left = dt; left > 1e-6;) { const h = Math.min(left, 1 / 90); left -= h; tick(h, o); } },
+  };
+  function tick(dt, { x = 0, z = 0, want = 0, ground, blocked, steer = false }) {
+    const sp = B.speed, run = clamp((sp - 2.2) / 2.2);
+    if (want > 0 && !B.air) { // a steep stair is taken slower, a tread or two at a time
+      const c = Math.sin(B.go), s = Math.cos(B.go), a = ground(pos.x + c * .55, pos.z + s * .55, pos.y + .1), b = ground(pos.x - c * .25, pos.z - s * .25, pos.y + .1), k = a > -90 && b > -90 ? Math.abs(a - b) / .8 : 0; slope += ((k > .3 ? 1 : 0) - slope) * (1 - Math.exp(-dt * (k > .3 ? 16 : 5)));
+      const cap = want > 3 ? PACE.stairsRun : PACE.stairs; if (want > cap) want += (cap - want) * slope;
+    }
+    if (want > 0) {
+      const to = Math.atan2(x, z); if (sp < .25) B.go = to; const d = wrap(to - B.go);
+      if (Math.abs(d) > 1.9 && sp > .5) B.speed = Math.max(0, sp - (B.air ? 3 : 11 + 5 * run) * dt);              // turning right round: shed the speed first
+      else {
+        const rate = (steer ? 14 : 11 - 5 * run) * (B.air ? .3 : 1); B.go += clamp(d * 14 * dt, -rate * dt, rate * dt); const aim = want * (1 - .35 * run * clamp(Math.abs(d) - .3)), up = B.air ? 2 : sp < 1.2 ? 6.5 : 7.5;
+        B.speed = sp < aim ? Math.min(aim, sp + up * dt) : Math.max(aim, sp - 9 * dt);
+      }
+      const f = wrap(to - B.face), fr = (B.air ? 4 : 10.5 - 3 * run); B.face += clamp(f * 13 * dt, -fr * dt, fr * dt);
+    } else { B.speed = Math.max(0, sp - (B.air ? 2 : 7.2 + 8.5 * run) * dt); }                                       // two steps to stop from a run, half a step from a walk
+    const s = B.speed * dt; B.vx = B.vz = 0;
+    if (s > 1e-5) {
+      const dx = Math.sin(B.go) * s, dz = Math.cos(B.go) * s, gy = B.air ? ground(pos.x, pos.z, pos.y) : pos.y, x0 = pos.x, z0 = pos.z;
+      if (!blocked?.(pos.x + dx, pos.z, gy)) pos.x += dx; if (!blocked?.(pos.x, pos.z + dz, gy)) pos.z += dz; B.vx = (pos.x - x0) / dt; B.vz = (pos.z - z0) / dt; const got = Math.hypot(pos.x - x0, pos.z - z0) / s;
+      if (got < .98) { B.hit = true; if (got < .35) B.speed = B.speed > .6 ? B.speed * Math.exp(-dt * 14) : 0; }       // a wall takes the speed away
+    }
+    const gy = ground(pos.x, pos.z, pos.y + .1);
+    if (B.air) { vy -= 13 * dt; pos.y += vy * dt; if (vy < 0 && pos.y <= gy) { pos.y = gy; B.air = false; B.landed = clamp(-vy / 7, .3, 1); vy = 0; } }
+    else if (gy > -90) pos.y += (gy - pos.y) * (1 - Math.exp(-dt * 16));
+  }
+  return B;
+}
