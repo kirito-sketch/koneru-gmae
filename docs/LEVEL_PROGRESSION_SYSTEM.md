@@ -37,7 +37,7 @@ On every action above, on leaving a conversation, on going through a door, on pa
 
 ## Tests
 
-`tests/village.py`, 60 checks: both orders, leaving and resuming a talk, reloading while talking, carrying, set down, indoors and finished, a new journey, both save slots, four damaged saves. The court's 60 and the 54 movement checks still run as before.
+`tests/village.py`, 61 checks: both orders, leaving and resuming a talk, reloading while talking, carrying, set down, indoors and finished, a new journey, both save slots, four damaged saves, and three visits without anything piling up in graphics memory. The court's 60 and the 54 movement checks still run as before.
 
 ## Across levels (from Level 2)
 

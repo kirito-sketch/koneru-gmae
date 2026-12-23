@@ -56,7 +56,7 @@ const MAPS = ['map', 'bumpMap', 'emissiveMap', 'alphaMap', 'normalMap'];
 export function discard(root, keep) {
   const shared = new Set(Object.values(M));
   root.traverse(o => {
-    o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose();
+    o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); // people keep their bones in a small picture
     for (const m of [o.material].flat()) { if (!m || shared.has(m)) continue; for (const k of MAPS) if (m[k] && !keep.has(m[k])) m[k].dispose(); m.dispose(); }
   });
   root.removeFromParent();

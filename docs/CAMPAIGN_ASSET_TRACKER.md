@@ -24,18 +24,18 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 
 | Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| Ground, road, yard, fields | new/home | 1 2 3 15 | Yes | Code + painted mix | 9,600 | shared earth |  | 4 | Done, first version |
-| Dry channel | new/home, new/kit | 1 2 15 | Yes | Built stone by stone. GLB channel used for scale | 30,000 | shared stone |  | 4 7 14 | Done, first version |
-| Houses (10) | new/home, new/kit | 1 2 3 15 | Yes | Code: plinth, limewash, dado, tiled roof | about 2,500 each | tile, wash + normals | door | 10 (other finish) | Done, first version. Doors open by fade only |
-| Tea stall | new/home, new/kit | 1 2 15 | Yes | Code | 4,500 | shared |  |  | Done, first version |
+| Ground, road, yard, fields | new/home | 1 2 3 15 | Yes | Code + painted mix | 10,100 | shared earth |  | 4 | Done, first version |
+| Dry channel | new/home, new/kit | 1 2 15 | Yes | Built stone by stone. GLB channel used for scale | 51,800 with walls and plinths | shared stone |  | 4 7 14 | Done, first version |
+| Houses (10) | new/home, new/kit | 1 2 3 15 | Yes | Code: plinth, limewash, dado, tiled roof | 30,000 for all ten | tile, wash + normals | door | 10 (other finish) | Done, first version. Doors open by fade only |
+| Tea stall | new/home, new/kit | 1 2 15 | Yes | Code | 6,000 | shared |  |  | Done, first version |
 | Well | new/home, new/kit, GLB | 1 2 15 | Yes | GLB, new plaster and frame colours | 1,404 + platform | wash | bucket node ready |  | Done, first version. Rope wheel detail to do |
-| Neem | new/home | 1 2 3 15 | Yes | Trunk and limbs in code, painted leaf cards | 14,000 | leaf sheet | wind | 4 | Done, first version |
-| Palms, bougainvillea, grass, stubble | new/home | 1 2 15 | Yes | Painted cards | 9,000 | leaf sheet | wind | 4 | Done, first version |
-| Distant trees, hedges | new/home | 1 2 4 15 | Yes | Painted cards that turn to the viewer | 1,300 | tree sheet |  | 4 8 | Done, first version |
-| Granite hills | new/home | 1 2 4 15 | Yes | Code | 8,000 | shared noise |  | 4 8 | Done, first version |
-| Bus | new/home, new/kit | 1 | Yes | Code | 8,000 | colour only | wheels, dust |  | Done, first version |
+| Neem | new/home | 1 2 3 15 | Yes | Trunk and limbs in code, painted leaf cards | 12,700 | leaf sheet | wind | 4 | Done, first version |
+| Palms, bougainvillea, grass, stubble | new/home | 1 2 15 | Yes | Painted cards | 3,600 | leaf sheet | wind | 4 | Done, first version |
+| Distant trees, hedges | new/home | 1 2 4 15 | Yes | Painted cards that turn to the viewer | 1,000 | tree sheet |  | 4 8 | Done, first version |
+| Granite hills | new/home | 1 2 4 15 | Yes | Code | 12,000 | shared noise |  | 4 8 | Done, first version |
+| Bus | new/home, new/kit | 1 | Yes | Code | 3,300 | colour only | wheels, dust |  | Done, first version |
 | Water pots, milk cans | new/kit, GLB | 1 6 14 15 | Yes | GLB pot, colour variants. Pale seam on hers | 600 each | colour only | carried | all pot scenes | Done, first version |
-| Raghava’s room | new/desk | 1 3 | Yes | Code + GLB journal | 14,000 | shared | lamp flicker | 3 | Done, first version. Night version for Level 3 |
+| Raghava’s room | new/desk | 1 3 | Yes | Code + GLB journal | 10,400 | shared | lamp flicker | 3 | Done, first version. Night version for Level 3 |
 | Power poles and wires | new/home | 1 2 15 | Yes | Code | 900 |  |  |  | Done, first version |
 | Loading picture | new/home | 1 | Yes | Painting at 1280 px, 192 KB |  | one | slow drift |  | Done |
 
