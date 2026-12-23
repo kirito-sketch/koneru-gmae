@@ -1,8 +1,8 @@
 // Faces no playable camera can ever see are dropped, and the rest is split into areas so off-screen stone is skipped.
-// tools/cull/cull.py works out assets/seen.bin. If the court has changed since, the counts differ and everything is simply drawn.
+// tools/cull/cull.py works out assets/seen.json. If the court has changed since, the counts differ and everything is simply drawn.
 import * as THREE from 'three';
 import { base } from './kit.js';
-export async function loadSeen() { try { const r = await fetch(base + 'assets/seen.bin'); if (!r.ok) return null; const b = new Uint8Array(await r.arrayBuffer()), v = new DataView(b.buffer), out = []; let o = 4; for (let i = 0; i < v.getUint32(0, true); i++) { const n = v.getUint32(o, true); o += 4; out.push({ n, bits: b.subarray(o, o + ((n + 7) >> 3)) }); o += (n + 7) >> 3; } return out; } catch { return null; } }
+export async function loadSeen() { try { return (await (await fetch(base + 'assets/seen.json')).json()).map(({ n, bits }) => ({ n, bits: Uint8Array.from(atob(bits), c => c.charCodeAt(0)) })); } catch { return null; } }
 
 // The lean version of a worn block: its 24 points slide out to the 8 true corners, so the 32 slivers around the edges vanish without leaving gaps.
 function lean(g, blocks) {

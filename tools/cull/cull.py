@@ -1,7 +1,6 @@
-"""Finds every stone and bark face that some playable camera can see, and writes assets/seen.bin.
+"""Finds every stone and bark face that some playable camera can see, and writes assets/seen.json.
 Run it last, after any change to the court's geometry: python3 cull.py <folder with node_modules> [views]"""
-import base64, mimetypes, os, struct, sys
-import numpy as np
+import base64, mimetypes, os, sys
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..') + '/'; NM = sys.argv[1] + '/node_modules/'; VIEWS = int(sys.argv[2]) if len(sys.argv) > 2 else 3600
 JS = r"""async ([views, seed]) => { const k = window.koneru, T = k.THREE, R = k.R, S = new T.Scene(), W = 720, H = 405, rt = new T.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4), src = [k.A.stone, k.A.bark], base = []; let n0 = 1; R.setClearColor(0, 0);
@@ -23,6 +22,6 @@ with sync_playwright() as p:
         r.fulfill(body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
     g.route('**/*', serve); g.add_init_script('window.__still=1;window.__full=1'); g.goto('http://k.test/'); g.wait_for_function('document.body.classList.contains("loaded")', timeout=300000)
     res = g.evaluate(JS, [VIEWS, 77]); b.close()
-with open(ROOT + 'assets/seen.bin', 'wb') as f:
-    f.write(struct.pack('<I', len(res)))
-    for q in res: f.write(struct.pack('<I', q['n']) + base64.b64decode(q['bits'])); print(f"{q['n']} faces, {q['raw']} seen, {q['kept']} kept")
+import json
+json.dump([dict(n=q['n'], bits=q['bits']) for q in res], open(ROOT + 'assets/seen.json', 'w'))
+for q in res: print(f"{q['n']} faces, {q['raw']} seen, {q['kept']} kept")
