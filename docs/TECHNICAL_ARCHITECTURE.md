@@ -12,7 +12,10 @@ src/
   engine.js      renderer, sun, effects, picture quality, clean-up of a chapter
   files.js       downloads: shared pictures once, a chapter's own files with the chapter
   world.js       floors, walls and path finding, one object per chapter
-  player.js      Vinay in the world: walking, jumping, prompts
+  player.js      Vinay in the world: paths, prompts
+  vinay/         how he moves: body.js, gaits.js, motion.js, solve.js
+  theatre/       the rebuilt shadow-puppet scenes
+  review/        #intro and #animations, loaded only when asked for
   camera.js      following, staged shots
   input.js       keys, pointer, stick. Listeners are added once
   ui.js          messages, panels, options, journal
@@ -126,14 +129,13 @@ The carving route uses the same stone-turning code and the same final call, `rel
 
 ## Vinay's movements
 
-He is posed by code, not by recorded clips, so new movements are new blended poses.
+He is posed by code, not by recorded clips: planted boots, solved legs and hand-keyed poses. See [ANIMATION_SYSTEM.md](ANIMATION_SYSTEM.md).
 
 | Needed | Approach |
 | --- | --- |
-| Holding a staff | A second, closed right hand, because his hands have no finger bones. The staff attaches to the hand bone |
+| Holding a staff | A second, closed right hand, because his hands have one curl bone each, not separate fingers. The staff attaches to the hand bone |
 | Strike, side-step, hurt | Three short poses with clear start, contact and return |
 | Kneel, examine, tap on wood | Kneel pose with the feet planted on the ground height below |
-| Better start, stop and turn | Weight shift and a planted foot |
 
 ## Checks to automate
 

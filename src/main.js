@@ -38,7 +38,7 @@ const G = {
 const E = G.E = makeEngine(G), { PU } = E, V = G.V = makeCamera(G), saved = readSave(), first = chapter(saved?.chapter);
 let coming = [first.load(), ...own(first)]; await Promise.all([fetching([...shared(art), ...coming[1]]), coming[0]]);
 bar(.45, 'Waking the explorer'); await breathe(); const hero = G.hero = await makeHero(); E.scene.add(hero.root); E.shade.moving(hero.root);
-const story = G.story = makeStory($('puppets'), art.pup), ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = makeOpening(G); makeInput(G);
+const story = G.story = makeStory($('puppets'), art.pup, art), ui = G.ui = makeUI(G), P = G.P = makePlayer(G), opening = G.opening = makeOpening(G); makeInput(G);
 const kept = new Set([art.plants, art.carve, art.bump]);
 
 // ---------- chapters ----------

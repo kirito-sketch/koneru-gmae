@@ -1,5 +1,26 @@
 # Performance budget
 
+## After the animation prototype
+
+Apple M4, 1654 x 891 window, High, through the hosted preview. `#record`, two minutes, opening and ending included.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Slow frames, over 25 ms | 0 | 0 |
+| Longest gap | 18 ms | 18 ms |
+| Render scale chosen by the game | 1.26 | 1.26 |
+| Game logic, a frame | not recorded | 0.05 ms |
+| Opening, script time a frame | not recorded | 1.1 ms |
+| Court, same view: draw calls and triangles | 127 and 274,569 | 127 and 274,569 |
+| Vinay: triangles / bones | 12,500 / 17 | 12,500 / 24 |
+| Vinay's movement, a frame (test machine) | not recorded | about 0.02 ms |
+| Own files loaded, unpacked (excluding narration) | 4.36 MB | 4.66 MB |
+
+- **The opening is heavier to draw.** Without a graphics chip, one frame of scenes 1 and 2 takes about 35 ms, against 13 ms for the old version. On the Mac it holds 60 frames a second. A weak phone could notice it. **Phones are still not measured.** Both review pages now show frames per second, so `#intro` on a phone gives the answer.
+- The extra 0.3 MB is mostly the two new puppet pictures. The old sheet is still loaded for scenes 3 to 6.
+- `#intro` and `#animations` add nothing to normal play. A test checks this.
+- Never put a `modulepreload` before the import map in `index.html`. In Chrome it held the start back by more than a minute.
+
 ## After Phase 1
 
 Apple M4, 1654 x 891 window, High, through the hosted preview.
