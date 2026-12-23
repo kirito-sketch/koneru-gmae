@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koneru</title>
+<meta name="claude:search" content="Koneru is a playable 3D adventure website set in the ruined stepwell court of an ancient South Indian kingdom. It opens with a loading screen, a hand-lettered game menu and a leather shadow-puppet story, then you guide an explorer through a sunlit temple court, turn carved pillars, pull a brass lever and bring a river home. Similar to a puzzle room from an action adventure game, in the browser.">
+<meta name="description" content="A river used to live in this temple court. Find out why she left, and bring her home.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23100c08'/%3E%3Cpath d='M16 5c4 6 4 12 0 18-4-6-4-12 0-18zM6 12c5 1 8 5 9 11-6-1-9-5-9-11zm20 0c-5 1-8 5-9 11 6-1 9-5 9-11z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="A sunlit temple court with pools, a banyan tree and three carved pillars"></canvas>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045 .06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="rough1" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter><filter id="torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="2"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter></svg>
+
+<section id="loading" aria-label="Loading">
+  <div class="logo"><b>Koneru</b><span lang="te">కోనేరు</span></div>
+  <div class="track"><i></i><i id="lbar"></i></div>
+  <p id="ltext" role="status">Unpacking the satchel</p>
+</section>
+
+<section id="menu" aria-label="Main menu">
+  <h1 class="logo"><b>Koneru</b><span lang="te">కోనేరు</span></h1>
+  <nav>
+    <button class="item" id="mAgain" data-do="again" hidden>Continue</button>
+    <button class="item" id="mNew" data-do="new">New Journey</button>
+    <button class="item" data-do="options">Options</button>
+    <button class="item" data-do="about">About</button>
+  </nav>
+</section>
+
+<section class="panel" id="pace" role="dialog" aria-label="Choose your path"><h2>Choose Your Path</h2><hr>
+  <button class="item" data-do="wander" data-note="The court gives you hints when you need them, and tells you what each stone shows.">Wanderer</button>
+  <button class="item" data-do="seek" data-note="No hints. Read the carvings, find the pages and trust your eyes.">Seeker</button><hr>
+  <p id="paceNote">The court gives you hints when you need them, and tells you what each stone shows.</p>
+  <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
+
+<section class="panel" id="options" role="dialog" aria-label="Options"><h2>Options</h2><hr>
+  <button class="item two" data-do="sound"><span>Sound</span><span id="oS">On</span></button>
+  <button class="item two" data-do="gfx"><span>Graphics</span><span id="oG">High</span></button>
+  <button class="item two" data-do="motion"><span>Camera Motion</span><span id="oM">Full</span></button><hr>
+  <p>Lower the graphics if the court runs slowly. It also adjusts by itself while you play.</p>
+  <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
+
+<section class="panel" id="about" role="dialog" aria-label="About"><h2>About</h2><hr>
+  <p>The kingdom, the river and her story are invented. Stepped temple tanks, palm leaf books and the lion-bodied yali are real parts of South India, and the opening is told in the manner of tholu bommalata, the leather shadow puppet theatre of Andhra.</p>
+  <p>Built with three.js and cannon-es. Lettering: Caesar Dressing, Macondo, Akaya Telivigala and Noto Sans, all under the SIL Open Font License.</p><hr>
+  <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
+
+<section class="panel" id="pause" role="dialog" aria-label="Paused"><h2>Paused</h2><hr>
+  <button class="item" data-do="resume">Resume</button><button class="item" data-do="options">Options</button><button class="item" data-do="title">Return to Title</button><hr>
+  <p class="keys"><kbd>W A S D</kbd> or click to walk<br><kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>E</kbd> use <kbd>I</kbd> journal<br>Click the water to throw a stone</p></section>
+
+<section class="panel" id="journal" role="dialog" aria-label="Journal"><h2>Journal</h2><hr><div id="notes"></div><hr><div class="foot"><span id="count"></span><button class="key" data-do="back"><kbd>Esc</kbd>Close</button></div></section>
+<section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p>The gate is open, the channel is full, and the lotuses have started to bloom. By evening someone from the village will hear the water and come to see.</p><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
+
+<div id="quest" class="hud"><i></i><h2>Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
+<button id="pauseB" class="hud" aria-label="Pause"><i></i><i></i></button>
+<button id="bag" class="hud" aria-label="Open the journal"><img src="assets/journal.webp" alt=""><kbd>I</kbd></button>
+<div id="stick" class="hud"><div id="knob"></div></div>
+<button id="prompt"><kbd>E</kbd><span id="ptext"></span></button>
+<p id="say" role="status"><span></span></p>
+
+<section id="tale" aria-label="The story"><canvas id="puppets"></canvas><p id="line" role="status"></p><button class="key" id="skip" data-do="skip"><kbd>Enter</kbd>Skip</button></section>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
