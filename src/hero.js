@@ -22,7 +22,8 @@ export async function makeHero() {
   const bones = {}, list = DATA.bones.map(b => { const o = new THREE.Bone(); o.name = b.n; o.userData = b; bones[b.n] = o; return o; });
   for (const o of list) { const b = o.userData, p = b.p && bones[b.p].userData; o.position.set(b.x - (p ? p.x : 0), b.y - (p ? p.y : 0), b.z - (p ? p.z : 0)); if (b.p) bones[b.p].add(o); }
   const mesh = new THREE.SkinnedMesh(g, m); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  const hair = new THREE.Mesh(curls(), M.plain); hair.castShadow = true; hair.position.set(0, 1.69 - bones.head.userData.y, -.004 - bones.head.userData.z); bones.head.add(hair);
+  const hair = new THREE.Mesh(curls(), M.plain); hair.userData.airy = true; // the head already casts this shadow
+  hair.position.set(0, 1.69 - bones.head.userData.y, -.004 - bones.head.userData.z); bones.head.add(hair);
   const root = new THREE.Group(); root.add(mesh); const rest = Object.fromEntries(DATA.bones.map(b => [b.n, new THREE.Vector3(b.x, b.y, b.z)]));
   return Object.assign(makeMotion(root, bones, rest), { mesh });
 }

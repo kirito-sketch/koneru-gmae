@@ -24,7 +24,7 @@ export function makeCamera(G) {
         let g;
         if (!G.playing) g = { x: T[0][0], y: T[0][1], z: T[0][2], yaw: T[1] + (calm ? 0 : Math.sin(t * .13) * .09), pit: T[2] + (calm ? 0 : Math.sin(t * .1) * .025), d: T[3] };
         else if (cut) { g = { x: cut[0][0], y: cut[0][1], z: cut[0][2], yaw: cut[1], pit: cut[2], d: cut[3] }; cutT -= dt; if (cutT <= 0) { const f = cutEnd; cut = cutEnd = null; f?.(); } }
-        else if (V.hold) { const h = V.hold; g = { x: h[0][0], y: h[0][1], z: h[0][2], yaw: C.yaw + wrap(h[1] - C.yaw), pit: h[2], d: h[3] }; }
+        else if (V.hold) { const h = V.hold; g = { x: h[0][0], y: h[0][1], z: h[0][2], yaw: C.yaw + wrap(h[1] - C.yaw), pit: h[2], d: h[3] * (W < H ? 1.65 : 1) }; }
         else { if (ch.view.round) C.yaw = V.yaw + wrap(C.yaw - V.yaw); if (ch.view.follow && !calm && t - hand > 1.4 && P.speed > .5) { const a = wrap(P.face + Math.PI - V.yaw); if (Math.abs(a) < 2.3) V.yaw += a * (1 - Math.exp(-dt * ch.view.follow * Math.min(1, P.speed / 1.9))); } const [lx, ly, lz] = ch.view.look; g = { x: P.pos.x + lx + Math.sin(P.face) * P.speed * .22, y: P.pos.y + ly, z: P.pos.z + lz + Math.cos(P.face) * P.speed * .22, yaw: V.yaw, pit: V.pit, d: V.dist * (W < H ? 1.25 : 1) }; }
         const k = 1 - Math.exp(-dt * (V.hold && !cut ? 3.2 : cut || !G.playing ? 1.9 : 7)); for (const i in g) C[i] = lerp(C[i], g[i], k);
       }

@@ -129,6 +129,6 @@ window.koneru = Object.assign(get({
   st: { get on() { return G.playing; }, set on(v) { G.playing = v; } }, quality: () => E.q, draw: E.draw, tell: opening.begin, seekStory: opening.seek, tellAt: opening.at, arrive: opening.arrive, endStory: opening.end, solve() { G.chapter.act.lever(); },
   set(o) { if ('yaw' in o) V.yaw = o.yaw; if ('pit' in o) V.pit = o.pit; if ('dist' in o) V.dist = o.dist; if ('auto' in o) E.auto = o.auto; },
 });
-body.add('loaded'); const tool = location.hash;
+body.add('loaded'); window.__ready = performance.now(); const tool = location.hash;
 if (tool === '#parts') (await import('./bench.js')).parts(window.koneru);
-else if (!window.__still) { if (tool === '#record') setTimeout(async () => (await import('./bench.js')).record(window.koneru, 'Play test'), 1500); requestAnimationFrame(loop); setTimeout(() => ($('mAgain').hidden ? $('mNew') : $('mAgain')).focus({ preventScroll: true }), 500); }
+else if (!window.__still) { if (tool === '#measure') setTimeout(async () => (await import('./review/village.js')).measure(window.koneru), 1200); if (tool === '#record') setTimeout(async () => (await import('./bench.js')).record(window.koneru, 'Play test'), 1500); requestAnimationFrame(loop); setTimeout(() => ($('mAgain').hidden ? $('mNew') : $('mAgain')).focus({ preventScroll: true }), 500); }

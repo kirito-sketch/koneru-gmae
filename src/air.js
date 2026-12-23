@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { U, SKY } from './kit.js';
 
-export function makeAir(root) {
+export function makeAir(root, motes = 46) {
   const birds = [], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .22, 0, 0, -.2, 1, .05, -.12], 3)); g.computeVertexNormals();
   const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(.9, .9, .86), side: THREE.DoubleSide });
   for (let i = 0; i < 13; i++) { const b = new THREE.Group(), l = new THREE.Mesh(g, m), r = new THREE.Mesh(g, m); r.scale.x = -1; b.add(l, r); b.userData = { l, r }; b.scale.setScalar(.75); root.add(b); birds.push(b); }
   const n = 170, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([Math.random() * 40 - 18, Math.random() * 9 - 2, Math.random() * 28 - 12], i * 3);
   const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  const seeds = new THREE.Points(s, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: 'uniform float uTime; varying float vA; void main(){ vec3 p=position; p.x+=sin(uTime*.2+position.z)*1.6; p.y+=sin(uTime*.33+position.x*2.)*.7; p.z+=cos(uTime*.17+position.y)*1.4; vA=.5+.5*sin(uTime*.9+position.x*5.); vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=46./-m.z; }', fragmentShader: 'varying float vA; void main(){ gl_FragColor=vec4(1.6,1.35,.8,smoothstep(.5,.0,length(gl_PointCoord-.5))*.55*vA); }' })); seeds.frustumCulled = false; seeds.renderOrder = 6; seeds.layers.set(1); root.add(seeds);
+  const seeds = new THREE.Points(s, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: `uniform float uTime; varying float vA; void main(){ vec3 p=position; p.x+=sin(uTime*.2+position.z)*1.6; p.y+=sin(uTime*.33+position.x*2.)*.7; p.z+=cos(uTime*.17+position.y)*1.4; vA=.5+.5*sin(uTime*.9+position.x*5.); vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=${motes.toFixed(1)}/-m.z; }`, fragmentShader: 'varying float vA; void main(){ gl_FragColor=vec4(1.6,1.35,.8,smoothstep(.5,.0,length(gl_PointCoord-.5))*.55*vA); }' })); seeds.frustumCulled = false; seeds.renderOrder = 6; seeds.layers.set(1); root.add(seeds);
   return { step(t) { birds.forEach((b, i) => { const a = t * .055 + 1.2; b.position.set(24 + Math.cos(a) * 46 + (i % 4) * 2.3 - i * .7, 9 + Math.sin(t * .4 + i) * 1.2 + (i % 3), -78 + Math.sin(a) * 26 + i * 1.5); b.rotation.y = -a; const f = Math.sin(t * 7 + i * 1.7) * .55; b.userData.l.rotation.z = f; b.userData.r.rotation.z = -f; }); } };
 }
 

@@ -1,0 +1,88 @@
+# Campaign asset tracker
+
+References are under `docs/koneru/`. Triangles for existing things are counted or closely estimated from the game; for missing things they are budgets. No paid service was used for anything here, and none is planned.
+
+Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools/village/paint.py`. **Code** is geometry built by the level. **GLB** is one of the twelve supplied prototypes.
+
+## People
+
+| Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Vinay | characters/vinay-p | all | Yes | Sculpted from the sheet | 12,500 + 6,000 hair | hero.webp | 24 bones, full set | all levels | Hair new. **Face, hands, clothing still to do** |
+| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, walk, carry | bystanders | Done, first version. Bending and lowering missing |
+| Suri | npcs/lakshmi…, new/portraits | 1 2 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look | bystanders | Done, first version. Rope work missing |
+| Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | one sheet | stand, look | all levels | Done, first version. Pointing and calling missing |
+| Bystanders (6) | as above | 1 2 3 15 | Yes | Lighter shape, other colours | 2,600 each | shared | sit, breathe, look | all village levels | Done, first version |
+| Raghava | characters/raghava | 11 | Photograph only | Sculpt | 7,000 | one sheet | sit, knock | 1 | Missing |
+| Nerali | characters/nerali | 5 to 15 | Puppet and reflection | Sculpt, water skin | 9,000 | one sheet | full set, wet hair | all later levels | Missing |
+| Aadhirai, Kandan | characters/… | 7 9 10 | Puppet (Aadhirai) | Sculpt or puppet | 7,000 | one each | memory scenes | 7 9 10 | Missing |
+| Nitya, Mahesh | npcs/lakshmi… | 11 | No | Sculpt, one view | 2,600 | one each | stand | 11 | Missing |
+| Dev, Varadan, Veyaran, Gilt King | antagonists/… | 4 10 11 12 | Puppet (king) | Sculpt | 7,000 | one each | per level |  | Missing |
+| Ila, Maran, Senan, gate attendant | npcs/ila… | 10 | No | Lighter shape | 2,600 | one each | stand | 10 | Missing |
+
+## Velaneri
+
+| Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Ground, road, yard, fields | new/home | 1 2 3 15 | Yes | Code + painted mix | 9,600 | shared earth |  | 4 | Done, first version |
+| Dry channel | new/home, new/kit | 1 2 15 | Yes | Built stone by stone. GLB channel used for scale | 30,000 | shared stone |  | 4 7 14 | Done, first version |
+| Houses (10) | new/home, new/kit | 1 2 3 15 | Yes | Code: plinth, limewash, dado, tiled roof | about 2,500 each | tile, wash + normals | door | 10 (other finish) | Done, first version. Doors open by fade only |
+| Tea stall | new/home, new/kit | 1 2 15 | Yes | Code | 4,500 | shared |  |  | Done, first version |
+| Well | new/home, new/kit, GLB | 1 2 15 | Yes | GLB, new plaster and frame colours | 1,404 + platform | wash | bucket node ready |  | Done, first version. Rope wheel detail to do |
+| Neem | new/home | 1 2 3 15 | Yes | Trunk and limbs in code, painted leaf cards | 14,000 | leaf sheet | wind | 4 | Done, first version |
+| Palms, bougainvillea, grass, stubble | new/home | 1 2 15 | Yes | Painted cards | 9,000 | leaf sheet | wind | 4 | Done, first version |
+| Distant trees, hedges | new/home | 1 2 4 15 | Yes | Painted cards that turn to the viewer | 1,300 | tree sheet |  | 4 8 | Done, first version |
+| Granite hills | new/home | 1 2 4 15 | Yes | Code | 8,000 | shared noise |  | 4 8 | Done, first version |
+| Bus | new/home, new/kit | 1 | Yes | Code | 8,000 | colour only | wheels, dust |  | Done, first version |
+| Water pots, milk cans | new/kit, GLB | 1 6 14 15 | Yes | GLB pot, colour variants. Pale seam on hers | 600 each | colour only | carried | all pot scenes | Done, first version |
+| Raghava’s room | new/desk | 1 3 | Yes | Code + GLB journal | 14,000 | shared | lamp flicker | 3 | Done, first version. Night version for Level 3 |
+| Power poles and wires | new/home | 1 2 15 | Yes | Code | 900 |  |  |  | Done, first version |
+| Loading picture | new/home | 1 | Yes | Painting at 1280 px, 192 KB |  | one | slow drift |  | Done |
+
+## Supplied GLB prototypes not used yet
+
+| Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Sluice | GLB, mechanisms | 2 6 8 13 14 | Prototype | GLB + finish + collider | 452 | shared stone | lift 0 to 0.57 m |  | Not used yet |
+| Elbow | GLB | 7 12 | Prototype | same | 696 |  | quarter turns |  | Not used yet |
+| Wheel | GLB | 8 11 13 | Prototype | same | 352 |  | turn |  | Not used yet |
+| Waystone | GLB | 4 7 9 | Prototype | same | 288 |  |  |  | Not used yet |
+| Mirror | GLB | 9 | Prototype | same | 372 | reflection | tilt |  | Not used yet |
+| Staff | GLB | 12 | Prototype | same | 768 |  | hand |  | Not used yet |
+| Sun seal | GLB | 5 12 13 | Prototype | same | 608 |  |  |  | Not used yet |
+| Raft | GLB | 6 | Prototype | same | 248 |  | floats |  | Not used yet |
+
+## Places and props by level
+
+| Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Fields, second channel branch, three cuts | new/kit, bible 8 | 2 | No | Extend the village | 20,000 | shared |  |  | Missing |
+| Rope and knot | new/kit | 2 | No | Code | 500 |  | hauling | 8 | Missing |
+| Rubbing, survey map pieces | new/desk | 2 3 | No | Paint | 0 (interface) | one sheet | fit pieces | 11 | Missing |
+| Oil lamp, cloth, puppet frame | new/puppet | 3 | Lamp | Code | 2,000 |  | lamp light |  | Missing |
+| Puppet film | new/puppet, puppets/… | 3 | Yes | Canvas, already animated | 0 | puppets sheets | timed to the voice |  | Exists. Plays in `#court`. Scenes 3 to 6 want the new puppet sheet |
+| Upland path, forest, streambed | new/camp, new/jungle | 4 7 | No | Height field, painted trees | 120,000 | new forest sheet | wind | 7 | Missing |
+| Survey camp | new/camp | 4 | No | Code | 12,000 | cloth |  | 11 | Missing |
+| Stepwell court | locations/stepwell-court | 5 6 | Yes | Code, baked light | 274,000 in view | own | pillars, water | 6 | Done. Low quality needs trimming |
+| Lower cistern | new/under | 6 | No | Court stone kit | 90,000 | shared | water levels |  | Missing |
+| Bell landing | new/jungle | 7 | Bell | Court kit + forest | 100,000 | shared | bell |  | Missing |
+| Gorge, bridge, aqueduct | new/gorge | 8 | No | Height field + stone kit | 130,000 | shared | counterweight | 9 | Missing |
+| Mirror court, falls | new/echo | 9 | No | Stone kit | 110,000 | shared | mirrors, falls |  | Missing |
+| Potter’s street | new/town | 10 | No | Village house kit, ruined | 120,000 | shared |  | 11 | Missing |
+| The breach, dig | new/dig | 11 | No | Same street, changed | 110,000 | shared |  |  | Missing |
+| Guard chamber, headworks | new/engine, new/mechanisms | 12 13 | No | Stone kit + GLB machines | 120,000 | bronze | machines | 13 14 | Missing |
+| Dividing bowl | new/last | 14 | No | Stone kit | 60,000 | shared | outlets |  | Missing |
+| Restored village | new/return | 15 | Base exists | Water, greenery, people | as Level 1 + 15,000 | green mix | water |  | Missing |
+
+## Sound
+
+| Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
+| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
+| Footsteps, clay, wood, stone, water, birds |  | all | Yes | Public domain recordings + browser synthesis |  |  |  | all | Done |
+| Bus engine |  | 1 | Yes | Browser synthesis |  |  |  |  | Done, first version |
+| Village ambience: hens, voices, radio |  | 1 2 15 | No | Record or public domain |  |  |  |  | Missing |
+| Narration, Telugu and English |  | 3 | Yes | Your recordings. Untouched |  |  |  |  | Done |
+
+## The twelve GLB files
+
+All were loaded and measured in Three.js. They are in metres with y up, coloured by vertex, without textures or colliders. Pot, well and journal are in the game, repacked by `tools/village/props.mjs` into one 91 KB file, so no glTF loader ships. The channel model fits a straight 2 m run; the painted channel curves, so the village builds its own to the same section.

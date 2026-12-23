@@ -5,7 +5,7 @@ const KEY = classic ? 'koneru.save' : 'koneru.campaign';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 // timing, test and review pages must never touch a player's progress
-const testing = /^#(record|parts|rooms|intro|animations)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const testing = /^#(record|parts|rooms|intro|animations|measure)\b/.test(globalThis.location?.hash || ''), write = (k, v) => { if (testing) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 export const options = { get: () => read('koneru.options'), set: v => write('koneru.options', v) };
 
 // { v, mode, chapter: where he is, at: his position there, spots: his position in every chapter he has entered, <chapter id>: its progress }

@@ -31,7 +31,7 @@ export function makePerson(form, look = {}) {
   const mesh = new THREE.SkinnedMesh(g, skin(form, look)); mesh.add(bones.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(list)); mesh.castShadow = mesh.receiveShadow = true; const root = new THREE.Group(); root.add(mesh); root.scale.setScalar(look.scale || 1);
   const rest = Object.fromEntries(d.bones.map(([n, , x, y, z]) => [n, new THREE.Vector3(x, y, z)])), arm = s => Math.atan2(Math.abs(rest['fa' + s].x - rest['ua' + s].x), rest['ua' + s].y - rest['fa' + s].y) / R;
   const M = makeMotion(root, bones, rest, { arms: { L: arm('L') - 7, R: arm('R') - 7 }, ...look.style });
-  if (look.wear) { const q = new THREE.Mesh(look.wear === 'braid' ? braid() : bun(), MAT.plain), on = look.wear === 'braid' ? 'neck' : 'head'; q.position.copy(rest.head).sub(rest[on]); q.castShadow = true; bones[on].add(q); }
+  if (look.wear) { const q = new THREE.Mesh(look.wear === 'braid' ? braid() : bun(), MAT.plain), on = look.wear === 'braid' ? 'neck' : 'head'; q.position.copy(rest.head).sub(rest[on]); q.userData.airy = true; bones[on].add(q); }
   const P = { root, mesh, bones, rest, M, look: 0, nod: 0, face: 0, want: null, gaze: null, near: false,
     // put someone down somewhere, facing a way
     stand(x, y, z, a) { root.position.set(x, y, z); root.rotation.y = P.face = a; P.want = null; M.reset(); },
