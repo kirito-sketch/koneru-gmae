@@ -78,7 +78,7 @@ export default {
     const look = () => { if (!inside) return; room.look(E.R, E.scene); };
     function read() { talk.leaf(PAGE, () => { const s = me(), first = !s.note; s.note = true; if (first) { ui.newNote(); hero.tap(); soon(() => snd.knocks(true), .48); } ui.goal(); G.save(); soon(check, .1); }); }
     const once = (k, o) => () => { me().seen[k] = true; tell(o, 6); if (k === 'photo') ui.newNote(); G.save(); };
-    function finish() { const s = me(); film = 'well'; fT = 0; s.done = true; ui.goal(); G.save(); snd.memory(.05); }
+    function finish() { const s = me(); roll('well'); fT = 0; s.done = true; ui.goal(); G.save(); snd.memory(.05); }
 
     const npc = (p, r, t, f) => ({ get x() { return p.root.position.x; }, get z() { return p.root.position.z; }, get y() { return p.root.position.y + .35; }, r, t, f }), out = t => () => !inside && !busy && t();
     const things = [
@@ -99,9 +99,10 @@ export default {
     const trail = (n, s) => { const p = bus.g.position, h = bus.g.rotation.y; for (let i = 0; i < n; i++) { const k = -4.2 + Math.random() * 1.8, o = (Math.random() - .5) * 2.2; dust.puff(p.x + Math.sin(h) * k + Math.cos(h) * o, .25 + Math.random() * .3, p.z + Math.cos(h) * k - Math.sin(h) * o, s * (.8 + Math.random() * .7), 2.2 + Math.random() * 1.6, -Math.sin(h) * .5 + (Math.random() - .5), -Math.cos(h) * .5 + (Math.random() - .5), .5); } };
     let puffT = 0; function drive(dt) { // it only exists while it can be seen or heard
       if (!bus.g.visible) return; busAt += busV * dt; busTo(busAt); bus.roll(busV * dt); puffT -= dt; if (busV > 1.5 && puffT <= 0 && bus.g.position.z > -46) { puffT = .09; trail(1, 1.7); } motor.set(busV, Math.hypot(bus.g.position.x - E.cam.position.x, bus.g.position.z - E.cam.position.z)); if (busAt > (line.length - 4) * .5) { bus.g.visible = false; motor.stop(); } }
-    function arrive() { film = 'bus'; fT = 0; bus.g.visible = true; busAt = STOP - 15; busV = 13; hero.root.visible = false; P.set([-6.05, 0, 2.6], .3); drive(0); fade = 1; }
+    const roll = v => { film = v; G.body[v ? 'add' : 'remove']('film'); }; // while a scene plays, the interface steps back
+    function arrive() { roll('bus'); fT = 0; bus.g.visible = true; busAt = STOP - 15; busV = 13; hero.root.visible = false; P.set([-6.05, 0, 2.6], .3); drive(0); fade = 1; }
     function landed() { // the dust thins, and he is standing where the painting has him
-      film = null; const s = me(); hero.root.visible = true; if (!s.arrived) { s.arrived = true; P.set(START, FACE); } if (busAt < STOP + 12) { busAt = STOP + 14; busV = 6; } V.pit = OUT.pit; V.dist = OUT.dist; V.behind(); V.free = true; G.save(); ui.goal(); }
+      roll(null); const s = me(); hero.root.visible = true; if (!s.arrived) { s.arrived = true; P.set(START, FACE); tell(SAY.start, 4.6); } if (busAt < STOP + 12) { busAt = STOP + 14; busV = 6; } V.pit = OUT.pit; V.dist = OUT.dist; V.behind(); V.free = true; G.save(); ui.goal(); }
     const shots = { door: [[-4.7, 1.25, 4.6], -1.18, .05, 9.2], mark: [[0, 1.67, 7], 0, .035, 7.2], well: [[WELL[0] - .1, 1.0, WELL[1]], -.35, .74, 4.3] };
 
     return {
@@ -109,7 +110,7 @@ export default {
       folk: { lakshmi, suri, kavya, women, sit, keeper }, pots, bus, room, get inside() { return inside; }, get filming() { return !!film; }, get fade() { return fade; },
       settle() { }, thin(low) { A.neem.forEach(m => { m.count = Math.round(m.instanceMatrix.count * (low ? .55 : 1)); }); A.grass.visible = !low; A.stubble.count = Math.round(A.stubble.instanceMatrix.count * (low ? .45 : 1)); A.trees[1].visible = !low; sit[1].p.root.visible = women[1].root.visible = !low; },
       showAll() { const k = room.g.visible; room.g.visible = true; bus.g.visible = true; kavya.root.visible = true; dust.puff(0, 1, 3, 1, .1); return () => { room.g.visible = k; bus.g.visible = false; kavya.root.visible = me().called; }; },
-      reset() { due.length = 0; inside = P.pos.x > 100; film = null; fade = 1; stood = 0; busy = false; said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; },
+      reset() { due.length = 0; inside = P.pos.x > 100; roll(null); fade = 1; stood = 0; busy = false; said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; },
       restore() { const at = state.at; inside = !!at && at[0] > 100; room.g.visible = inside; if (inside) look(); layPots(); placeFolk(); if (ready() && !inside) { wait(); calledAt = T() + 1.5; } },
       resume(first) { if (inside) { V.home(); } if (me().arrived) return false; arrive(); return true; }, welcome(first) { if (first) return; },
       goal() { const s = me(), g = s.done ? 'done' : s.called ? 'well' : s.step === 1 ? 'carry' : s.step === 2 ? 'lift' : inside && !s.note ? 'desk' : s.step >= 3 ? (s.note ? 'out' : 'door') : s.note ? 'pot' : 'both'; return { title: 'Homecoming', text: w(GOALS[g]), done: s.done }; },
@@ -119,8 +120,8 @@ export default {
       before(dt, paused) {
         if (film === 'bus' && !paused) { const was = fT; fT += dt; if (fT < 1.7) { busAt = STOP - 15 * (1 - smooth(-1.7, 1.7, fT)) * 2 * .5; const u = fT / 1.7; busAt = STOP - 15 * (1 - u) ** 2; busV = 2 * 15 * (1 - u) / 1.7; if (was === 0) busTo(busAt); } else if (fT < 2.7) busV = 0; else busV = Math.min(9, busV + dt * 2.4);
           if (was < 1.5 && fT >= 1.5) { snd.thud(); trail(9, 2.0); } if (was < 1.75 && fT >= 1.75) { hero.root.visible = true; P.set([-6.15, 0, 1.9], .2); } if (fT > 1.75 && fT < 3) { const v = 1.35 * smooth(1.75, 2.1, fT); P.pos.x += Math.sin(.12) * v * dt; P.pos.z += Math.cos(.12) * v * dt; P.face = .12; }
-          if (was < 3 && fT >= 3) { busAt = STOP + 13; busV = 5.5; P.set(START, FACE); trail(22, 2.6); for (let i = 0; i < 12; i++) dust.puff(-3 + Math.random() * 2.4, .5 + Math.random() * .8, 4 - Math.random() * 7, 2.6, 2.6, .2, -.5, .5); tell(SAY.start, 4.6); } if (fT > 4.6) landed(); }
-        if (film === 'well' && !paused) { fT += dt; if (fT > 2.8) { film = null; $level(); } }
+          if (was < 3 && fT >= 3) { busAt = STOP + 13; busV = 5.5; P.set(START, FACE); trail(22, 2.6); for (let i = 0; i < 12; i++) dust.puff(-3 + Math.random() * 2.4, .5 + Math.random() * .8, 4 - Math.random() * 7, 2.6, 2.6, .2, -.5, .5); } if (fT > 4.6) landed(); }
+        if (film === 'well' && !paused) { fT += dt; if (fT > 2.8) { roll(null); $level(); } }
       },
       step(dt, t) {
         for (let i = due.length - 1; i >= 0; i--) if (t >= due[i][0]) { const [, f] = due.splice(i, 1)[0]; f(); }
@@ -133,7 +134,7 @@ export default {
         eye.x = P.pos.x; eye.y = P.pos.y; eye.z = P.pos.z; if (inside) return; const near = (p, r) => Math.hypot(p.root.position.x - E.cam.position.x, p.root.position.z - E.cam.position.z) < r;
         for (const p of folk) if (p.root.visible && near(p, 30)) p.step(dt, floorAt(p), Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z) < 7 ? eye : null); for (const p of women) if (near(p, 18)) p.step(dt, floorAt(p), Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z) < 3 ? eye : null); if (near(keeper, 18)) keeper.step(dt, () => .3, near(keeper, 8) ? eye : null); for (const q of sit) if (near(q.p, 18)) q.breathe(t + q.i * 2, Math.sin(t * .23 + q.i * 2.1) * 22);
       },
-      leave() { motor.stop(); phys.dispose(); room.dispose(); hero.carry(0, true); hero.root.visible = true; for (const f of [lk, sr, kv]) f.map.dispose(); P.cap = 0; E.PU.blur.value = 1; },
+      leave() { roll(null); motor.stop(); phys.dispose(); room.dispose(); hero.carry(0, true); hero.root.visible = true; for (const f of [lk, sr, kv]) f.map.dispose(); P.cap = 0; E.PU.blur.value = 1; },
       // for tests and the review pages
       jump: { door: () => { P.set([DOOR.x - .9, .3, DOOR.z], Math.PI / 2); }, through, drop, help, read, lift, way, LONG, get step() { return me().step; } },
     };
