@@ -31,11 +31,12 @@ export function makeEngine(G) {
     draw() { const C = G.V.C; shade.step(C.x, C.y, C.z); post.draw(); },
 
     // Everything a chapter can ever show is prepared behind the loading screen, never in the middle of a scene.
-    async prepare(ch, breathe, bar) {
-      const hid = []; scene.traverse(o => { if (!o.visible && !o.userData.whole) { hid.push(o); o.visible = true; } });
-      cam.layers.enableAll(); await R.compileAsync(scene, cam).catch(() => { }); cam.layers.set(0);
-      const C = G.V.C, keep = { ...C }, undo = ch.showAll?.(), culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); E.draw(); await breathe(); culled.forEach(o => o.frustumCulled = true);
-      for (const v of ch.looks) { ['x', 'y', 'z', 'yaw', 'pit', 'd'].forEach((k, i) => C[k] = v[i]); G.V.place(); E.draw(); bar(.94 + .01 * C.d / 16); await breathe(); }
+    // only: the part that is new, when a level starts in a place that is already standing
+    async prepare(ch, breathe, bar, only) {
+      const hid = []; (only || scene).traverse(o => { if (!o.visible && !o.userData.whole) { hid.push(o); o.visible = true; } });
+      cam.layers.enableAll(); await R.compileAsync(only || scene, cam, scene).catch(() => { }); cam.layers.set(0); G.mark('compiled');
+      const C = G.V.C, keep = { ...C }, undo = ch.showAll?.(), culled = []; (only || scene).traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); E.draw(); await breathe(); culled.forEach(o => o.frustumCulled = true);
+      if (!only) for (const v of ch.looks) { ['x', 'y', 'z', 'yaw', 'pit', 'd'].forEach((k, i) => C[k] = v[i]); G.V.place(); E.draw(); bar(.94 + .01 * C.d / 16); await breathe(); }
       undo?.(); hid.forEach(o => o.visible = false); Object.assign(C, keep);
     },
     // Time a few real frames and lower the resolution until they fit. Each place has its own cost.

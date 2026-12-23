@@ -7,12 +7,16 @@ export function makeUI(G) {
   const { $, body, opt, snd } = G; let panel = null, from = null, toast;
   const ui = {
     get panel() { return panel; },
-    open(id) { if (panel) $(panel).classList.remove('on'); else from = document.activeElement; panel = id; $(id).classList.add('on'); body.add('paused'); if (id === 'journal') { ui.journal(); $('bag').classList.remove('new'); } const f = $(id).querySelector('.item,.key'); f?.focus({ preventScroll: true }); },
+    open(id) { if (panel) $(panel).classList.remove('on'); else from = document.activeElement; panel = id; $(id).classList.add('on'); body.add('paused'); if (id === 'journal') { ui.journal(); $('bag').classList.remove('new'); } if (id === 'pause') ui.ways(); const f = $(id).querySelector('.item,.key'); f?.focus({ preventScroll: true }); },
     shut() { if (!panel) return; $(panel).classList.remove('on'); panel = null; body.remove('paused'); from?.focus?.({ preventScroll: true }); if (G.playing) $('view').focus({ preventScroll: true }); },
     say(t, s = 5) { const e = $('say'); e.firstChild.textContent = t; e.className = t ? 'on' : ''; clearTimeout(toast); toast = setTimeout(() => e.className = '', s * 1000); },
     quiet() { clearTimeout(toast); $('say').className = ''; },
     goal() { const { text, done, title } = G.chapter.goal(); $('goalName').textContent = title || 'Restore the Waters'; $('task').textContent = text; $('tick').className = done ? 'ok' : ''; },
-    options() { $('oS').textContent = opt.sound ? 'On' : 'Off'; $('oV').textContent = opt.voice; $('oG').textContent = opt.gfx; $('oM').textContent = opt.motion; options.set(opt); },
+    // what the pause menu can offer here: the next level once this one is finished, and a fresh start where a level has one
+    ways() { const n = G.playing && G.chapter.goal().done && G.following?.(), b = $('pNext'); b.hidden = !n; if (n) b.textContent = 'Continue to ' + n.name; $('pAfresh').hidden = !G.chapter.afresh; },
+    // a level is over. The way on is only shown when there is one
+    finish(name, text) { const n = G.following(), b = $('lvNext'); $('lvName').textContent = name; $('lvText').textContent = text; b.hidden = !n; if (n) b.textContent = 'Continue to ' + n.name; ui.open('level'); },
+    options() { $('oS').textContent = opt.sound ? 'On' : 'Off'; $('oV').textContent = opt.voice; $('oG').textContent = opt.gfx; $('oM').textContent = opt.motion; $('oC').textContent = opt.captions; options.set(opt); },
     pick(d) { const s = panel ? $(panel) : $('menu'), l = [...s.querySelectorAll('.item:not([hidden])')]; if (!l.length) return; const i = l.indexOf(document.activeElement); l[(i + d + l.length) % l.length].focus(); snd.tick(); },
     // grandfather's page first, then whatever this chapter has shown him
     journal() {

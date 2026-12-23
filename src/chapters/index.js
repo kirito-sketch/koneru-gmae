@@ -15,19 +15,36 @@ const court = {
   finished: c => c.named,
 };
 
-const V = 'assets/village/', village = {
-  id: 'village', name: 'Velaneri', load: () => import('./village.js'),
-  files: { tile: [V + 'tile.webp', { srgb: true, repeat: true }], tile_n: [V + 'tile_n.webp', { repeat: true }], wash: [V + 'wash.webp', { repeat: true }], wash_n: [V + 'wash_n.webp', { repeat: true }], leaves: [V + 'leaves.webp', { srgb: true }], trees: [V + 'trees.webp', { srgb: true }] },
+// Levels that share a `place` stand on one stage (village/stage.js). Going from one to the next keeps the place and swaps the events.
+//   files: what the place needs. extra: what only this level needs. card: level, name, one line. beside: is he already standing where it begins?
+//   ready: may it be offered yet? Registering a level after the last one here is enough for the game to offer it.
+const V = 'assets/village/', num = v => Number.isFinite(v) ? v : 0, map = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, talks = o => { const out = {}; for (const k in map(o)) { const s = o[k]; if (s && typeof s === 'object') out[k] = { at: typeof s.at === 'string' ? s.at : null, asked: Array.isArray(s.asked) ? s.asked.filter(q => typeof q === 'string') : [], over: !!s.over }; } return out; }, flags = o => { const out = {}; for (const k in map(o)) if (o[k]) out[k] = true; return out; };
+export const VELANERI = { tile: [V + 'tile.webp', { srgb: true, repeat: true }], tile_n: [V + 'tile_n.webp', { repeat: true }], wash: [V + 'wash.webp', { repeat: true }], wash_n: [V + 'wash_n.webp', { repeat: true }], leaves: [V + 'leaves.webp', { srgb: true }], trees: [V + 'trees.webp', { srgb: true }] };
+const village = {
+  id: 'village', name: 'Homecoming', place: 'velaneri', load: n => import(n ? './village.js?again=' + n : './village.js'), files: VELANERI,
   // step: 0 has not met her, 1 carrying, 2 set the pot down on the way, 3 it stands by the last door. walked: how far along the lane she has got
   fresh: () => ({ opened: false, arrived: false, step: 0, pot: null, walked: 0, note: false, called: false, done: false, seen: {}, said: {} }),
   clean(c) {
-    const n = v => Number.isFinite(v) ? v : 0, map = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, pot = Array.isArray(c.pot) && c.pot.length === 3 && c.pot.every(Number.isFinite) ? [...c.pot] : null;
-    const o = { opened: !!c.opened, arrived: !!c.arrived, step: Math.min(3, Math.max(0, n(c.step) | 0)), pot, walked: Math.max(0, n(c.walked)), note: !!c.note, called: !!c.called, done: !!c.done, seen: {}, said: {} };
-    for (const k in map(c.seen)) if (c.seen[k]) o.seen[k] = true; for (const k in map(c.said)) { const s = c.said[k]; if (s && typeof s === 'object') o.said[k] = { at: typeof s.at === 'string' ? s.at : null, asked: Array.isArray(s.asked) ? s.asked.filter(q => typeof q === 'string') : [], over: !!s.over }; }
+    const pot = Array.isArray(c.pot) && c.pot.length === 3 && c.pot.every(Number.isFinite) ? [...c.pot] : null;
+    const o = { opened: !!c.opened, arrived: !!c.arrived, step: Math.min(3, Math.max(0, num(c.step) | 0)), pot, walked: Math.max(0, num(c.walked)), note: !!c.note, called: !!c.called, done: !!c.done, seen: flags(c.seen), said: talks(c.said) };
     if (o.step === 2 && !o.pot) o.step = 1; if (o.done) { o.step = 3; o.note = o.called = true; } return o;
   },
   status: c => c.done ? 'Finished.' : c.arrived ? 'Not finished.' : 'Not started.', finished: c => c.done,
-  card: ['Level 1', 'Homecoming', 'The last bus of the day, and a village waiting beside a dry well.'], picture: V + 'load.webp',
+  card: ['Level 1', 'Homecoming', 'The last bus in, and a village waiting beside a dry well.'], picture: V + 'load.webp',
+};
+const well = {
+  id: 'well', name: 'The Last Well', place: 'velaneri', load: n => import(n ? './well.js?again=' + n : './well.js'), files: VELANERI,
+  // pulls: arm's lengths of rope hauled so far (4 is all of it). cup: 0 none, 1 in his hand, 2 standing on the tray. board: 0 lying by the porch, 1 in his hands, 2 in the field slot.
+  // gate: the lane gate is up. ran: the cup of water went the right way. lip: the old feeder has been noticed. walked: how far up the feeder Kavya has gone. feederRubbing: what Level 3 needs
+  fresh: () => ({ opened: false, pulls: 0, cuts: false, matched: false, cup: 0, board: 0, gate: false, pours: 0, ran: false, lip: false, walked: 0, cleared: false, feederRubbing: false, done: false, seen: {}, said: {} }),
+  clean(c) {
+    const int = (v, hi) => Math.min(hi, Math.max(0, num(v) | 0)), o = { opened: !!c.opened, pulls: int(c.pulls, 4), cuts: !!c.cuts, matched: !!c.matched, cup: int(c.cup, 2), board: int(c.board, 2), gate: !!c.gate, pours: int(c.pours, 9999), ran: !!c.ran, lip: !!c.lip, walked: Math.max(0, num(c.walked)), cleared: !!c.cleared, feederRubbing: !!c.feederRubbing, done: !!c.done, seen: flags(c.seen), said: talks(c.said) };
+    // later steps cannot be true without the earlier ones, whatever a damaged save says
+    if (o.done) o.feederRubbing = true; if (o.feederRubbing) o.cleared = true; if (o.cleared) o.lip = true; if (o.lip) o.ran = true; if (o.ran) { o.matched = o.gate = true; o.board = 2; } if (o.matched) o.cuts = true; if (o.cuts) o.pulls = 4; if (!o.matched) o.cup = 0; return o;
+  },
+  ready: s => s.village.done, beside: ([x, , z]) => Math.hypot(x - 3.95, z - .55) < 4.4,
+  status: c => c.done ? 'Finished.' : c.opened ? 'Not finished.' : 'Not started.', finished: c => c.done,
+  card: ['Level 2', 'The Last Well', 'Velaneri • Fields'], picture: V + 'load.webp',
 };
 
 // A bare yard for testing chapter changes. It only exists when the address ends in #rooms, and it is not part of the story.
@@ -35,5 +52,5 @@ const yard = { id: 'yard', name: 'Test yard', test: true, load: () => import('./
 
 // The first prototype, the Stepwell Court on its own, stays playable at #court with the save it always had.
 export const classic = /^#(court|rooms|record|parts)\b/.test(globalThis.location?.hash || '') || !!globalThis.__classic || !!globalThis.__rooms;
-export const CHAPTERS = [...(classic ? [court] : [village]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
+export const CHAPTERS = [...(classic ? [court] : [village, well]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
 export const chapter = id => CHAPTERS.find(c => c.id === id) || CHAPTERS[0];

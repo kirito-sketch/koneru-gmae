@@ -26,9 +26,10 @@ async function loadLight([amount, from, about]) {
 }
 
 // Returns [jobs, files]. files.apply() switches the light on, files.dispose() gives everything back.
-export function own(def) {
+// near: he is already in the place this level shares, so only the level's own extra files are needed
+export function own(def, near = false) {
   const got = {}, textures = [];
-  const jobs = Object.entries(def.files).map(([k, f]) => k === 'light' ? loadLight(f).then(l => got.light = l).catch(() => { }) : k === 'seen' ? loadSeen(f).then(s => got.seen = s) : loadTexture(...f).then(t => { got[k] = t; textures.push(t); }));
+  const jobs = Object.entries(near ? def.extra || {} : { ...def.files, ...def.extra }).map(([k, f]) => k === 'light' ? loadLight(f).then(l => got.light = l).catch(() => { }) : k === 'seen' ? loadSeen(f).then(s => got.seen = s) : loadTexture(...f).then(t => { got[k] = t; textures.push(t); }));
   got.apply = () => { const l = got.light; if (!l) return; U.uGA.value = l.a; U.uGD.value = l.d; U.uG0.value.set(...l.min); U.uG1.value.set(...l.max); U.uGOn.value = 1; };
   got.dispose = () => { textures.forEach(t => t.dispose()); if (got.light) { U.uGA.value = U.uGD.value = blank; got.light.a.dispose(); got.light.d.dispose(); } };
   return [jobs, got];

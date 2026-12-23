@@ -27,6 +27,13 @@ export const EDGE = [[-13.2, -26], [-7.6, -13], [-6.6, -6], [-5.9, 1], [-5.1, 8]
 export const LEDGE = [17.0, 33.95];                                                 // the ring by the last door where the pot is set down. Level 15 needs this exact place
 export const START = [-2.35, 0, 7.05], FACE = Math.PI + .02, IN = [200, 0, 0];           // IN: the inside of Raghava's house stands far off to the side
 
+// The stone fork by the well, where water used to be shared out. Three small channels meet in a round tray:
+//   field: towards the fields, broken off in the weeds. lane: to the channel that serves the houses. feeder: older and better cut, uphill, half buried until Level 2
+export const FORK = [1.75, -2.95], TRAY = .50, SLOT = { field: [-.85, -.53], lane: [-.77, .64], feeder: [.93, -.37] };
+export const ARMS = { field: [[1.32, -3.22], [.70, -3.60], [.0, -4.02], [-.55, -4.40]], lane: [[1.36, -2.63], [.62, -2.10], [-.16, -1.52], [-.98, -1.0]], feeder: [[2.22, -3.13], [3.0, -3.46], [3.9, -4.15], [5.0, -5.35], [6.7, -6.5], [9.0, -6.9], [11.0, -6.45]] };
+export const MARKER = [11.45, -6.3], BOARD = [2.62, -3.42];                         // the marker stone where the feeder leaves the village, and the spare board
+export const dug = { feeder: false };                                             // whether the old feeder stands clear of the dust
+
 const seg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz))); return [Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t), t]; };
 export const off = (line, x, z) => { let m = 1e9; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i]; if (m < 1e8 && Math.abs(z - (a[1] + b[1]) / 2) - Math.abs(b[1] - a[1]) / 2 > m) continue; m = Math.min(m, seg([x, z], a, b)[0]); } return m; };
 // a smooth line through the points, one place every `step` metres: [x, z, direction]
@@ -35,4 +42,6 @@ export const RILL_LINE = walk(RILL, .5).map(p => [p[0], p[1]]);
 const inside = (x, z) => { let c = false; for (let i = 0, j = EDGE.length - 1; i < EDGE.length; j = i++) { const [a, b] = EDGE[i], [d, e] = EDGE[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 export const outside = (x, z) => x < 100 && !inside(x, z);
 // the ground: level, with the kerbs and the dry bed of the rill
-export function terrain(x, z) { if (x > 100) return 0; if (z > 38.2 || z < -70) return 0; const d = off(RILL_LINE, x, z); if (d > CURB) return 0; for (const [a, b, l] of SLABS) if (Math.hypot(x - a, z - b) < l / 2 + .12) return CURB_H; return d < BED ? BED_Y : CURB_H; }
+const CH = .17, KB = .36, small = Object.entries(ARMS).map(([k, l]) => ({ k, l, x0: Math.min(...l.map(p => p[0])) - KB, x1: Math.max(...l.map(p => p[0])) + KB, z0: Math.min(...l.map(p => p[1])) - KB, z1: Math.max(...l.map(p => p[1])) + KB }));
+function little(x, z) { for (const a of small) if (x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && (a.k !== 'feeder' || dug.feeder)) { const d = off(a.l, x, z); if (d < CH) return .03; if (d < KB) return .13; } return 0; }
+export function terrain(x, z) { if (x > 100) return 0; if (z > 38.2 || z < -70) return 0; const d = off(RILL_LINE, x, z); if (d > CURB) return z < -.6 && z > -7.4 ? little(x, z) : 0; for (const [a, b, l] of SLABS) if (Math.hypot(x - a, z - b) < l / 2 + .12) return CURB_H; return d < BED ? BED_Y : CURB_H; }

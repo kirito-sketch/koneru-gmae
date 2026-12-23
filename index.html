@@ -48,6 +48,7 @@
 
 <section class="panel" id="options" role="dialog" aria-label="Options"><h2>Options</h2><hr>
   <button class="item two" data-do="sound"><span>Sound</span><span id="oS">On</span></button>
+  <button class="item two" data-do="caps"><span>Sound Captions</span><span id="oC">On</span></button>
   <button class="item two" data-do="voice"><span>Narration</span><span id="oV">English</span></button>
   <button class="item two" data-do="gfx"><span>Graphics</span><span id="oG">High</span></button>
   <button class="item two" data-do="motion"><span>Camera Motion</span><span id="oM">Full</span></button><hr>
@@ -60,13 +61,19 @@
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="pause" role="dialog" aria-label="Paused"><h2>Paused</h2><hr>
-  <button class="item" data-do="resume">Resume</button><button class="item" data-do="options">Options</button><button class="item" data-do="title">Return to Title</button><hr>
+  <button class="item" data-do="resume">Resume</button><button class="item" id="pNext" data-do="onward" hidden></button><button class="item" id="pAfresh" data-do="afresh" hidden>Start This Level Again</button><button class="item" data-do="options">Options</button><button class="item" data-do="title">Return to Title</button><hr>
   <p class="keys"><kbd>W A S D</kbd> or click to walk<br><kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>E</kbd> use <kbd>I</kbd> journal<br>Click the water to throw a stone</p></section>
 
 <section class="panel" id="journal" role="dialog" aria-label="Journal"><h2>Journal</h2><hr><div id="notes"></div><hr><div class="foot"><span id="count"></span><button class="key" data-do="back"><kbd>Esc</kbd>Close</button></div></section>
 <section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
 
 <section class="panel" id="level" role="dialog" aria-label="Level finished"><h2 id="lvName"></h2><hr><p id="lvText"></p><hr><button class="item" id="lvNext" data-do="onward" hidden>Continue</button><button class="item" data-do="resume">Keep Exploring</button><button class="item" data-do="title">Return to Title</button></section>
+
+<section class="panel" id="lost" role="dialog" aria-label="Could not load"><h2>The Way Is Closed</h2><hr><p id="lostText"></p><hr><button class="item" data-do="retry">Try Again</button><button class="item" data-do="resume">Stay Here</button><button class="item" data-do="title">Return to Title</button></section>
+<div id="hop" role="status"><b></b><strong></strong><span></span></div>
+<div id="match" aria-hidden="true"><i></i></div>
+<div id="cap" role="status"></div>
+<section id="rub" role="dialog" aria-label="Taking a rubbing"><p id="rubSay" role="status"></p><canvas id="rubArt" width="540" height="360" aria-label="Paper held over the stone"></canvas><div><button class="key" data-do="leave"><kbd>Esc</kbd>Put it away</button><button class="key" id="rubGo" data-do="rub"><kbd>E</kbd><span>Rub</span></button></div></section>
 
 <section id="talk" role="dialog" aria-label="Conversation"><img id="tkFace" alt=""><div id="tkBody"><h2 id="tkName"></h2><p id="tkLine" role="status"></p><div id="tkPick"></div></div><div id="tkFoot"><button class="key" id="tkLeave" data-do="leave"><kbd>Esc</kbd>Walk away</button><button class="key" id="tkNext" data-do="more"><kbd>Enter</kbd>Continue</button></div></section>
 <div id="quest" class="hud"><i></i><h2 id="goalName">Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
