@@ -18,14 +18,14 @@ Status words: **reuse** as it is, **adapt** something we have, **make** somethin
 
 | Part | In | Forest | Sembaneri |
 | --- | --- | --- | --- |
-| Block walls, posts, floors, stairs | `place.js` | Broken walls, landings | Street, houses, gate room |
-| Carved column | `place.js` | The grove, standing and fallen | Gate room |
-| Arch niche and guardian | `place.js` | Half buried | Gate |
-| Turning pillar logic and stone feedback | `main.js`, `place.js` | Channel elbows | Channel blocks |
-| Sluice gate and lever | `place.js` | None | Lower gate, bypass |
-| Banyan roots, vines, leaves | `place.js` | A new arrangement of the same roots | Reeds and hanging roots |
+| Block walls, posts, floors, stairs | `masonry.js` | Broken walls, landings | Street, houses, gate room |
+| Carved column | `masonry.js` | The grove, standing and fallen | Gate room |
+| Arch niche and guardian | `masonry.js` | Half buried | Gate |
+| Turning pillar logic and stone feedback | `chapters/court.js` | Channel elbows | Channel blocks |
+| Sluice gate and lever | `chapters/court/place.js` | None | Lower gate, bypass |
+| Banyan roots, vines, leaves | `chapters/court/place.js` | A new arrangement of the same roots | Reeds and hanging roots |
 | Water, falls, ripples | `water.js` | Narrow channels | Street that floods in three stages |
-| Memory glow | `place.js` | Kandan's hand | Gate attendant, final echo |
+| Memory glow | `chapters/court/place.js` | Kandan's hand | Gate attendant, final echo |
 | Pots, crates, bells | `physics.js` | Bell frame | Stacks of pots |
 
 ## Reference sheets
