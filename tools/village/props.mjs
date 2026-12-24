@@ -1,0 +1,9 @@
+// Packs the campaign's GLB prototypes that the village uses into one small file, so the game needs no glTF loader.
+//   node props.mjs <folder with node_modules>
+import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url';
+const lib = f => import(pathToFileURL(path.join(process.argv[2], 'node_modules/three', f)).href), THREE = await lib('build/three.module.js'), { GLTFLoader } = await lib('examples/jsm/loaders/GLTFLoader.js'); globalThis.self = globalThis;
+const here = path.dirname(fileURLToPath(import.meta.url)), src = path.join(here, '../../docs/koneru/glb/'), out = {}, b64 = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
+for (const f of ['pot', 'well', 'journal']) { const b = fs.readFileSync(src + f + '.glb'), g = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), ''); g.scene.updateMatrixWorld(true);
+  g.scene.traverse(m => { if (!m.isMesh) return; const q = m.geometry, P = q.attributes.position, N = q.attributes.normal, C = q.attributes.color, n = P.count, p = new Int16Array(n * 3), o = new Int8Array(n * 3), c = new Uint8Array(n * 3), k = new THREE.Color(); for (let i = 0; i < n; i++) { p.set([P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 10000)), i * 3); o.set([N.getX(i), N.getY(i), N.getZ(i)].map(v => Math.round(v * 127)), i * 3); c.set([C.getX(i), C.getY(i), C.getZ(i)].map(v => Math.round(Math.min(1, v) * 255)), i * 3); }
+    const at = m.getWorldPosition(new THREE.Vector3()); out[f + (m.name === 'Body' ? '' : m.name)] = { n, at: at.toArray().map(v => +v.toFixed(4)), p: b64(p), o: b64(o), c: b64(c), i: b64(Uint16Array.from(q.index.array)) }; }); }
+fs.writeFileSync(path.join(here, '../../assets/village/props.json'), JSON.stringify(out)); console.log(Object.keys(out), fs.statSync(path.join(here, '../../assets/village/props.json')).size);

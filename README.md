@@ -58,7 +58,11 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 **Playable today** · Explore the Stepwell Court, watch the narrated shadow play, find three optional manuscripts and solve the pillar puzzle. Stay to explore after the river returns.
 
-**Campaign 2.0** · The proposed adventure begins in Velaneri. Vinay carries water to the last house, learns the legend of a forgotten river and follows a dry channel into the forest. The court becomes Level 5 of 15. The new village and later locations still need building.
+**Level 1 prototype** · The game now opens in Velaneri: the bus leaves, Lakshmi Amma has two pots, and grandfather's door is blue. See the [campaign plan](docs/CAMPAIGN_DEVELOPMENT_PLAN.md). The Stepwell Court is on the title screen and at `#court`.
+
+**Campaign 2.1** · Vinay carries an empty pot to the last house in Velaneri. In Level 3, Lakshmi Amma tells how a king crossed the world in search of water, only to find the spring above his own village. The split rock in her story guides Vinay to the court in Level 5. The campaign spans 15 planned levels. Levels 1 to 3 can be played as one journey: [Level 2](docs/LEVEL_02_THE_LAST_WELL.md), [Level 3](docs/LEVEL_03_A_STORY_NOBODY_REMEMBERS.md).
+
+[English narration](docs/koneru/audio/KONERU-The-Last-House.mp3) · [Script](docs/koneru/audio/Script.txt) · [Puppet storyboard](docs/CINEMATIC_STORYBOARD.md) · [2.1 update ZIP](docs/koneru/KONERU-English-Story-2.1.zip)
 
 [Read the illustrated game bible](docs/KONERU-Game-Bible.pdf) · [Browse the art and models](docs/koneru/) · [Development handoff](docs/koneru/CLAUDE-HANDOFF.md)
 
@@ -73,9 +77,9 @@ The puppet performance draws on the leather shadow theatre of Andhra, *tholu bom
 
 | Material | Contents |
 | --- | --- |
-| [Illustrated bible](docs/KONERU-Game-Bible.pdf) · [Text edition](docs/koneru/CAMPAIGN.md) | 40 pages covering the five acts, characters and puzzle solutions |
+| [Illustrated bible](docs/KONERU-Game-Bible.pdf) · [Text edition](docs/koneru/CAMPAIGN.md) | 41 pages covering the five acts, characters and puzzle solutions |
 | [Levels](docs/koneru/data/levels.json) · [Dialogue](docs/koneru/data/lines.json) | 15 level briefs across six environment groups |
-| [New paintings](docs/koneru/new/) · [Original art](docs/koneru/reference/) | 36 visual references with [page numbers and checksums](docs/koneru/manifest.json) |
+| [New paintings](docs/koneru/new/) · [Original art](docs/koneru/reference/) | 37 visual references with [page numbers and checksums](docs/koneru/manifest.json) |
 | [3D previews](docs/koneru/props-preview.png) · [GLB files](docs/koneru/glb/) | 12 prototype props with [usage notes](docs/koneru/PROPS.md) and [source files](docs/koneru/source/) |
 
 The running game uses [assets/](assets/). Design references and new prototype models live in documentation until integrated. Validate the campaign pack with `python3 docs/koneru/verify.py`.
@@ -95,6 +99,8 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Start-up and moving between chapters | [main.js](src/main.js) · [files.js](src/files.js) |
 | Renderer, quality and clean-up | [engine.js](src/engine.js) |
 | The list of chapters | [chapters/index.js](src/chapters/index.js) |
+| Level 1, the village | [village.js](src/chapters/village.js) · [village/](src/chapters/village/) |
+| People and conversations | [people.js](src/people.js) · [talk.js](src/talk.js) |
 | Current court puzzle, building, ending and light | [court.js](src/chapters/court.js) · [court/](src/chapters/court/) |
 | Vinay: control, model, movement | [player.js](src/player.js) · [hero.js](src/hero.js) · [hero-mesh.js](src/hero-mesh.js) · [vinay/](src/vinay/) |
 | Controls and camera | [input.js](src/input.js) · [camera.js](src/camera.js) |
@@ -111,7 +117,7 @@ The court is built in JavaScript, stone by stone. Bounced sunlight is calculated
 | Sound and music | [sound.js](src/sound.js) · [foley.js](src/foley.js) |
 | Frame timing and effect costs | [bench.js](src/bench.js) |
 
-How the animation works is in the [animation system](docs/ANIMATION_SYSTEM.md) and [character rigs](docs/CHARACTER_RIG.md). How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
+How the animation works is in the [animation system](docs/ANIMATION_SYSTEM.md) and [character rigs](docs/CHARACTER_RIG.md). Villagers and dialogue are in [people and dialogue](docs/NPC_AND_DIALOGUE_ARCHITECTURE.md). How to add a chapter is in the [architecture notes](docs/TECHNICAL_ARCHITECTURE.md#adding-a-chapter).
 
 </details>
 
@@ -126,6 +132,10 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
 | `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
+| `#legend` | Watch The Last House, the English puppet performance of Level 3, beat by beat or as the game plays it. |
+| `#court` | Open the first prototype, the Stepwell Court on its own, with its own save. |
+| `#measure` | Levels 1, 2 and 3 play themselves for about four minutes, then show what it cost on this device. Works on phones. |
+| `#measure-load` | Show where the time went between opening the address and being ready. Open it twice to compare a first and a second visit. |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
 | `#rooms` | Add a bare test yard to the Chapters list, to test moving between places. Progress is not saved. |

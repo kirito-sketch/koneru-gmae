@@ -17,8 +17,11 @@ export function makeEngine(G) {
   const rip = makeRipples(R), shade = makeShadows(R, scene), post = makePost(R, scene, cam);
   const px = new Uint8Array(4), sync = () => { const gl = R.getContext(); R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
 
+  // where the sun stands; every place has its own hour
+  const sunAt = (x = .60, y = .60, z = .32) => { U.uSun.value.set(x, y, z).normalize(); sun.position.copy(U.uSun.value).multiplyScalar(60); };
+
   const E = {
-    R, scene, cam, sun, rip, shade, post, PU: post.P, W: 0, H: 0, q: 1, auto: 1, shafts: 1, bad: 0,
+    sunAt, R, scene, cam, sun, rip, shade, post, PU: post.P, W: 0, H: 0, q: 1, auto: 1, shafts: 1, bad: 0,
     size() {
       const W = E.W = innerWidth, H = E.H = innerHeight, gfx = GFX[G.opt.gfx], q = E.q = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(gfx[0] / (W * H))) * E.auto;
       cam.aspect = W / H; cam.updateProjectionMatrix(); post.size(Math.max(2, Math.round(W * q)), Math.max(2, Math.round(H * q)));
@@ -28,11 +31,12 @@ export function makeEngine(G) {
     draw() { const C = G.V.C; shade.step(C.x, C.y, C.z); post.draw(); },
 
     // Everything a chapter can ever show is prepared behind the loading screen, never in the middle of a scene.
-    async prepare(ch, breathe, bar) {
-      const hid = []; scene.traverse(o => { if (!o.visible && !o.userData.whole) { hid.push(o); o.visible = true; } });
-      cam.layers.enableAll(); await R.compileAsync(scene, cam).catch(() => { }); cam.layers.set(0);
-      const C = G.V.C, keep = { ...C }, undo = ch.showAll?.(), culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); E.draw(); await breathe(); culled.forEach(o => o.frustumCulled = true);
-      for (const v of ch.looks) { ['x', 'y', 'z', 'yaw', 'pit', 'd'].forEach((k, i) => C[k] = v[i]); G.V.place(); E.draw(); bar(.94 + .01 * C.d / 16); await breathe(); }
+    // only: the part that is new, when a level starts in a place that is already standing
+    async prepare(ch, breathe, bar, only) {
+      const hid = []; (only || scene).traverse(o => { if (!o.visible && !o.userData.whole) { hid.push(o); o.visible = true; } });
+      cam.layers.enableAll(); await R.compileAsync(only || scene, cam, scene).catch(() => { }); cam.layers.set(0); G.mark('compiled');
+      const C = G.V.C, keep = { ...C }, undo = ch.showAll?.(), culled = []; (only || scene).traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); E.draw(); await breathe(); culled.forEach(o => o.frustumCulled = true);
+      if (!only) for (const v of ch.looks) { ['x', 'y', 'z', 'yaw', 'pit', 'd'].forEach((k, i) => C[k] = v[i]); G.V.place(); E.draw(); bar(.94 + .01 * C.d / 16); await breathe(); }
       undo?.(); hid.forEach(o => o.visible = false); Object.assign(C, keep);
     },
     // Time a few real frames and lower the resolution until they fit. Each place has its own cost.
@@ -53,7 +57,7 @@ const MAPS = ['map', 'bumpMap', 'emissiveMap', 'alphaMap', 'normalMap'];
 export function discard(root, keep) {
   const shared = new Set(Object.values(M));
   root.traverse(o => {
-    o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose();
+    o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); // people keep their bones in a small picture
     for (const m of [o.material].flat()) { if (!m || shared.has(m)) continue; for (const k of MAPS) if (m[k] && !keep.has(m[k])) m[k].dispose(); m.dispose(); }
   });
   root.removeFromParent();

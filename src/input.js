@@ -9,6 +9,7 @@ export function makeInput(G) {
     const tag = e.target.closest?.('button'); if (/Arrow|Space/.test(e.code) && !(tag && e.code === 'Space')) e.preventDefault(); if (!ready()) return;
     if (opening.telling) { if (e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); opening.end(); } return; }
     if (opening.reading) { if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); opening.arrive(); } return; }
+    if (G.talk?.on) { G.talk.key(e); return; }
     if (film() && !ui.panel) { if (/Enter|Escape|Space|KeyE/.test(e.code) && !e.repeat) { e.preventDefault(); G.chapter.next(); } return; }
     if (ui.panel || !G.playing) { if (e.code === 'ArrowDown' || e.code === 'KeyS') ui.pick(1); if (e.code === 'ArrowUp' || e.code === 'KeyW') ui.pick(-1); if ((e.code === 'Escape' || (e.code === 'KeyI' && ui.panel === 'journal')) && ui.panel) ui.shut(); return; }
     if (tag && e.code === 'Enter') return; key[e.code] = true; if (e.repeat) return;
@@ -27,7 +28,7 @@ export function makeInput(G) {
   });
   const up = e => {
     const had = ptr.delete(e.pointerId); pinch = 0; if (!had || e.type !== 'pointerup' || moved >= 8 || ui.panel || !ready()) return;
-    if (film()) { G.chapter.next(); return; } if (G.playing && (!V.cut || V.free)) { V.clearCut(); go(e); }
+    if (G.talk?.on) { G.talk.next(); return; } if (film()) { G.chapter.next(); return; } if (G.playing && (!V.cut || V.free)) { V.clearCut(); go(e); }
   };
   view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up); view.addEventListener('wheel', e => { e.preventDefault(); V.zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
 

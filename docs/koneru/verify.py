@@ -38,11 +38,22 @@ def main():
             count = sum(scene["accessors"][p["indices"]]["count"] for mesh in scene["meshes"] for p in mesh["primitives"])
             check(count == item["triangles"] * 3, name)
     art = load("manifest.json")
-    check(len(art) == 36 and len({x["path"] for x in art}) == 36, "art count")
-    check(sum(x["path"].startswith("new/") for x in art) == 16, "new art count")
+    check(len(art) == 37 and len({x["path"] for x in art}) == 37, "art count")
+    check(sum(x["path"].startswith("new/") for x in art) == 17, "new art count")
     for img in art:
         check(indexed[img["path"]]["sha256"] == img["sha256"], img["path"])
-        check(all(1 <= p <= 40 for p in img["pages"]), img["path"])
+        check(all(1 <= p <= 41 for p in img["pages"]), img["path"])
+    track = load("data/scene-cues.json")
+    scenes = track["scenes"]
+    check(track["level"] == "L03" and track["language"] == "en", "story language and level")
+    check(len(scenes) == 10 and scenes[0]["start"] == 0 and scenes[-1]["end"] == track["seconds"], "story duration")
+    check(all(a["end"] == b["start"] for a, b in zip(scenes, scenes[1:])), "scene continuity")
+    for kind in ("audio", "captions"):
+        check((ROOT / "data" / track[kind]).resolve().relative_to(ROOT).as_posix() in indexed, kind)
+    captions = (ROOT / "data" / track["captions"]).read_text(encoding="utf-8").strip().split("\n\n")
+    check(captions[0] == "WEBVTT" and len(captions) == 31, "30 English captions")
+    words = " ".join(" ".join(c.splitlines()[2:]) for c in captions[1:])
+    check(words.split() == (ROOT / "audio/Script.txt").read_text(encoding="utf-8").split(), "caption transcript")
     levels = load("data/levels.json")
     ids = ["L%02d" % i for i in range(1, 16)]
     check([x["id"] for x in levels] == ids, "level IDs")
@@ -56,7 +67,7 @@ def main():
     for key, prop in props.items():
         entry = indexed["glb/" + key + ".glb"]
         check(all(entry[k] == v for k, v in prop.items()), key)
-    print(f"OK • {len(files)} files • 36 illustrations • 12 GLBs • 15 levels • 6 environments")
+    print(f"OK • {len(files)} files • 37 illustrations • 12 GLBs • 15 levels • 6 environments")
 
 
 if __name__ == "__main__":

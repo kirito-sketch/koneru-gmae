@@ -45,7 +45,7 @@ function noiseTexture(N = 256) {
 
 // One set of uniforms, shared by every material, so the whole world changes light together.
 export const U = {
-  uTime: { value: 0 }, uNoise: { value: noiseTexture() },
+  uTime: { value: 0 }, uDusk: { value: 0 }, uNoise: { value: noiseTexture() },
   uSun: { value: new THREE.Vector3(.5, .2, -.8).normalize() }, uSunCol: { value: new THREE.Color() },
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
   uFogD: { value: .0031 }, uWY: { value: -6 }, uFlow: { value: 0 }, uFl: { value: new THREE.Vector4() }, uFront: { value: -9 }, uSpread: { value: 0 }, uLife: { value: 0 }, uName: { value: new THREE.Vector3() }, uGiT: { value: new THREE.Color(1, 1, 1) }, uFeet: { value: new THREE.Vector3(0, -99, 0) },
@@ -152,7 +152,7 @@ export function patch(m, o = {}) {
         ${o.wood ? '' : `
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.06,.95,.86),smoothstep(.5,.85,n1.a)*.5);
         float streak=texture2D(uNoise,vec2((vWP.x+vWP.z)*.21,vWP.y*.018)).a; diffuseColor.rgb*=1.-smoothstep(.52,.8,streak)*.30*(1.-bl.y);
-        float moss=smoothstep(.60,.90,wn.y*.17+n1.g*.46+n2.a*.36+(.55-ht)*.26); vec3 mc=texture2D(uGrassA,(vWP.xz+vWP.y)*.9).rgb; mc*=mc; mc*=mix(vec3(1.9,1.45,.85),vec3(1.7,1.9,1.0),alive(vWP)); diffuseColor.rgb=mix(diffuseColor.rgb,mc,moss*.70);`}
+        float moss=${o.bare ? '0.*' : ''}smoothstep(.60,.90,wn.y*.17+n1.g*.46+n2.a*.36+(.55-ht)*.26); vec3 mc=texture2D(uGrassA,(vWP.xz+vWP.y)*.9).rgb; mc*=mc; mc*=mix(vec3(1.9,1.45,.85),vec3(1.7,1.9,1.0),alive(vWP)); diffuseColor.rgb=mix(diffuseColor.rgb,mc,moss*.70);`}
         ${WET}`);
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float nk=(1.-smoothstep(14.,60.,length(vViewPosition)))*${o.wood ? '.8' : '.95'}; vec3 q=normalize(wn+tn.xyz*nk); normal=normalize((viewMatrix*vec4(q,0.)).xyz); }`);
@@ -169,11 +169,12 @@ export function patch(m, o = {}) {
     }
     if (o.leaf) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n { float lf=alive(vWP), gl=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(mix(diffuseColor.rgb,gl*vec3(1.72,1.22,.58),uDry),diffuseColor.rgb,lf); }').replace('void main() {', 'uniform float uDry;\nvoid main() {');
     if (o.leaf) f = f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal*=faceDirection;');
+    if (o.nbody) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.nbody);
     if (o.fbody) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.fbody);
     f = f.replace('#include <fog_fragment>', HAZE);
     s.vertexShader = v; s.fragmentShader = f;
   };
-  const key = JSON.stringify([m.type, o.stone, o.ground, o.wood, o.wind, o.leaf, o.thru, o.vbody, o.fbody, o.vhead]);
+  const key = JSON.stringify([m.type, o.bare, o.stone, o.ground, o.wood, o.wind, o.leaf, o.thru, o.vbody, o.fbody, o.vhead, o.fhead, o.nbody]);
   m.customProgramCacheKey = () => key;
   return m;
 }
@@ -240,10 +241,10 @@ export function canvasTex(w, h, draw) {
 const TL = new THREE.TextureLoader();
 export const base = new URL('../', import.meta.url).href;
 export const pixels = async (url) => { const b = await (await fetch(base + url)).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data }; };
-export async function loadTexture(url, { srgb = false, repeat = false } = {}) {
-  const t = await TL.loadAsync(base + url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+export async function loadTexture(url, { srgb = false, repeat = false, flip = true } = {}) {
+  const t = await TL.loadAsync(base + url); t.flipY = flip; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 
 // Between chapters every shared input goes back to neutral, so nothing of one place shows up in the next.
-const NEUTRAL = Object.fromEntries(['uFogD', 'uWY', 'uFlow', 'uFl', 'uFront', 'uSpread', 'uLife', 'uName', 'uGiT', 'uTank', 'uTankY', 'uLifeAt', 'uG0', 'uG1', 'uGOn', 'uLamp', 'uLampC'].map(k => { const c = v => Array.isArray(v) ? v.map(c) : v?.clone ? v.clone() : v; return [k, c(U[k].value)]; }));
+const NEUTRAL = Object.fromEntries(['uDusk', 'uFogD', 'uWY', 'uFlow', 'uFl', 'uFront', 'uSpread', 'uLife', 'uName', 'uGiT', 'uTank', 'uTankY', 'uLifeAt', 'uG0', 'uG1', 'uGOn', 'uLamp', 'uLampC'].map(k => { const c = v => Array.isArray(v) ? v.map(c) : v?.clone ? v.clone() : v; return [k, c(U[k].value)]; }));
 export function neutral() { for (const k in NEUTRAL) { const n = NEUTRAL[k], v = U[k].value; if (Array.isArray(n)) n.forEach((q, i) => v[i].copy(q)); else if (n?.isVector2 || n?.isVector3 || n?.isVector4 || n?.isColor) v.copy(n); else U[k].value = n; } }

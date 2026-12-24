@@ -1,6 +1,38 @@
-# Puppet storyboard
+# The Last House · Level 3
 
-> **Campaign 2.0** moves this performance to Lakshmi’s courtyard in L03. The current build still plays it at startup. The [supplemental painting](koneru/new/puppet.png) supplies the two villagers, middle-aged king and rear view of the river. Cropping, joint reconstruction, rigging and animation remain. Keep both existing recordings.
+Lakshmi Amma tells this story by lamplight after Vinay aligns the rubbing and survey. New Journey opens on the bus in Velaneri. Use [the English track](koneru/audio/KONERU-The-Last-House.mp3), [captions](koneru/audio/KONERU-The-Last-House.vtt) and [scene data](koneru/data/scene-cues.json). Show the buried water rising through the fracture. Save the name for the Level 5 inscription.
+
+![The child with an empty pot, the sage, the king at prayer and the banyan above the spring](koneru/new/legend.png)
+
+| Seconds | Beat | Performance |
+| --- | --- | --- |
+| 0.0–14.3 | The empty pot | The child tips it. Nothing falls. The boy king comes down to her height. |
+| 14.3–22.6 | The journey | Sand gives way to mountain folds and then a sail. The pot stays at the frame edge. |
+| 22.6–35.4 | The sage | The sage turns his staff towards home. The tree grows from a split in the hill. |
+| 35.4–42.8 | The prayer | The king kneels. Hold his hands still through “Even the very last one.” |
+| 42.8–54.2 | The aquifer | Show water rising through a buried crack. The rock opens. A goddess rises at 49.1. |
+| 54.2–67.1 | The bargain | She traces steps. He lifts the child’s pot and carries it home himself. |
+| 67.1–74.7 | A hundred years | Aadhirai strikes. Steps unfold. A pot passes from hand to hand as the king ages. |
+| 74.7–83.4 | The betrayal | A brass sun hides the letters. Turn the stream towards the palace gardens. |
+| 83.4–89.6 | The departure | She turns. The spring recedes. Hold the bare steps until the last question. |
+| 89.6–96.8 | The last house | Dissolve from the child’s pot to the pot at Lakshmi’s door. Return to the lamp. |
+
+**State: plays at the lamp in [Level 3](LEVEL_03_A_STORY_NOBODY_REMEMBERS.md#from-the-lamp-to-the-theatre-and-back).** To look at it by itself, open the game with `#legend`. The page can jump to each beat, scrub, slow down, switch captions, sound and Reduced Motion, and run the tale exactly as the level calls it. How to call it: [Level 2 notes](LEVEL_02_THE_LAST_WELL.md#playing-the-last-house). It is not connected to any level yet, and the game never fetches any of it at the start.
+
+| Decision | Why |
+| --- | --- |
+| The boy king climbs down and then kneels | The painted kneeling king puts their eyes at one height |
+| The steps she asks for are drawn by water leaping from her pot | Her front arm and the pot are one painted piece, so she draws with what she holds |
+| The pot stands at the left edge through sand, mountains and sea | It is the reason for the journey |
+| The king changes on the same throne: boy, prime, old | The crown and the sun on his chest stay, so he is recognised |
+| Three wavy lines stand for her name on the arch | A sign, never letters. The brass sun covers it |
+| An upright phone gets its own framing | It follows whoever matters instead of shrinking the stage |
+
+Use the audio clock. Keep captions, pause, replay, skip and a silent fallback. Leave the split rock clue on the map even if the performance is skipped. The new sheet needs cutting, painted overlaps and jointed poses. See the [implementation brief](koneru/CLAUDE-HANDOFF.md).
+
+## Archive · standalone court only
+
+The earlier six-scene performance below belongs to `#court`. Retain its recordings and timings for that mode only.
 
 Times are seconds in the English recording. The recordings are unchanged. Nerali's name is never shown or said. She is "a river".
 

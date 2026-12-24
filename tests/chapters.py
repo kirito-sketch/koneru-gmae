@@ -60,7 +60,7 @@ def failed_download():
     for where in ('playing', 'title'):
         g = Game(D, save(at=HALL), rooms=True); g.js('koneru.play();N(60)'); g.blocked.add('yard.js')
         if where == 'title': title(g)
-        g.js('koneru.travel("yard").then(()=>N(4))'); ok(f'stays in the court ({where})', g.js('koneru.G.chapter.id') == 'court' and g.js('koneru.state.chapter') == 'court' and near(g.pos(), HALL), g.pos()); ok(f'and says so ({where})', 'could not be reached' in g.js('document.getElementById("say").textContent') and g.js('getComputedStyle(document.getElementById("say")).visibility!=="hidden"')); ok(f'screen returns ({where})', g.js('document.body.classList.contains("play")') == (where == 'playing') and g.js('document.body.classList.contains("loaded")')); g.close()
+        g.js('koneru.travel("yard").then(()=>N(4))'); ok(f'stays in the court ({where})', g.js('koneru.G.chapter.id') == 'court' and g.js('koneru.state.chapter') == 'court' and near(g.pos(), HALL), g.pos()); ok(f'and says so ({where})', 'could not be reached' in g.js('lostText.textContent') and g.js('koneru.G.ui.panel') == 'lost'); ok(f'screen returns ({where})', g.js('document.body.classList.contains("play")') == (where == 'playing') and g.js('document.body.classList.contains("loaded")')); g.close()
 @test
 def old_and_broken_saves():
     v1 = dict(mem=True, verse=False, set=False, done=False, turn=[2, 3, 1], pages=[0, 2], seek=True, p=[-3, 0, 2])

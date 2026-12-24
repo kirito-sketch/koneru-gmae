@@ -10,13 +10,15 @@
 <link rel="preload" as="image" href="assets/logo.webp">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
+<!-- startup: written by tools/startup.py. Asks for everything the campaign needs at once, instead of one file leading to the next --><script>if (!window.__nolist && !/^#(court|intro|animations|legend)/.test(location.hash)) for (const [rel, as, list] of [['modulepreload', '', '*cannon-es@0.20.0/dist/cannon-es.js *three@0.180.0/build/three.core.js *three@0.180.0/build/three.module.js *three@0.180.0/examples/jsm/postprocessing/Pass.js *three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js *three@0.180.0/examples/jsm/shaders/CopyShader.js *three@0.180.0/examples/jsm/shaders/LuminosityHighPassShader.js *three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js src/air.js src/camera.js src/chapters/index.js src/chapters/village.js src/chapters/village/fork.js src/chapters/village/life.js src/chapters/village/mark.js src/chapters/village/mood.js src/chapters/village/place.js src/chapters/village/plan.js src/chapters/village/sound.js src/chapters/village/stage.js src/chapters/village/things.js src/chapters/village/words.js src/engine.js src/files.js src/foley.js src/hair.js src/hero.js src/input.js src/kit.js src/people.js src/physics.js src/player.js src/post.js src/save.js src/seen.js src/shadow.js src/sound.js src/talk.js src/text.js src/theatre/timeline.js src/ui.js src/vinay/body.js src/vinay/gaits.js src/vinay/motion.js src/vinay/solve.js src/voice.js src/water.js src/world.js'], ['preload', 'fetch', 'assets/village/kavya.json assets/village/kavya_far.json assets/village/kavya_head.json assets/village/lakshmi.json assets/village/lakshmi_far.json assets/village/props.json assets/village/suri.json assets/village/suri_far.json assets/vinay.json'], ['preload', 'image', 'assets/bark.jpg assets/bark_n.jpg assets/carvings.webp assets/carvings_h.webp assets/earth.jpg assets/earth_n.jpg assets/grass.jpg assets/grass_n.jpg assets/plants.webp assets/stone.jpg assets/stone_n.jpg assets/village/kavya_head.webp assets/village/kavya_skin.webp assets/village/lakshmi_skin.webp assets/village/leaves.webp assets/village/raghava.webp assets/village/suri_skin.webp assets/village/tile.webp assets/village/tile_n.webp assets/village/trees.webp assets/village/wash.webp assets/village/wash_n.webp assets/vinay.webp assets/wood.jpg assets/wood_n.jpg']]) for (const u of list.split(' ')) { const l = document.createElement('link'); l.rel = rel; if (as) { l.as = as; l.crossOrigin = 'anonymous'; } l.href = u.replace('*', 'https://cdn.jsdelivr.net/npm/'); document.head.append(l); }</script><!-- /startup -->
 </head>
 <body>
-<canvas id="view" tabindex="-1" aria-label="A sunlit temple court with pools, a banyan tree and three carved pillars"></canvas>
+<canvas id="view" tabindex="-1" aria-label="The game world"></canvas>
 
-<section id="loading" aria-label="Loading">
+<section id="loading" aria-label="Loading"><div id="lpic"></div>
   <div class="logo"><img src="assets/logo.webp" alt="Koneru, కోనేరు"></div>
   <div class="track"><i></i><i id="lbar"></i></div>
+  <div id="lcard" hidden><b></b><strong></strong><span></span></div>
   <p id="ltext" role="status">Unpacking the satchel</p>
 </section>
 
@@ -26,6 +28,7 @@
     <button class="item" id="mAgain" data-do="again" hidden>Continue</button>
     <button class="item" id="mNew" data-do="new">New Journey</button>
     <button class="item" id="mChap" data-do="chapters" hidden>Chapters</button>
+    <button class="item" id="mCourt" data-do="classic" hidden>The Stepwell Court</button>
     <button class="item" data-do="options">Options</button>
     <button class="item" data-do="about">About</button>
   </nav>
@@ -46,10 +49,11 @@
 
 <section class="panel" id="options" role="dialog" aria-label="Options"><h2>Options</h2><hr>
   <button class="item two" data-do="sound"><span>Sound</span><span id="oS">On</span></button>
-  <button class="item two" data-do="voice"><span>Narration</span><span id="oV">English</span></button>
+  <button class="item two" data-do="caps"><span>Sound Captions</span><span id="oC">On</span></button>
+  <button class="item two" data-do="voice"><span>Voices</span><span id="oV">English</span></button>
   <button class="item two" data-do="gfx"><span>Graphics</span><span id="oG">High</span></button>
   <button class="item two" data-do="motion"><span>Camera Motion</span><span id="oM">Full</span></button><hr>
-  <p>Lower the graphics if the court runs slowly. It also adjusts by itself while you play.</p>
+  <p>Lower the graphics if the game runs slowly. It also adjusts by itself while you play.</p>
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="about" role="dialog" aria-label="About"><h2>About</h2><hr>
@@ -58,22 +62,31 @@
   <div class="foot"><button class="key" data-do="back"><kbd>Esc</kbd>Back</button></div></section>
 
 <section class="panel" id="pause" role="dialog" aria-label="Paused"><h2>Paused</h2><hr>
-  <button class="item" data-do="resume">Resume</button><button class="item" data-do="options">Options</button><button class="item" data-do="title">Return to Title</button><hr>
-  <p class="keys"><kbd>W A S D</kbd> or click to walk<br><kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>E</kbd> use <kbd>I</kbd> journal<br>Click the water to throw a stone</p></section>
+  <button class="item" data-do="resume">Resume</button><button class="item" id="pNext" data-do="onward" hidden></button><button class="item" id="pAfresh" data-do="afresh" hidden>Start This Level Again</button><button class="item" data-do="options">Options</button><button class="item" data-do="title">Return to Title</button><hr>
+  <p class="keys"><kbd>W A S D</kbd> or click to walk<br><kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>E</kbd> use <kbd>I</kbd> journal<span id="stoneTip"><br>Click the water to throw a stone</span></p></section>
 
 <section class="panel" id="journal" role="dialog" aria-label="Journal"><h2>Journal</h2><hr><div id="notes"></div><hr><div class="foot"><span id="count"></span><button class="key" data-do="back"><kbd>Esc</kbd>Close</button></div></section>
 <section class="panel" id="end" role="dialog" aria-label="The river is home"><h2>The River Is Home</h2><hr><p id="found"></p><hr><button class="item" data-do="resume">Keep Walking</button><button class="item" data-do="title">Return to Title</button></section>
 
-<div id="quest" class="hud"><i></i><h2>Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
+<section class="panel" id="level" role="dialog" aria-label="Level finished"><h2 id="lvName"></h2><hr><p id="lvText"></p><hr><button class="item" id="lvNext" data-do="onward" hidden>Continue</button><button class="item" data-do="resume">Keep Exploring</button><button class="item" data-do="title">Return to Title</button></section>
+
+<section class="panel" id="lost" role="dialog" aria-label="Could not load"><h2>The Way Is Closed</h2><hr><p id="lostText"></p><hr><button class="item" data-do="retry">Try Again</button><button class="item" data-do="resume">Stay Here</button><button class="item" data-do="title">Return to Title</button></section>
+<div id="hop" role="status"><b></b><strong></strong><span></span></div>
+<div id="match" aria-hidden="true"><i></i></div>
+<div id="cap" role="status"></div>
+<section id="rub" role="dialog" aria-label="Taking a rubbing"><p id="rubSay" role="status"></p><canvas id="rubArt" width="540" height="360" aria-label="Paper held over the stone"></canvas><div><button class="key" data-do="leave"><kbd>Esc</kbd>Put it away</button><button class="key" id="rubGo" data-do="rub"><kbd>E</kbd><span>Rub</span></button></div></section>
+
+<section id="talk" role="dialog" aria-label="Conversation"><img id="tkFace" alt=""><div id="tkBody"><h2 id="tkName"></h2><p id="tkLine" role="status"></p><div id="tkPick"></div></div><div id="tkFoot"><button class="key" id="tkLeave" data-do="leave"><kbd>Esc</kbd>Walk away</button><button class="key" id="tkNext" data-do="more"><kbd>Enter</kbd>Continue</button></div></section>
+<div id="quest" class="hud"><i></i><h2 id="goalName">Restore the Waters</h2><span id="tick"></span><p id="task"></p></div>
 <button id="pauseB" class="hud" aria-label="Pause"><i></i><i></i></button>
 <button id="bag" class="hud" aria-label="Open the journal"><img src="assets/journal.webp" alt=""><kbd>I</kbd></button>
 <div id="stick" class="hud"><div id="knob"></div></div>
 <button id="prompt"><kbd>E</kbd><span id="ptext"></span></button>
 <p id="say" role="status"><span></span></p>
 
-<section id="page" aria-label="Grandfather’s notebook"><img src="assets/notebook.webp" alt="A pencil drawing of three round stones in a dry court. Underneath, three crooked dots." decoding="async"><div id="ptxt" role="status"><p></p><p></p><p></p></div><button class="key" id="turn" data-do="turn"><kbd>Enter</kbd>Continue</button></section>
+<section id="page" aria-label="Grandfather’s notebook"><img src="assets/notebook.webp" fetchpriority="low" alt="A pencil drawing of three round stones in a dry court. Underneath, three crooked dots." decoding="async"><div id="ptxt" role="status"><p></p><p></p><p></p></div><button class="key" id="turn" data-do="turn"><kbd>Enter</kbd>Continue</button></section>
 <section id="beat" aria-label="The river returns"><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><p id="btext" role="status"></p><button class="key" data-do="beat"><kbd>Enter</kbd><span class="sk">Skip</span><span class="co">Continue</span></button></section>
 <section id="tale" aria-label="The story"><canvas id="puppets"></canvas><p id="line" role="status"></p><button class="key" id="skip" data-do="skip"><kbd>Enter</kbd>Skip</button></section>
-<script type="module">import({ '#intro': './src/review/intro.js', '#animations': './src/review/animations.js' }[location.hash] || './src/main.js'); addEventListener('hashchange', () => location.reload());</script>
+<script type="module">import({ '#intro': './src/review/intro.js', '#animations': './src/review/animations.js', '#legend': './src/review/legend.js' }[location.hash] || './src/main.js'); addEventListener('hashchange', () => location.reload());</script>
 </body>
 </html>

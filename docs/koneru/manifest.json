@@ -44,16 +44,16 @@
     "page": 2
   },
   {
-    "path": "reference/puppets/nerali-boy-king-aadhirai-elder-king.png",
-    "bytes": 2847270,
-    "sha256": "a30ba523c98fd37fa4f2098b5e6479ac73e16720d6930d5cd16275a24a33ef06",
-    "width": 1920,
-    "height": 819,
+    "path": "new/legend.png",
+    "bytes": 2395670,
+    "sha256": "e85a791a7240861813c3bf42953d3fa4fea89c987a81017649d4ae8c40a6799d",
+    "width": 2172,
+    "height": 724,
+    "kind": "new-art",
+    "description": "Girl, sage, praying king and the banyan above the spring",
     "pages": [
       3
     ],
-    "kind": "original-reference",
-    "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king",
     "page": 3
   },
   {
@@ -68,6 +68,19 @@
     "kind": "original-reference",
     "description": "Nerali’s reflection in the restored tank",
     "page": 4
+  },
+  {
+    "path": "reference/puppets/nerali-boy-king-aadhirai-elder-king.png",
+    "bytes": 2847270,
+    "sha256": "a30ba523c98fd37fa4f2098b5e6479ac73e16720d6930d5cd16275a24a33ef06",
+    "width": 1920,
+    "height": 819,
+    "pages": [
+      5
+    ],
+    "kind": "original-reference",
+    "description": "Opening puppets • Nerali, the boy king, Aadhirai and the elder king",
+    "page": 5
   },
   {
     "path": "new/puppet.png",

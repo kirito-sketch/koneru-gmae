@@ -7,12 +7,12 @@ import { loadSeen } from './seen.js';
 export const puppets = art => [['pup', 'assets/puppets.webp'], ['nerali', 'assets/puppets/nerali.webp'], ['boy', 'assets/puppets/boy.webp']].map(([k, f]) => new Promise((r, e) => { const i = art[k] = new Image(); i.onload = r; i.onerror = e; i.src = base + f; }));
 
 // surfaces, plants, carvings and puppets that every place can use
-export function shared(art) {
+export function shared(art, withPuppets = true) {
   const surfaces = [['uStoneA', 'stone'], ['uGrassA', 'grass'], ['uEarthA', 'earth'], ['uWoodA', 'wood'], ['uBarkA', 'bark']];
   return [
     ...surfaces.flatMap(([k, f]) => [loadTexture(`assets/${f}.jpg`, { repeat: true }).then(t => U[k].value = t), loadTexture(`assets/${f}_n.jpg`, { repeat: true }).then(t => U[k.slice(0, -1) + 'N'].value = t)]),
     loadTexture('assets/plants.webp', { srgb: true }).then(t => art.plants = t), loadTexture('assets/carvings.webp', { srgb: true }).then(t => art.carve = t), loadTexture('assets/carvings_h.webp').then(t => art.bump = t), pixels('assets/carvings_h.webp').then(p => Object.assign(art, p)),
-    ...puppets(art),
+    ...(withPuppets ? puppets(art) : []),
     document.fonts?.load('30px Macondo').catch(() => { }),
   ].filter(Boolean);
 }
@@ -26,9 +26,10 @@ async function loadLight([amount, from, about]) {
 }
 
 // Returns [jobs, files]. files.apply() switches the light on, files.dispose() gives everything back.
-export function own(def) {
+// near: he is already in the place this level shares, so only the level's own extra files are needed
+export function own(def, near = false) {
   const got = {}, textures = [];
-  const jobs = Object.entries(def.files).map(([k, f]) => k === 'light' ? loadLight(f).then(l => got.light = l).catch(() => { }) : k === 'seen' ? loadSeen(f).then(s => got.seen = s) : loadTexture(...f).then(t => { got[k] = t; textures.push(t); }));
+  const jobs = Object.entries(near ? def.extra || {} : { ...def.files, ...def.extra }).map(([k, f]) => k === 'light' ? loadLight(f).then(l => got.light = l).catch(() => { }) : k === 'seen' ? loadSeen(f).then(s => got.seen = s) : loadTexture(...f).then(t => { got[k] = t; textures.push(t); }));
   got.apply = () => { const l = got.light; if (!l) return; U.uGA.value = l.a; U.uGD.value = l.d; U.uG0.value.set(...l.min); U.uG1.value.set(...l.max); U.uGOn.value = 1; };
   got.dispose = () => { textures.forEach(t => t.dispose()); if (got.light) { U.uGA.value = U.uGD.value = blank; got.light.a.dispose(); got.light.d.dispose(); } };
   return [jobs, got];
