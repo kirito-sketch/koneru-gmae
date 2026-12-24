@@ -1,14 +1,16 @@
 // The rubbing: paper over the stone, charcoal over the paper. Drag across it, or press the key again and again. There is no way to do it badly.
-import { drawCuts } from '../village/mark.js';
+import { drawStone } from '../village/mark.js';
 import { say } from '../../talk.js';
-import { RUB } from './words.js';
+import { RUB, JOURNAL } from './words.js';
 const W = 540, H = 360, NX = 18, NY = 12;
-function picture() { // what the charcoal will show, painted once
+export function picture() { // what the charcoal will show, painted once. Level 3 lays this same paper over the survey
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647; x.fillStyle = '#e9ddc2'; x.fillRect(0, 0, W, H); for (let i = 0; i < 9500; i++) { x.fillStyle = `rgba(26,22,20,${.10 + r() * .22})`; const l = 5 + r() * 26; x.save(); x.translate(r() * W, r() * H); x.rotate(-.55 + r() * .12); x.fillRect(-l / 2, -1, l, 1 + r() * 2.6); x.restore(); } for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(233,221,194,${.1 + r() * .35})`; x.beginPath(); x.arc(r() * W, r() * H, r() * 2.6, 0, 7); x.fill(); }
-  drawCuts(x, W, H, 'paper', .95); return c;
+  x.translate(W / 2, H / 2); drawStone(x, W, 'paper', .95); return c;
 }
 // the finished rubbing as a picture, for the journal
 export function rubbing() { return picture().toDataURL('image/webp', .8); }
+// Level 2's pages in the journal. Later levels show them too
+export function wellNotes(add, w, s) { const n = (k, extra) => add(w(JOURNAL[k][0]), w(JOURNAL[k][1]), extra); if (s.cuts) n('cuts'); if (s.ran) n('fork'); if (s.feederRubbing) n('rubbing', d => { const i = new Image(); i.src = rubbing(); i.alt = 'A charcoal rubbing of three slanting cuts above a channel that forks'; i.className = 'sketch'; d.prepend(i); }); }
 export function openRub(G, done) {
   const { $, snd, opt, talk } = G, w = o => say(o, opt), cv = $('rubArt'), c = cv.getContext('2d'), art = picture(), mask = document.createElement('canvas'); mask.width = cv.width = W; mask.height = cv.height = H; const m = mask.getContext('2d'), cells = new Uint8Array(NX * NY); let last = null, auto = 0, over = false, hush = 0;
   const share = () => cells.reduce((a, b) => a + b, 0) / cells.length;

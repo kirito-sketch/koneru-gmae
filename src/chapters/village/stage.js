@@ -1,7 +1,7 @@
 // Velaneri as a stage. Levels 1 to 3 all happen here, so the place, the people and what the player can always do are built once,
 // and a level only brings its own events (../village.js, ../well.js). Going from one level to the next keeps everything that is standing.
 import * as THREE from 'three';
-import { U, clamp, lerp } from '../../kit.js';
+import { U, clamp, lerp, smooth } from '../../kit.js';
 import { makePhysics } from '../../physics.js';
 import { makeAir } from '../../air.js';
 import { loadPerson, makePerson, seat } from '../../people.js';
@@ -9,7 +9,7 @@ import { say } from '../../talk.js';
 import { trim } from '../../seen.js';
 import { buildVillage } from './place.js';
 import { makePots, makeRoom, makeCoil } from './things.js';
-import { daylight, indoors } from './mood.js';
+import { daylight, evening, indoors } from './mood.js';
 import { makeLife } from './life.js';
 import { START, FACE, LEDGE, terrain, outside } from './plan.js';
 import { NAMES, SAY, PAGE, JOURNAL } from './words.js';
@@ -35,17 +35,22 @@ export default {
     await tick('Lifting the pots'); const pots = makePots(root, A.model), coil = makeCoil(); suri.root.add(coil); let tie = 7; const room = await makeRoom(root, A.mat, A.model, world, G.art);
     const phys = makePhysics(root, E.rip, snd, world, { pots: [], ball: null, stones: [], crates: [], bells: [] }), air = makeAir(root, 20), life = makeLife(G, root, A); folk.concat(women).forEach(p => { p.disc = world.disc(p.root.position.x, p.root.position.z, .34); });
 
-    let trimmed = null, inside = false, fade = 1, film = null, fT = 0, level = null; const eye = { x: 0, y: 0, z: 0 }, due = [];
+    let trimmed = null, eve = -1, inside = false, fade = 1, film = null, fT = 0, level = null; const eye = { x: 0, y: 0, z: 0 }, due = [];
     const S = {
       G, root, world, A, lakshmi, suri, kavya, folk, women, keeper, sit, pots, coil, room, phys, air, life, w, tell, T, due, busy: false, stood: 0, OUT, ROOM,
-      get inside() { return inside; }, get fade() { return fade; }, set fade(v) { fade = v; }, get film() { return film; }, get fT() { return fT; }, set fT(v) { fT = v; },
+      get inside() { return inside; }, get eve() { return eve; }, set eve(v) { eve = v; }, watch: null, // watch: a place the queue and the tea stall are all looking at
+      get fade() { return fade; }, set fade(v) { fade = v; }, get film() { return film; }, get fT() { return fT; }, set fT(v) { fT = v; },
       // small delays run on the game's own clock, so they wait when the game waits and are forgotten on a new journey
       soon(f, s) { due.push([T() + s, f]); },
+      seat,
       roll(v) { film = v; fT = 0; G.body[v ? 'add' : 'remove']('film'); }, // while a scene plays, the interface steps back
       ground: p => (x, z) => { const g = world.groundAt(x, z, p.root.position.y + .25); return g < -90 ? p.root.position.y : g; },
       setDown(m, x, y, z, r = 0) { root.attach(m); m.position.set(x, y, z); m.rotation.set(0, r, 0); m.visible = true; },
-      at(p, x, y, z, a) { p.stand(x, y, z, a); p.root.visible = true; p.disc.x = x; p.disc.z = z; }, away(p) { p.root.visible = false; p.disc.x = -99; },
+      at(p, x, y, z, a) { p.stand(x, y, z, a); p.gone = false; p.root.visible = true; p.disc.x = x; p.disc.z = z; }, away(p) { p.gone = true; p.root.visible = false; if (p.disc) p.disc.x = -99; },
       facing: (p, to) => turn([p.root.position.x, p.root.position.z], to), near: (p, r) => Math.hypot(p.root.position.x - P.pos.x, p.root.position.z - P.pos.z) < r,
+
+      // the two in the queue and the regulars at the tea stall, where a morning finds them
+      queue() { women.forEach((p, i) => { p.stand(...[[3.0, 0, 3.42, 2.9], [3.74, 0, 3.40, -2.6]][i]); p.gone = false; p.root.visible = true; p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; }); for (const q of sit) { q.p.gone = false; q.p.root.visible = true; } if (coil.parent !== suri.root) { suri.root.add(coil); coil.scale.setScalar(1); } for (const p of folk) p.sits = null; if (G.E.thinned) { sit[1].p.root.visible = women[1].root.visible = false; } },
 
       // ---------- conversations ----------
       // a framing that keeps both of them in the picture, from whichever side has room
@@ -72,19 +77,20 @@ export default {
         else { const q = A.at.raghava(-1.8, 3.9); P.set([q[0], world.groundAt(q[0], q[1], .9), q[1]], -Math.PI / 2); V.home(); V.behind(true); V.yaw = V.C.yaw = .30; level.outdoors?.(); }
         V.free = true; S.look();
       },
-      look() { if (inside) room.look(E.R, E.scene); },
+      light(shafts) { eve < 0 ? daylight(E.sun, E.PU, shafts) : evening(E.sun, E.PU, eve, shafts); }, // eve: -1 is the plain day, 0 to 1 the evening of Level 3
+      look() { if (inside) { S.light(0); room.look(E.R, E.scene); } },
       read() { talk.leaf(PAGE, () => { const s = vil(), first = !s.note; s.note = true; if (first) { ui.newNote(); hero.tap(); S.soon(() => snd.knocks(true), .48); } ui.goal(); G.save(); level.noted?.(); }); },
 
       // things to use: a person, something outdoors, and what is always there
       npc: (p, r, t, f) => ({ get x() { return p.root.position.x; }, get z() { return p.root.position.z; }, get y() { return p.root.position.y + .35; }, r, t: S.out(t), f }), out: t => () => !inside && !S.busy && t(),
-      common(full) { // full: his hands are not free
+      common(full, not = []) { // full: his hands are not free. not: what this level answers in its own way
         const free = f => S.out(() => !full() && f()), once = (k, o) => () => { vil().seen[k] = true; tell(o, 6); if (k === 'photo') ui.newNote(); G.save(); }, see = k => !vil().seen[k];
         return [
-          { x: DOOR.x, y: 1.1, z: DOOR.z, r: 1.75, t: S.out(() => full() ? 'The blue door' : 'Open the blue door'), f: () => full() ? tell(SAY.stay, 4) : S.through(true) },
-          { x: st(0, 3)[0], y: .2, z: st(0, 3)[1], r: 1.5, t: free(() => see('tea') && 'Ask for tea'), f: once('tea', SAY.tea) },
-          { x: 3.38, y: .3, z: 3.42, r: 1.15, t: free(() => see('women') && 'Ask about the queue'), f: once('women', SAY.women) },
-          ...[['desk', .9, 1.5, () => !vil().note ? 'Open the notebook' : !see('photo') && 'Read the page again', S.read], ['photo', .9, 1.75, () => see('photo') && vil().note && 'Look at the photograph', once('photo', SAY.photo)], ['window', 1, 1.6, () => see('window') && vil().note && !see('photo') && 'Look out of the window', once('window', SAY.window)], ['boxes', .9, 1.5, () => see('boxes') && 'Read the labels', once('boxes', SAY.boxes)], ['door', 1, 1.2, () => 'Go outside', () => S.through(false)]].map(([k, y, r, t, f]) => ({ x: room[k][0], y, z: room[k][2], r: r + .35, t: () => inside && fade === 1 && !S.busy && t(), f })),
-        ];
+          { k: 'blue', x: DOOR.x, y: 1.1, z: DOOR.z, r: 1.75, t: S.out(() => full() ? 'The blue door' : 'Open the blue door'), f: () => full() ? tell(SAY.stay, 4) : S.through(true) },
+          { k: 'tea', x: st(0, 3)[0], y: .2, z: st(0, 3)[1], r: 1.5, t: free(() => see('tea') && 'Ask for tea'), f: once('tea', SAY.tea) },
+          { k: 'women', x: 3.38, y: .3, z: 3.42, r: 1.15, t: free(() => see('women') && 'Ask about the queue'), f: once('women', SAY.women) },
+          ...[['desk', .9, 1.5, () => !vil().note ? 'Open the notebook' : !see('photo') && 'Read the page again', S.read], ['photo', .9, 1.75, () => see('photo') && vil().note && 'Look at the photograph', once('photo', SAY.photo)], ['window', 1, 1.6, () => see('window') && vil().note && !see('photo') && 'Look out of the window', once('window', SAY.window)], ['boxes', .9, 1.5, () => see('boxes') && 'Read the labels', once('boxes', SAY.boxes)], ['door', 1, 1.2, () => 'Go outside', () => S.through(false)]].map(([k, y, r, t, f]) => ({ k, x: room[k][0], y, z: room[k][2], r: r + .35, t: () => inside && fade === 1 && !S.busy && t(), f })),
+        ].filter(o => !not.includes(o.k));
       },
       // both of Lakshmi Amma's pots once they are home. The one he carried stays exactly here until the last level fills it
       home() { S.setDown(pots.own[0], LEDGE[0], .06, LEDGE[1], .6); const q = A.at.last(1.9, 2.55); S.setDown(pots.own[1], q[0], 0, q[1], 1); },
@@ -100,22 +106,22 @@ export default {
       // ---------- each frame ----------
       step(dt, t) {
         for (let i = due.length - 1; i >= 0; i--) if (t >= due[i][0]) { const [, f] = due.splice(i, 1)[0]; f(); }
-        inside ? indoors(E.sun, E.PU, room, t) : daylight(E.sun, E.PU, E.shafts); if (!inside) air.step(t); life.step(dt, t);
+        inside ? indoors(E.sun, E.PU, room, t, Math.max(0, eve)) : S.light(E.shafts); air.flock.visible = eve < .55; if (!inside) air.step(t); life.step(dt, t);
         S.stood = P.speed < .15 && !P.air ? S.stood + dt : 0; eye.x = P.pos.x; eye.y = P.pos.y; eye.z = P.pos.z; if (inside) return;
         const seen = (p, r) => Math.hypot(p.root.position.x - E.cam.position.x, p.root.position.z - E.cam.position.z) < r, dist = p => Math.hypot(p.root.position.x - eye.x, p.root.position.z - eye.z);
-        for (const p of folk) { if (p.disc.x > -90) { p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; } if (p.root.visible && seen(p, 30)) p.step(dt, S.ground(p), dist(p) < 7 ? eye : null); } suri.M.under(coil, .01, .03); coil.rotation.set(.15, .2, 0); if (t > tie) { tie = t + 9; if (suri.M.carrying > .9 && !suri.M.working && !talk.on) suri.M.reach('tie'); } // he works at his knots
-        for (const p of women) if (seen(p, 18)) p.step(dt, S.ground(p), dist(p) < 3 ? eye : null); if (seen(keeper, 18)) keeper.step(dt, () => .3, seen(keeper, 8) ? eye : null); for (const q of sit) if (seen(q.p, 18)) q.breathe(t + q.i * 2, Math.sin(t * .23 + q.i * 2.1) * 22);
+        for (const p of folk) { if (p.disc.x > -90) { p.disc.x = p.root.position.x; p.disc.z = p.root.position.z; } if (p.root.visible && seen(p, 30)) if (p.sits) { const a = wrap(Math.atan2(eye.x - p.root.position.x, eye.z - p.root.position.z) - p.root.rotation.y) * 57.3; p.turned = (p.turned || 0) + ((dist(p) < 7 ? clamp(a, -48, 48) : 0) - (p.turned || 0)) * (1 - Math.exp(-dt * 2.5)); p.sits(t, p.turned); } else p.step(dt, S.ground(p), dist(p) < 7 ? eye : null); } if (coil.parent === suri.root) { suri.M.under(coil, .01, .03); coil.rotation.set(.15, .2, 0); } if (t > tie) { tie = t + 9; if (coil.parent === suri.root && suri.M.carrying > .9 && !suri.M.working && !talk.on) suri.M.reach('tie'); } // he works at his knots
+        for (const p of women) if (seen(p, 18)) p.step(dt, S.ground(p), S.watch || (dist(p) < 3 ? eye : null)); if (seen(keeper, 18)) keeper.step(dt, () => .3, S.watch || (seen(keeper, 8) ? eye : null)); for (const q of sit) if (seen(q.p, 18)) { const r = q.p.root, a = S.watch ? wrap(Math.atan2(S.watch.x - r.position.x, S.watch.z - r.position.z) - r.rotation.y) * 57.3 : 0; q.look = (q.look || 0) + ((S.watch ? clamp(a, -58, 58) : Math.sin(t * .23 + q.i * 2.1) * 22) - (q.look || 0)) * (1 - Math.exp(-dt * 3)); q.breathe(t + q.i * 2, q.look); }
       },
       // back to how a place is found when nothing is happening in it
-      reset() { due.length = 0; inside = P.pos.x > 100; S.roll(null); fade = 1; S.stood = 0; S.busy = false; hero.root.visible = true; room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; life.quiet(); },
+      reset() { due.length = 0; eve = -1; S.watch = null; inside = P.pos.x > 100; S.roll(null); fade = 1; S.stood = 0; S.busy = false; hero.root.visible = true; hero.kneel(0, true); S.queue(); room.g.visible = false; U.uWY.value = -6; U.uLife.value = 0; U.uSpread.value = 0; E.rip.on = false; life.quiet(); },
       restore() { const at = state.at; inside = !!at && at[0] > 100; room.g.visible = inside; life.inside(inside); if (inside) S.look(); },
       leave() { S.roll(null); trimmed?.dispose(); trimmed = null; life.dispose(); phys.dispose(); room.dispose(); hero.carry(0, true); hero.root.visible = true; for (const f of [lk, sr, kv]) f.map.dispose(); P.cap = 0; E.PU.blur.value = 1; },
       // what every level here answers in the same way. o: the level's own part
       chapter(o) {
         const base = {
           A, phys, moving: [...pots.own, ...folk.map(p => p.root)], ownPages: true, start: { at: START, face: FACE }, title: [[.4, 2.1, 5.5], .02, .035, 9.2], get view() { return inside ? ROOM : OUT; }, looks: [[0, 1.6, 4, .05, .06, 12], [4, 1.5, 2, .8, .2, 7], [16, 1.4, 32, -.4, .1, 7]],
-          folk: { lakshmi, suri, kavya, women, sit, keeper }, pots, room, life, stage: S, get inside() { return inside; }, get filming() { return !!film; }, get fade() { return fade; },
-          settle(whole) { if (!whole && !trimmed) { const by = Object.fromEntries(A.solids.map(m => [m.name, m])), l = [[by.stone, 44], [A.roof, 60], [by.door, 400], [by.wash, 400], [by.log, 400]].filter(x => x[0]); trimmed = trim(root, l.map(x => x[0]), false, l.map(x => x[1]), .12); } }, thin(low) { trimmed?.lean(low); A.thinner(low); sit[1].p.root.visible = women[1].root.visible = !low; }, welcome() { }, resume() { if (inside) V.home(); return false; },
+          folk: { lakshmi, suri, kavya, women, sit, keeper }, pots, room, life, stage: S, get inside() { return inside; }, get filming() { return !!film; }, get fade() { return fade; }, get sat() { return inside || eve < .5 ? 1 : 1 - .30 * smooth(.5, 1, eve); }, // colours leave with the light
+          settle(whole) { if (!whole && !trimmed) { const by = Object.fromEntries(A.solids.map(m => [m.name, m])), l = [[by.stone, 44], [A.roof, 60], [by.door, 400], [by.wash, 400], [by.log, 400]].filter(x => x[0]); trimmed = trim(root, l.map(x => x[0]), false, l.map(x => x[1]), .12); } }, thin(low) { trimmed?.lean(low); A.thinner(low); for (const p of [sit[1].p, women[1]]) p.root.visible = !low && !p.gone; E.thinned = low; }, welcome() { }, resume() { if (inside) V.home(); return false; },
           journal(addNote, signs, book) { S.notes(addNote, book); return ''; }, film() { return null; }, before() { }, next() { },
         }; level = Object.defineProperties(base, Object.getOwnPropertyDescriptors(o)); return level;
       },

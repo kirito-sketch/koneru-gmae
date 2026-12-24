@@ -1,6 +1,11 @@
 // One cup of water. A strip lies in each channel. The water runs along it as a bright front with a tail behind, and leaves the stone dark where it has been.
 import * as THREE from 'three';
 import { U, clamp, smooth } from '../../kit.js';
+import { FORK, SLOT, ARMS, RILL_LINE, BED_Y, walk } from '../village/plan.js';
+// a channel as points, falling from one height to another
+export const slope = (line, y0, y1) => walk(line, .16).map(([x, z], i, a) => [x, y0 + (y1 - y0) * i / (a.length - 1), z]);
+// from the tray down the lane side and on into the dry channel that serves the houses
+export function laneWay(root) { const lane = slope([[FORK[0] + SLOT.lane[0] * .40, FORK[1] + SLOT.lane[1] * .40], ...ARMS.lane], .155, .045), last = lane.at(-1), k0 = RILL_LINE.findIndex(p => p[1] > last[2] + .25), rill = walk([[last[0], last[2]], ...RILL_LINE.slice(k0, k0 + 5)], .16).slice(1).map(([x, z], i) => [x, Math.max(BED_Y + .035, .02 - i * .07), z]); return strip(root, [...lane, ...rill], .15); }
 export function strip(root, line, half = .15) { // line: [x, y, z] points. The strip knows how far along it each point is, in metres
   const P = [], V = [], I = []; let L = 0; line.forEach(([x, y, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], h = Math.atan2(b[0] - a[0], b[2] - a[2]); if (i) L += Math.hypot(x - line[i - 1][0], z - line[i - 1][2]); for (const s of [-1, 1]) { P.push(x + Math.cos(h) * s * half, y, z - Math.sin(h) * s * half); V.push(L, s); } if (i) { const e = i * 2; I.push(e - 2, e, e - 1, e - 1, e, e + 1); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(V, 2)); g.setIndex(I);

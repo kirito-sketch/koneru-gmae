@@ -18,7 +18,9 @@ export const TALKS = s => ({
     nest: { who: 'lakshmi', en: 'Long enough for a sparrow to build a nest in it.', to: s.note ? 'book' : 'door' },           // *
     door: { who: 'lakshmi', en: 'Your grandfather’s door is the blue one.' },                                  // *
     book: { who: 'lakshmi', en: 'You found his book, then.' } } },                                             // *
-  suri: { start: 'bus', lines: {
+  suri: { start: !s.said.suri?.over ? 'bus' : s.step >= 3 ? 'carried' : 'again', lines: {
+    again: { who: 'suri', en: 'Still here. So is the rope.' },
+    carried: { who: 'suri', en: 'You carried it the whole lane. She’ll have told everyone by noon.' },
     bus: { who: 'suri', en: 'Yours was the last bus in. The one at dusk only goes out.', to: 'you' },
     you: { who: 'vinay', en: 'And you? Will you be on it?', to: 'rope' },
     rope: { who: 'suri', en: 'When the rope is too short for the water. I’ve two arm’s lengths left.' } } },
@@ -36,4 +38,4 @@ export const GOALS = { both: { en: 'Help Lakshmi Amma at the well. Find the hous
 export const JOURNAL = { pot: [{ en: 'The last house' }, { en: 'I set the empty pot by the ring at Lakshmi Amma’s door. She says water always reached her last.' }], photo: [{ en: 'Three taps' }, { en: 'We tapped on the wall between our rooms. Three taps: I can hear you. He never missed one until the day he did.' }] };
 export const END = { title: { en: 'Homecoming' }, text: { en: 'Three cuts in the wall of the well. Three dots in your grandfather’s notebook. Your place is saved.' } };
 // sounds put into words
-export const CAPS = { crow: { en: 'A crow calls' }, wings: { en: 'Wings' }, bicycle: { en: 'A bicycle bell, down the lane' }, clay: { en: 'Clay on stone' }, rope: { en: 'Rope creaks on wood' }, leaves: { en: 'Wind in the neem leaves' }, knock: { en: 'Three taps' }, drip: { en: 'Water, far down' }, bucket: { en: 'The bucket strikes the wall of the well' } };
+export const CAPS = { crow: { en: 'A crow calls' }, wings: { en: 'Wings' }, bicycle: { en: 'A bicycle bell, down the lane' }, clay: { en: 'Clay on stone' }, rope: { en: 'Rope creaks on wood' }, leaves: { en: 'Wind in the neem leaves' }, knock: { en: 'Three taps' }, drip: { en: 'Water, far down' }, bucket: { en: 'The bucket strikes the wall of the well' }, crickets: { en: 'Crickets' }, bus: { en: 'A bus pulls away, far down the road' }, wick: { en: 'The wick catches' } };
