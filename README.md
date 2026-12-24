@@ -132,6 +132,7 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
 | `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
+| `#look` | The visual benchmark. Stand in one place and switch between the released picture (A), fixed resolution (B), new ground (C) and new art (D), piece by piece. Its progress is separate from your journey. See `docs/GRAPHICS_AUDIT.md`. |
 | `#legend` | Watch The Last House, the English puppet performance of Level 3, beat by beat or as the game plays it. |
 | `#court` | Open the first prototype, the Stepwell Court on its own, with its own save. |
 | `#measure` | Levels 1, 2 and 3 play themselves for about four minutes, then show what it cost on this device. Works on phones. |
