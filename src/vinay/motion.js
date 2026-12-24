@@ -10,7 +10,9 @@ const R = Math.PI / 180, V3 = THREE.Vector3, Q = THREE.Quaternion, E = new THREE
 const STEP = .29;                                           // seconds for a small step taken while standing
 const HAUL_R = track([[0, 1.28], [.34, 1.70], [.80, 1.02], [1.06, 1.04], [1.44, 1.24], [1.7, 1.28]]), HAUL_L = track([[0, 1.06], [.34, 1.02], [.62, 1.12], [1.00, 1.70], [1.44, 1.02], [1.7, 1.06]]);
 // what his hands do while he stands or walks with something. one: only the right hand. fist: how far the fingers close
-const HOLDS = { pot: { at: [.226, .98, .27], fist: .62 }, rope: { at: [.035, (t, s) => s > 0 ? 1.06 : 1.28, (t, s) => s > 0 ? .32 : .40], fist: 1.25 }, board: { at: [.165, .99, .35], fist: .8 }, cup: { at: [.13, 1.13, .34], fist: 1.1, one: true }, coil: { at: [.115, 1.00, .27], fist: .9 } };
+const HOLDS = { pot: { at: [.226, .98, .27], fist: .62 }, rope: { at: [.035, (t, s) => s > 0 ? 1.06 : 1.28, (t, s) => s > 0 ? .32 : .40], fist: 1.25 }, board: { at: [.165, .99, .35], fist: .8 }, cup: { at: [.13, 1.13, .34], fist: 1.1, one: true }, coil: { at: [.115, 1.00, .27], fist: .9 },
+  // hands on his knees while he kneels: one leg up, one down
+  lap: { at: [(t, s) => s > 0 ? .115 : .15, (t, s) => s > 0 ? 1.085 : 1.00, (t, s) => s > 0 ? .37 : .23], fist: .35 } };
 // arms while he works: seconds since he began, how much of the pose is in, and where the hands go (side, height, ahead)
 const WORK = {
   push: { time: 1.0, w: track([[0, 0], [.22, 1], [.66, 1], [1, 0]]), both: true, hand: [.17, 1.20, .47], lean: 11, crouch: .06, ahead: .05 },
@@ -28,6 +30,8 @@ const WORK = {
   brush: { time: 1.9, w: track([[0, 0], [.36, 1], [1.5, 1], [1.9, 0]]), both: true, hand: [(t, s) => .12 + .13 * Math.sin(t * 7 + (s > 0 ? 0 : 2)), (t, s) => .56 + .10 * Math.cos(t * 7 + (s > 0 ? 0 : 2)), .50], lean: 32, crouch: .30, ahead: -.05 },
   point: { time: 2.6, w: track([[0, 0], [.40, 1], [2.05, 1], [2.6, 0]]), both: false, fist: -.05, hand: [.05, 1.24, .60], lean: 5, crouch: 0, ahead: 0 },
   tie: { time: 3.2, w: track([[0, 0], [.3, 1], [2.9, 1], [3.2, 0]]), both: true, fist: 1.0, hand: [(t, s) => .07 + .05 * Math.sin(t * 4.2 + (s > 0 ? 0 : 1.6)), (t, s) => 1.06 + .05 * Math.cos(t * 4.2 + (s > 0 ? 0 : 1.6)), .30], lean: 5, crouch: 0, ahead: 0 },
+  // a taper held to a wick, low in front, by someone already on her knees
+  light: { time: 2.4, w: track([[0, 0], [.5, 1], [1.8, 1], [2.4, 0]]), both: false, fist: 1.0, hand: [.05, track([[0, .60], [.7, .455], [1.5, .455], [2.0, .62]]), .52], lean: 16, crouch: 0, ahead: 0 },
   pick: { time: 1.25, w: track([[0, 0], [.42, 1], [.66, 1], [1.25, 0]]), both: false, hand: [.06, .40, .42], lean: 44, crouch: .33, ahead: -.05 },
 };
 
@@ -64,7 +68,7 @@ export function makeMotion(root, bones, rest, { arms = { L: 5.5, R: 11.5 }, bris
   const pivot = (f, yaw) => { const off = wrap(f.yaw - yaw), over = off - clamp(off, -.95, .95); if (!over) return; f.at.x += Math.sin(f.yaw) * .12; f.at.z += Math.cos(f.yaw) * .12; f.yaw -= over; f.at.x -= Math.sin(f.yaw) * .12; f.at.z -= Math.cos(f.yaw) * .12; };
   function reset() { const p = root.position, y = root.rotation.y; last.copy(p); lastYaw = y; vel.set(0, 0, 0); speed = acc = yawRate = 0; moving = false; floor = p.y; drop = 0; for (const f of feet) { home(f, f.s * .03, .100, y, p.x, p.z, f.at); f.at.y = p.y; f.yaw = y + f.s * .14; f.planted = true; f.k = 1; f.pitch = f.high = 0; f.off = [0, 0, 0, 0]; f.hold = 0; f.seen = [[f.at.x, f.at.y, f.at.z, 0], [0, 0, 0, 0]]; f.from.copy(f.at); } fresh = false; }
 
-  Object.assign(S, {
+  Object.defineProperties(S, Object.getOwnPropertyDescriptors({
     reach(kind = 'push') { work = WORK[kind] ? kind : 'push'; workT = 0; }, land(v) { crouchV -= clamp(v, .2, 1) * 4.6; }, kneel(v, now) { kneelTo = v; if (now) kneel = v; }, tap() { tap = 0; }, carry(v, now, what = 'pot') { loadTo = v; if (v) held = HOLDS[what]; if (now) load = v; }, get carrying() { return load; }, get working() { return work; }, get workT() { return workT; },
     // set a thing between the two hands that hold it. low: how far its middle hangs under them
     under(m, low = .15, ahead = .11) { const h = S.hands.L, r = S.hands.R; if (!h || !r) return; m.position.set((h[0] + r[0]) / 2, (h[1] + r[1]) / 2 - low, (h[2] + r[2]) / 2 + ahead); m.rotation.set(-.10, .4, 0); }, reset() { fresh = true; },
@@ -149,7 +153,7 @@ export function makeMotion(root, bones, rest, { arms = { L: 5.5, R: 11.5 }, bris
       const k = Math.max(1, Math.ceil(dt / .008)), h = dt / k, tx = clamp(-acc * .006 + (hips.y - HIP - floor + p.y) * .7 * (wW + wR), -.10, .10) - tilt * .8, tz = clamp(bank * .5 + roll * -.7, -.12, .12) - .02; for (let j = 0; j < k; j++) { swv += ((tx - sw) * 150 - swv * 13) * h; sw += swv * h; sxv += ((tz - sx) * 150 - sxv * 13) * h; sx += sxv * h; } B.bag.rotation.set(clamp(sw, -.30, .20), 0, clamp(sx, -.08, .16)); bagAt ||= B.bag.position.clone(); const stoop = smooth(.12, .55, tilt); B.bag.position.set(bagAt.x - .034 * Math.sign(bagAt.x) * stoop, bagAt.y - .012 * stoop, bagAt.z + .040 * stoop); // when he bends, the strap draws it in against his hip
       if (state === 'land' && since > .28) name(moving ? (speed > 2.8 ? 'run' : 'walk') : 'idle');
     },
-  });
+  }));
   for (const n in B) if (!/^(hips|th|sh|ft|to|bag)/.test(n)) shown.push({ b: B[n], was: new Q(), off: new Q() });
   const at0 = { L: at('hips', 'thL'), R: at('hips', 'thR'), sp: at('hips', 'spine'), ch: at('spine', 'chest'), clL: at('chest', 'clL'), clR: at('chest', 'clR'), uaL: at('clL', 'uaL'), uaR: at('clR', 'uaR') };
   return S;
