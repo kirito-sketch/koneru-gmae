@@ -10,12 +10,12 @@ export function makeBody(pos) {
   let vy = 0, near = 0;
   const B = {
     pos, face: 0, go: 0, speed: 0, vx: 0, vz: 0, air: false, hit: false, landed: 0,
-    still() { B.speed = B.vx = B.vz = vy = 0; B.go = B.face; B.air = false; },
+    still() { B.speed = B.vx = B.vz = vy = 0; B.go = B.face; B.air = false; near = 0; },
     leap() { if (B.air) return false; vy = 4.7; B.air = true; return true; },
     // o: { x, z } the way he is told to go, want: how fast, ground(x, z, y), blocked(x, z, y), steer: following a path closely
     step(dt, o) { B.landed = 0; B.hit = false; for (let left = dt; left > 1e-6;) { const h = Math.min(left, 1 / 90); left -= h; tick(h, o); } },
   };
-  function tick(dt, { x = 0, z = 0, want = 0, ground, blocked, steer = false }) {
+  function tick(dt, { x = 0, z = 0, want = 0, ground, blocked, airBlocked, ceilingAt, steer = false }) {
     const sp = B.speed, run = clamp((sp - 2.2) / 2.2);
     if (want > 0 && !B.air) { // a steep stair is taken slower, a tread or two at a time
       const k = slope((x, z) => { const g = ground(x, z, pos.y + .25); return g < -90 ? pos.y : g; }, pos.x, pos.z, Math.sin(B.go), Math.cos(B.go)); near += ((k > .22 ? 1 : 0) - near) * (1 - Math.exp(-dt * (k > .22 ? 12 : 5)));
@@ -32,13 +32,30 @@ export function makeBody(pos) {
     } else { B.speed = Math.max(0, sp - (B.air ? 2 : 7.2 + 8.5 * run) * dt); }                                       // two steps to stop from a run, half a step from a walk
     const s = B.speed * dt; B.vx = B.vz = 0;
     if (s > 1e-5) {
-      const dx = Math.sin(B.go) * s, dz = Math.cos(B.go) * s, gy = B.air ? ground(pos.x, pos.z, pos.y) : pos.y, x0 = pos.x, z0 = pos.z;
-      if (!blocked?.(pos.x + dx, pos.z, gy)) pos.x += dx; if (!blocked?.(pos.x, pos.z + dz, gy)) pos.z += dz; B.vx = (pos.x - x0) / dt; B.vz = (pos.z - z0) / dt; const got = Math.hypot(pos.x - x0, pos.z - z0) / s;
+      const dx = Math.sin(B.go) * s, dz = Math.cos(B.go) * s, x0 = pos.x, z0 = pos.z;
+      if (B.air && airBlocked) {
+        if (!airBlocked(pos.x + dx, pos.z, pos.y, pos.x, pos.z)) pos.x += dx;
+        if (!airBlocked(pos.x, pos.z + dz, pos.y, pos.x, pos.z)) pos.z += dz;
+      } else {
+        if (!blocked?.(pos.x + dx, pos.z, pos.y)) pos.x += dx;
+        if (!blocked?.(pos.x, pos.z + dz, pos.y)) pos.z += dz;
+      }
+      B.vx = (pos.x - x0) / dt; B.vz = (pos.z - z0) / dt; const got = Math.hypot(pos.x - x0, pos.z - z0) / s;
       if (got < .98) { B.hit = true; if (got < .35) B.speed = B.speed > .6 ? B.speed * Math.exp(-dt * 14) : 0; }       // a wall takes the speed away
     }
-    const gy = ground(pos.x, pos.z, pos.y + .1);
-    if (B.air) { vy -= 13 * dt; pos.y += vy * dt; if (vy < 0 && pos.y <= gy) { pos.y = gy; B.air = false; B.landed = clamp(-vy / 7, .3, 1); vy = 0; } }
-    else if (gy > -90) pos.y += (gy - pos.y) * (1 - Math.exp(-dt * 16));
+    // Cancel groundAt's step allowance in flight. Only land on a surface
+    // crossed from above. A jump near a ledge cannot snap up to its top.
+    const gy = ground(pos.x, pos.z, pos.y + (B.air ? -.45 + 1e-6 : .1));
+    if (!B.air && gy > -90 && pos.y - gy > .46) { B.air = true; vy = 0; }
+    if (B.air) {
+      vy -= 13 * dt;
+      const top = vy > 0 && ceilingAt ? ceilingAt(pos.x, pos.z, pos.y) : Infinity;
+      pos.y += vy * dt;
+      if (pos.y > top) { pos.y = top; vy = 0; }
+      if (vy < 0 && gy > -90 && pos.y <= gy) {
+        pos.y = gy; B.air = false; B.landed = clamp(-vy / 7, .3, 1); vy = 0;
+      }
+    } else if (gy > -90) pos.y += (gy - pos.y) * (1 - Math.exp(-dt * 16));
   }
   return B;
 }

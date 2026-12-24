@@ -21,6 +21,33 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
     return groundAt(x, z, y) < y - .62;
   }
 
+  // Decks are solid steps, while the court's plain floor pads can overlap on
+  // different storeys. Keep route planning's step and cliff rules on the ground.
+  const height = 1.65, radius = .3;
+  const overlaps = (b, x, z) => b.c === undefined
+    ? x > b.x0 - radius && x < b.x1 + radius && z > b.z0 - radius && z < b.z1 + radius
+    : turned(b, x, z, radius);
+  function ceilingAt(x, z, feet) {
+    let limit = Infinity;
+    for (const list of [walls, blocks]) for (const b of list) {
+      if (b.y0 >= feet + height - .001 && b.y0 - height < limit && overlaps(b, x, z)) limit = b.y0 - height;
+    }
+    return limit;
+  }
+  function airBlocked(x, z, feet, fromX = x, fromZ = z) {
+    if (outside?.(x, z)) return true;
+    for (const list of [walls, blocks]) for (const b of list) {
+      if (feet + height > b.y0 && feet < b.y1 && overlaps(b, x, z)) return true;
+    }
+    for (const d of discs) if ((x - d.x) ** 2 + (z - d.z) ** 2 < (d.r + radius) ** 2) return true;
+    for (const b of pads) {
+      // A jump starting mid-step can begin a few centimetres below its support.
+      if (b.turn && b.t > feet && turned(b.turn, x, z, 0) && !turned(b.turn, fromX, fromZ, 0)) return true;
+    }
+    // No passage into unmodelled space or through the side of raised terrain.
+    return groundAt(x, z, feet - .45 + 1e-6) < -90;
+  }
+
   // the nearest open spot, for when he has come to stand too close to something: he stepped off a ledge, or somebody walked up to him
   function out(x, z, y) { for (let r = .05; r < .75; r += .05) for (let i = 0; i < 16; i++) { const a = i * .3927, q = x + Math.sin(a) * r, w = z + Math.cos(a) * r; if (!blocked(q, w, y, .32)) return [q, w]; } return null; }
 
@@ -61,7 +88,7 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
   function waterUnder({ origin: o, direction: d }) { if (!water) return null; const k = (Math.max(water.level.y, water.bed) - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k; return k > 0 && water.open(x, z) ? [x, z, k] : null; }
 
   return {
-    pads, walls, discs, blocks, covers, water, shade, groundAt, blocked, out, route, floorUnder, waterUnder,
+    pads, walls, discs, blocks, covers, water, shade, groundAt, blocked, airBlocked, ceilingAt, out, route, floorUnder, waterUnder,
     pad(x0, x1, z0, z1, t) { pads.push({ x0, x1, z0, z1, t }); },
     wall(x0, x1, z0, z1, y0 = -9, y1 = 9) { const w = { x0, x1, z0, z1, y0, y1 }; walls.push(w); return w; },
     // a wall, or a floor, turned by `ry` about its middle. w and d are full sizes

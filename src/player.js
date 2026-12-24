@@ -22,7 +22,7 @@ export function makePlayer(G) {
     point(l, y) { mark.position.set(l[0], G.chapter.world.groundAt(l[0], l[1], y + .2) + .05, l[1]); mark.userData.t = 1; },
 
     move(dt, t, live) {
-      const { V, chapter: { world, phys } } = G, { groundAt, blocked } = world, key = P.key; let mx = 0, mz = 0, want = 0, steer = false;
+      const { V, chapter: { world, phys } } = G, { groundAt, blocked, airBlocked, ceilingAt } = world, key = P.key; let mx = 0, mz = 0, want = 0, steer = false;
       if (live && P.busy <= 0) {
         let x = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), y = (key.KeyS || key.ArrowDown ? 1 : 0) - (key.KeyW || key.ArrowUp ? 1 : 0); if (P.stick) [x, y] = P.stick; const l = Math.hypot(x, y);
         if (l > .15) { P.path = []; P.after = null; const c = Math.cos(V.C.yaw), s = Math.sin(V.C.yaw); mx = (x * c + y * s) / l; mz = (-x * s + y * c) / l; want = P.stick ? (l > .9 ? PACE.run : PACE.walk * clamp(l / .75, .5, 1)) : key.ShiftLeft || key.ShiftRight ? PACE.run : PACE.walk; }
@@ -34,9 +34,10 @@ export function makePlayer(G) {
         if (P.cap) { want = Math.min(want, P.cap); P.jump = 0; } if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
       }
       const exitGround = G.chapter.exitGround;
-      if (!exitGround) body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked });
+      if (!exitGround) body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked, airBlocked, ceilingAt });
       if (want && !P.air && blocked(pos.x, pos.z, pos.y)) { const o = world.out(pos.x, pos.z, pos.y); if (o) { const d = Math.hypot(o[0] - pos.x, o[1] - pos.z), k = Math.min(1, 1.1 * dt / (d || 1)); pos.x += (o[0] - pos.x) * k; pos.z += (o[1] - pos.z) * k; } } // never held fast by something he has come too close to
-      if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { stuck = 0; P.path = again-- > 0 && P.goal ? world.route(pos, ...P.goal) : []; } } // held up by a corner: look for the way once more else stuck = 0;
+      if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { stuck = 0; P.path = again-- > 0 && P.goal ? world.route(pos, ...P.goal) : []; } } // held up by a corner: look for the way once more
+      else stuck = 0;
       if (body.landed) { hero.land(body.landed); phys.puff(pos.x, pos.y + .05, pos.z, 8, 0xcbb59a, .8, .25, .1); }
       vel.copy(pos).sub(old).divideScalar(Math.max(dt, .001)); if (vel.length() > 12) vel.set(0, 0, 0);
       const root = hero.root; root.position.copy(pos); root.rotation.y = P.face; root.updateMatrixWorld();
