@@ -31,9 +31,9 @@ export function makeTalk(G) {
     // a page of a book, held up to read. Up to three lines
     leaf(lines, done) { G.P.halt(); ui.quiet(); leafDone = done || (() => { }); $('page').classList.add('leaf'); [...$('ptxt').children].forEach((p, i) => { p.textContent = lines[i] ? words(lines[i]) : ''; }); body.add('page', 'talking'); snd.paper(); $('turn').focus({ preventScroll: true }); },
     shutLeaf() { const d = leafDone; leafDone = null; body.remove('page', 'talking'); snd.paper(); $('view').focus({ preventScroll: true }); d?.(); },
-    // anything else held up in front of him that takes the keys for a while: { next, close, key }
+    // anything else held up in front of him that takes the keys for a while: { next, close, key, gone }. gone: taken away from outside, when the chapter is left
     sheet(o) { G.P.halt(); ui.quiet(); sheet = o; body.add('talking'); }, endSheet() { sheet = null; body.remove('talking'); $('view').focus({ preventScroll: true }); },
-    stop() { leafDone = null; if (sheet) { sheet = null; $('rub').className = ''; } if (now) { now.closed = null; close(); } body.remove('page', 'talking'); },
+    stop() { leafDone = null; if (sheet) { const o = sheet; sheet = null; $('rub').className = ''; o.gone?.(); } if (now) { now.closed = null; close(); } body.remove('page', 'talking'); },
   };
   return T;
 }

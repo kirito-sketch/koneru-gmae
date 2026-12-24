@@ -29,9 +29,10 @@ function cover(def) { const c = def.card, box = $('lcard'); $('loading').classLi
 
 // ---------- what lasts the whole visit ----------
 // G is the one object the parts share: engine, Vinay, camera, interface, progress, and whichever chapter is open.
+// covered: something fills the whole window (the shadow theatre), so the world behind it is not drawn
 const snd = makeSound(!classic), voice = makeVoice(snd), state = fresh('wander'), art = {}; snd.set(opt.sound); if (!voice.names.includes(opt.voice)) opt.voice = 'English';
 const G = {
-  $, body, opt, touch, snd, voice, state, art, chapter: null, took: {}, marks: {}, mark(n) { G.marks[n] ??= Math.round(performance.now()); }, stay: null, playing: false, moving: false, calm: () => opt.motion === 'Reduced',
+  $, body, opt, touch, snd, voice, state, art, chapter: null, took: {}, marks: {}, mark(n) { G.marks[n] ??= Math.round(performance.now()); }, stay: null, covered: false, playing: false, moving: false, calm: () => opt.motion === 'Reduced',
   // where he stands always belongs to the chapter he stands in, whether he is playing or on the title screen
   place() { state.at = state.spots[G.chapter.id] = P.pos.toArray(); }, save() { G.place(); writeSave(state); }, play, travel, step,
 };
@@ -58,7 +59,7 @@ async function enter(def, module, files) {
   const ch = stage ? await module.level({ ...ctx, root: own }, stage) : await module.build(ctx); G.mark('built');
   Object.assign(ch, { id: def.id, world, later }); bar(.88, 'Setting out the pots'); await breathe();
   const w = world.water; if (w?.area) { U.uTank.value.set(...w.area); U.uTankY.value.set(...w.height); U.uLifeAt.value.set(...w.green); setPool(w.pool); }
-  ch.moving.forEach(E.shade.moving); E.sunAt(...set.world.sun || []); E.shade.still(world.shade); ch.settle(!!window.__full); if (ch.near) E.cam.add(ch.near);
+  ch.moving.forEach(E.shade.moving); sunFor(ch, set.world); E.shade.still(world.shade); ch.settle(!!window.__full); if (ch.near) E.cam.add(ch.near);
   here = { def, module, ch, root, own, stage, world, files, waiting }; G.chapter = ch; V.home(); V.set(ch.title);
   bar(.93, 'Letting the light in'); await breathe(); E.auto = 1; E.size(); arrange(); step(.016); G.mark('placed'); await E.prepare(ch, breathe, bar); G.mark('prepared');
 }
@@ -67,14 +68,16 @@ function leave() {
   const { ch, root, files, stage } = here; pause(); ch.leave(); stage?.leave(); snd.leave(); P.calm(); E.shade.clear();
   if (ch.near) discard(ch.near, kept); discard(root, kept); files.dispose(); neutral(); E.rip.clear(); E.R.renderLists.dispose(); here = G.chapter = null;
 }
+// a level may have its own hour: then the sun stands somewhere else, and the shadows of the walls are drawn once more
+let sunAt = ''; function sunFor(ch, w) { const s = ch.sun || w.sun || [], k = String(s); if (k === sunAt) return false; sunAt = k; E.sunAt(...s); return true; }
 // the next level of the place he is already in: the village stays standing, and only what this level adds is made
 async function hop(def, module, extra) {
   const { root, world, stage, waiting, files } = here; pause(); here.ch.leave(); P.calm(); discard(here.own, kept); here.extra?.dispose(); extra?.apply();
   const own = new THREE.Group(), later = clock(waiting); root.add(own); Object.assign(here, { def, module, own, extra });
-  const ch = here.ch = await module.level({ G, root: own, world, files: { ...files, ...extra }, later, tick: breathe }, stage); Object.assign(ch, { id: def.id, world, later }); ch.moving.forEach(E.shade.moving); G.chapter = ch; ch.settle(); E.size(); arrange(); await E.prepare(ch, breathe, null, own);
+  const ch = here.ch = await module.level({ G, root: own, world, files: { ...files, ...extra }, later, tick: breathe }, stage); Object.assign(ch, { id: def.id, world, later }); ch.moving.forEach(E.shade.moving); G.chapter = ch; ch.settle(); if (sunFor(ch, module.stage.world)) E.shade.still(world.shade); E.size(); arrange(); await E.prepare(ch, breathe, null, own);
 }
 // put the place and Vinay where the save says
-function arrange() { const { chapter: ch } = G, at = state.at, keep = G.stay; G.stay = null; talk.stop(); ch.reset(); ch.restore(); if (keep) { P.set(...keep); G.stay = null; } else P.set(at && ch.world.groundAt(at[0], at[2], at[1] + .3) > -90 ? at : ch.start.at, ch.start.face); ui.goal(); }
+function arrange() { const { chapter: ch } = G, keep = G.stay; if (keep) state.at = [...keep[0]]; const at = state.at; G.stay = null; talk.stop(); ch.reset(); ch.restore(); if (keep) { P.set(...keep); G.stay = null; } else P.set(at && ch.world.groundAt(at[0], at[2], at[1] + .3) > -90 ? at : ch.start.at, ch.start.face); ui.goal(); }
 function reset(seek) { Object.assign(state, fresh(seek ? 'seek' : 'wander'), { chapter: G.chapter.id }); arrange(); }
 function load(d) { if (!d) return; Object.assign(state, d); arrange(); }
 
@@ -132,11 +135,11 @@ function step(dt) {
   const t = U.uTime.value += dt, ch = G.chapter; P.before(dt); if (V.free && V.cut && P.steered) V.clearCut(); const live = G.playing && !V.cut && !ui.panel && !ch.filming && !talk.on;
   ch.before(dt, !!ui.panel); P.move(dt, t, live); if (!ui.panel || !G.playing) ch.phys.step(dt, P.pos, P.vel, t); ch.step(dt, t);
   P.fadeMark(dt); P.notice(live && (ch.fade ?? 1) > .5); V.step(dt, t); P.movePrompt();
-  if (live && (saveT += dt) > 4) { saveT = 0; if (!P.air) G.save(); } PU.fade.value = Math.min(ch.fade ?? 1, PU.fade.value + dt * 1.1); PU.sat.value = lerp(PU.sat.value, ui.panel && !G.playing ? .6 : 1, .1);
+  if (live && (saveT += dt) > 4) { saveT = 0; if (!P.air) G.save(); } PU.fade.value = Math.min(ch.fade ?? 1, PU.fade.value + dt * 1.1); PU.sat.value = lerp(PU.sat.value, ui.panel && !G.playing ? .6 : ch.sat ?? 1, .1);
 }
 let last = performance.now(), ease = 1 / 60;
 function loop(now) {
-  requestAnimationFrame(loop); if (frozen || (G.moving && !body.contains('loaded'))) return; const raw = now - last; last = now; const dt = Math.min(.05, Math.max(.001, raw / 1000)); ease = Math.abs(dt - ease) > .012 ? dt : lerp(ease, dt, .2);
+  requestAnimationFrame(loop); if (frozen || G.covered || (G.moving && !body.contains('loaded'))) { if (G.covered) last = now; return; } const raw = now - last; last = now; const dt = Math.min(.05, Math.max(.001, raw / 1000)); ease = Math.abs(dt - ease) > .012 ? dt : lerp(ease, dt, .2);
   if (opening.telling) { opening.step(dt); return; } if (opening.reading) return; step(ease); E.rip.step(ease); E.draw(); E.watch(raw);
 }
 

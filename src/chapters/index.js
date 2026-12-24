@@ -47,10 +47,29 @@ const well = {
   card: ['Level 2', 'The Last Well', 'Velaneri • Fields'], picture: V + 'load.webp',
 };
 
+// Level 3. The puzzle's rules are in survey/rules.js; what is kept of it is here, so a save can be read without fetching the level.
+//   found: he has grandfather's survey. x, y, turn, pin: where the rubbing lies on it. aligned: it fits. asked: Lakshmi Amma has seen the map. lamp: 0 on her step, 1 in his hands, 2 in the courtyard.
+//   lit: the lamp burns and the tale has begun. second: how far it was heard. heard: it is over, to the end ('seen') or left early ('skipped'). told: she has said the rest. marked: the split rock is marked on the survey
+export const SURVEY_FORK = [410, 275];
+const survey = {
+  id: 'survey', name: 'A Story Nobody Remembers', place: 'velaneri', load: n => import(n ? './survey.js?again=' + n : './survey.js'), files: VELANERI,
+  fresh: () => ({ opened: false, found: false, x: 153, y: 280, turn: 3, pin: false, aligned: false, asked: false, lamp: 0, lit: false, second: 0, heard: false, outcome: '', marked: false, told: false, done: false, seen: {}, said: {} }),
+  clean(c) {
+    const o = survey.fresh(); for (const k of ['opened', 'found', 'pin', 'aligned', 'asked', 'lit', 'heard', 'marked', 'told', 'done']) o[k] = !!c[k]; o.lamp = Math.min(2, Math.max(0, num(c.lamp) | 0)); o.seen = flags(c.seen); o.said = talks(c.said);
+    // later steps cannot be true without the earlier ones
+    if (o.done) o.told = true; if (o.told) o.marked = true; if (o.marked) o.heard = true; if (o.heard) o.lit = true; if (o.lit) o.lamp = 2; if (o.lamp) o.asked = true; if (o.asked) o.aligned = true; if (o.aligned) o.pin = o.found = true; if (o.pin) o.found = true;
+    if (o.found) { if (Number.isInteger(c.turn) && c.turn >= 0 && c.turn < 8) o.turn = c.turn; if (Number.isFinite(c.x) && Number.isFinite(c.y)) { o.x = Math.max(100, Math.min(660, c.x)); o.y = Math.max(96, Math.min(374, c.y)); } } if (o.pin) [o.x, o.y] = SURVEY_FORK; if (o.aligned) o.turn = 0;
+    o.outcome = o.heard ? (c.outcome === 'seen' ? 'seen' : 'skipped') : ''; o.second = o.lit && !o.heard && Number.isFinite(c.second) && c.second > 0 && c.second < 96 ? c.second : 0; return o;
+  },
+  ready: s => s.well.done && s.well.feederRubbing,
+  status: c => c.done ? 'Finished.' : c.opened ? 'Not finished.' : 'Not started.', finished: c => c.done,
+  card: ['Level 3', 'A Story Nobody Remembers', 'Velaneri • Late afternoon'], picture: V + 'load.webp',
+};
+
 // A bare yard for testing chapter changes. It only exists when the address ends in #rooms, and it is not part of the story.
 const yard = { id: 'yard', name: 'Test yard', test: true, load: () => import('./yard.js'), files: {}, fresh: () => ({ opened: false, visits: 0 }), clean: c => ({ opened: !!c.opened, visits: c.visits | 0 }), status: () => 'For testing only.', finished: () => false };
 
 // The first prototype, the Stepwell Court on its own, stays playable at #court with the save it always had.
 export const classic = /^#(court|rooms|record|parts)\b/.test(globalThis.location?.hash || '') || !!globalThis.__classic || !!globalThis.__rooms;
-export const CHAPTERS = [...(classic ? [court] : [village, well]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
+export const CHAPTERS = [...(classic ? [court] : [village, well, survey]), ...(/^#rooms\b/.test(globalThis.location?.hash || '') || globalThis.__rooms ? [yard] : [])];
 export const chapter = id => CHAPTERS.find(c => c.id === id) || CHAPTERS[0];
