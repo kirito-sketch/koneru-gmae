@@ -80,6 +80,8 @@ The browser was holding the page to 30 at the start of the run and stopped partw
 
 **Not covered by Muse, and important:** the resolution fault, tracing light and then lifting the shade, masks drawn from the level plan, letting earth climb each object, thinning which leaves cast shadows, and light copies that share one picture.
 
+Standing still, D also shimmers less than the release: 0.53 against 0.79 steps of 255 from one frame to the next.
+
 ## What each piece is worth
 
 | Piece | Verdict | Why |
@@ -87,7 +89,7 @@ The browser was holding the page to 30 at the start of the run and stopped partw
 | Fixed resolution, or the corrected rule | **Keep, first** | Costs no art and improves all three levels |
 | Laid clay tiles, broken edge | **Keep** | Removes the strongest repeating pattern in the picture |
 | Carved neem and leaf sprays | **Keep** | The largest shape on screen, and its shade now falls in patches |
-| Bounce light | **Keep** | Ties people, walls and ground into one place. 110 KB |
+| Bounce light | **Keep, with a lift for faces** | Ties people, walls and ground into one place. 110 KB. It leaves faces under the awning too dark |
 | Hand-dressed kerbs and slabs | **Keep** | The channel now reads as something people built |
 | Leaves in the dry channel | **Keep** | You can see where water ran |
 | Well, rope wear, polished stone | **Keep** | Shows use without a word |
@@ -101,11 +103,12 @@ The browser was holding the page to 30 at the start of the run and stopped partw
 ## Still wrong
 
 1. **Heads and hands.** See above. The next real step needs drawn head sheets.
-2. **The two pots that can be lifted** still have the old bright bands. I left them, because they stand out as usable and Level 3 depends on the crooked join.
-3. **The slice ends.** Raghava's plinth, the tea stall floor, the platform and everything beyond about 15 m are old work. Beside the new stones they look plainer than before.
-4. **Distant trees** are the same four cards.
-5. **Leaves seen very close** show that they are flat.
-6. **The evening** shares the new shapes, but its light was not traced again. The grid is turned down as the sun goes.
+2. **Faces in shade got darker.** Under the tea stall awning Suri reads worse in D than in the release, because the traced shade also falls on people. Faces need a small light of their own, the way a film lights them. This must be solved before D goes into normal play.
+3. **The two pots that can be lifted** still have the old bright bands. I left them, because they stand out as usable and Level 3 depends on the crooked join.
+4. **The slice ends.** Raghava's plinth, the tea stall floor, the platform and everything beyond about 15 m are old work. Beside the new stones they look plainer than before.
+5. **Distant trees** are the same four cards.
+6. **Leaves seen very close** show that they are flat.
+7. **The evening** shares the new shapes, but its light was not traced again. The grid is turned down as the sun goes.
 
 ## What I cannot do well
 
@@ -128,7 +131,7 @@ These are simulations. It has not been run on a real slow device.
 ## Recommendation
 
 1. **Approve the corrected quality rule for normal play.** It is small, and it is the best value on this page.
-2. **Approve D as the look of the village**, with the changes noted above.
+2. **Approve D as the look of the village**, with the changes noted above, faces in shade first.
 3. **The single next experiment: one head.** Lakshmi Amma, carved and baked from a drawn turnaround, tried on the rig she already has, with a switch in `#look`. If it works, the other heads follow. If it fails, we learn that before building twelve more levels around these people.
 4. Then finish the village to its edges, and re-trace the evening.
 
