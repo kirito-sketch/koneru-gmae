@@ -1,8 +1,9 @@
 // Progress and options, kept in the browser. Version 2 has one entry per chapter; older saves are read and converted.
+import { journey } from './journey.js';
 import { CHAPTERS, classic } from './chapters/index.js';
 // The campaign has its own slot. The save of the first Stepwell Court prototype is never read or written by it, only by #court.
 // #look, the picture review, keeps its own progress and options, so nothing done there can reach a real journey.
-const look = /^#look\b/.test(globalThis.location?.hash || ''), KEY = look ? 'koneru.look' : classic ? 'koneru.save' : 'koneru.campaign', CHOICES = look ? 'koneru.look.options' : 'koneru.options';
+const look = /^#look\b/.test(globalThis.location?.hash || ''), KEY = journey ? 'koneru.journey' : look ? 'koneru.look' : classic ? 'koneru.save' : 'koneru.campaign', CHOICES = journey ? 'koneru.journey.options' : look ? 'koneru.look.options' : 'koneru.options';
 export const storage = (() => { try { localStorage.setItem('koneru.test', '1'); localStorage.removeItem('koneru.test'); return true; } catch { return false; } })();
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 // timing, test and review pages must never touch a player's progress

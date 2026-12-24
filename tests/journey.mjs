@@ -1,0 +1,123 @@
+// Node integration harness. Real chapter logic, geometry and navigation, no GPU or sound.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import * as T from 'three';
+globalThis.location={hash:'#journey'};
+const noop=()=>{};
+const noopApi = o=>new Proxy(o,{get:(a,k)=> k in a?a[k]:noop});
+const els={}, element=tag=>({tag,children:[],style:{},classList:noopApi({}),dataset:{},setAttribute:noop,
+  append(...nodes){this.children.push(...nodes);for (const node of nodes) node.isConnected=true;},focus(){document.activeElement=this;},
+  click(){if(!this.disabled)this.onclick?.();},remove(){this.isConnected=false; document.body.children=document.body.children.filter(x=>x!==this);},
+  getContext:()=>noopApi({})});
+globalThis.document={createElement:element,body:element('body')};
+globalThis.Path2D=class {};
+globalThis.fetch=async u=>new Response(await readFile(new URL(u)));
+T.TextureLoader.prototype.loadAsync=async()=>new T.Texture();
+T.TextureLoader.prototype.load=(url,on)=>{const m=new T.Texture();on?.(m);return m;};
+const {makeWorld}=await import('../src/world.js');
+const {makePlayer}=await import('../src/player.js');
+const {makeCamera}=await import('../src/camera.js');
+const {pickNear,reachable}=await import('../src/interaction.js');
+const {fresh,save,load}=await import('../src/save.js');
+const {U}=await import('../src/kit.js');
+const {forkResult}=await import('../src/journey.js');
+const village=(await import('../src/chapters/village.js')).default;
+const well=(await import('../src/chapters/well.js')).default;
+const {makeHero}=await import('../src/hero.js');
+const store=new Map([['koneru.campaign','unchanged']]);
+globalThis.localStorage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)};
+const world=makeWorld(village.stage.world), root=new T.Group();
+const files=Object.fromEntries(['leaves','trees','tile','tile_n','wash','wash_n'].map(k=>[k,new T.Texture()]));
+const state=fresh('wander'), hero=await makeHero(), notes=[];
+let sheet, dialogue, onward=false;
+const G={state,hero,playing:true,opt:{},art:{},calm:()=>false,body:noopApi({}),
+  $:id=>els[id]??=element(id),snd:noopApi({on:false}),ui:noopApi({panel:null,say:t=>notes.push(t)}),
+  following:()=>true,onward:()=>{onward=true;},save(){save(state);},
+  E:{scene:new T.Scene(),cam:new T.PerspectiveCamera(),rip:{},sun:new T.DirectionalLight(),PU:{focus:{},dry:{},eve:{},blur:{},shaft:{}},H:500,W:900,q:1},
+  talk:{leaf(lines,done){assert.ok(lines.length); done();},get on(){return !!(sheet||dialogue);},sheet(o){sheet=o;},endSheet(){sheet=null;},start(k,o){dialogue=o;}},
+};
+const P=G.P=makePlayer(G), V=G.V=makeCamera(G);
+const stage=await village.stage.build({G,root,world,files,tick:noop});
+stage.light=noop; stage.look=noop;
+const chapter=async mod=>{
+  const own=new T.Group();root.add(own);
+  const ch=G.chapter=await mod.level({G,root:own},stage);
+  ch.world=world; ch.reset(); ch.restore(); P.calm(); P.set(ch.start.at,ch.start.face); V.home(); return ch;
+};
+function tick(seconds){
+  const dt=1/30;
+  for(let i=0;i<Math.round(seconds*30);i++){
+    const t=U.uTime.value+=dt,ch=G.chapter;
+    const live=!V.cut&&!ch.filming&&!G.talk.on;
+    P.before(dt); ch.before(dt,false); P.move(dt,t,live);ch.step(dt,t);V.step(dt,t);
+  }
+}
+function go(x,z){
+  P.route(x,z);
+  for(let i=0;i<1700&&P.path.length;i++)tick(1/30);
+  tick(.5);
+}
+function use(label){
+  const t=pickNear(G.chapter,P.pos,P.face,null);
+  assert.equal(t?.t(),label,'At '+P.pos.toArray()+' expected '+label+' got '+t?.t());
+  P.look(t);t.f();
+}
+function choose(label){
+  const b=document.body.children.at(-1).children.find(e=>e.textContent===label);
+  assert.ok(b,label); b.click();
+}
+function complete(){
+  const d=dialogue; assert.ok(d); dialogue=null; d.closed?.(); d.does?.();
+}
+const v=await chapter(village);
+const block=makeWorld({terrain:()=>0});
+const obj={x:0,y:.3,z:1.6,r:1.9,t:()=>true};
+const pos=new T.Vector3();
+assert.ok(reachable({stage,world:block},pos,obj));
+block.block(0,.8,1,.1,.3,0,2);
+assert.ok(!reachable({stage,world:block},pos,obj));
+const ring={...obj,priority:3},drop={...obj,z:1.3,priority:-3};
+assert.equal(pickNear({stage,world:{},things:[drop,ring]},pos,0,drop),ring);
+v.resume(true);tick(1.5);v.next();assert.equal(stage.film,null);
+assert.equal(document.body.children.length,0);
+Object.assign(state,fresh('wander'));v.reset();v.restore();
+v.resume(true);tick(1.4);assert.equal(stage.film,'photo');
+tick(9);assert.ok(state.village.arrived);assert.equal(document.body.children.length,0);
+const helper=els.quest.children.at(-1);
+helper.click();tick(.4);assert.ok(P.path.length);helper.click();assert.equal(P.path.length,0);
+go(1.1,2.2);use('Steady the pot');tick(2);
+assert.ok(load().village.seen.damp);Object.assign(state,load());v.reset();v.restore();tick(.4);
+use('Inspect the grooves');choose('Brush the loose grit');assert.ok(load().village.seen.dust);
+sheet.close();assert.ok(!state.village.seen.flow);
+use('Inspect the grooves');choose('Clear the dark seam');tick(4);
+assert.ok(load().village.seen.flow);use('Ask Lakshmi about the pot');complete();tick(2);
+assert.equal(state.village.step,1);
+go(17,33.95);tick(2);use('Set the pot by the ring');tick(2);
+assert.equal(load().village.step,3);assert.equal(store.get('koneru.campaign'),'unchanged');
+go(4.4,4.2);assert.equal(pickNear(v,P.pos,P.face,null)?.t(),'Open the blue door');
+assert.ok(reachable(v,new T.Vector3(199.7,0,-.75),{x:200.63,y:.9,z:-1.68,r:1.85,t:()=>true}));
+use('Open the blue door'); tick(1.2);
+go(199.7,-.75); use('Open the notebook'); tick(.7);
+assert.ok(load().village.note);
+go(198,1.3); use('Go outside'); tick(3); go(1.5,-.4);use('Talk to Kavya');complete();tick(2);
+assert.ok(onward); v.leave();
+const w=await chapter(well);w.resume(true);tick(3);
+go(2.9,-1.1);use('Take the rope');tick(2);complete();use('Haul the bucket');tick(8.3);
+assert.equal(state.well.pulls,4);assert.equal(load().well.pulls,4);
+console.log('Journey through the bucket passed');
+tick(3);if(!dialogue)use('Look at the wall behind the bucket');complete();tick(1);
+go(2.85,.2);use('Hold the notebook to the wall');
+choose('Compare');assert.equal(state.well.matched,false);
+choose('Right ›');choose('Right ›');choose('Compare');assert.ok(load().well.matched);
+tick(2);
+go(2.55,-.75);use('Dip the cup');tick(2);
+go(1.75,-1.75);use('Pour the cup');tick(2.2);
+assert.equal(load().well.cup,2);assert.equal(state.well.ran,false);assert.ok(!V.cut);
+go(2.45,-2.75);use('Lift the spare board');tick(2);
+go(.75,-2.75);use('Slide the board into the field slot');tick(2);
+go(.8,-1.7);use('Open the lane gate');tick(2);
+go(1.8,-2.55);use('Take the next sample');tick(1);
+use('Pour the cup');tick(3);w.next();tick(.3);
+assert.ok(state.well.ran);
+assert.deepEqual([forkResult(0,false),forkResult(0,true),forkResult(2,false),forkResult(2,true)],['leak','split','shut','right']);
+console.log('Notebook, failed pour, retry and successful diversion passed');

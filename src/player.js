@@ -1,4 +1,5 @@
 // Vinay in the world: walking, running, jumping, and noticing what he can use.
+import { pickNear, reachable } from './interaction.js';
 import * as THREE from 'three';
 import { U, clamp } from './kit.js';
 import { makeBody, PACE } from './vinay/body.js';
@@ -13,7 +14,7 @@ export function makePlayer(G) {
   const P = {
     pos, vel, key: {}, stick: null, jump: 0, busy: 0, path: [], after: null, near: null, mark, cap: 0, // cap: the fastest he can go with his hands full
     get face() { return body.face; }, set face(a) { body.face = a; }, get speed() { return body.speed; }, get air() { return body.air; }, get steered() { return P.stick || P.path.length || KEYS.some(k => P.key[k]); },
-    halt() { P.path = []; }, look(t) { P.face = Math.atan2(t.x - pos.x, t.z - pos.z); },
+    halt() { P.path = []; P.after = null; mark.userData.t = 0; }, look(t) { P.face = Math.atan2(t.x - pos.x, t.z - pos.z); },
     route(x, z) { again = 2; P.goal = [x, z]; P.path = G.chapter.world.route(pos, x, z); },
     // put him somewhere at once
     set([x, y, z], face) { pos.set(x, y, z); P.face = face; body.still(); hero.reset(); },
@@ -28,9 +29,9 @@ export function makePlayer(G) {
         if (l > .15) { P.path = []; P.after = null; const c = Math.cos(V.C.yaw), s = Math.sin(V.C.yaw); mx = (x * c + y * s) / l; mz = (-x * s + y * c) / l; want = P.stick ? (l > .9 ? PACE.run : PACE.walk * clamp(l / .75, .5, 1)) : key.ShiftLeft || key.ShiftRight ? PACE.run : PACE.walk; }
         else if (P.path.length) {
           const path = P.path, p = path[0], dx = p[0] - pos.x, dz = p[1] - pos.z, d = Math.hypot(dx, dz); let L = d; for (let i = 1; i < path.length; i++) L += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-          if (d < (path.length > 1 && Math.abs(path[1][2] - p[2]) > .2 ? .07 : .14 + (path.length > 1 ? P.speed * .05 : 0))) path.shift(); else { mx = dx / d; mz = dz / d; steer = true; want = Math.min(L > 4.5 || (P.speed > 2.6 && L > 1.4) ? PACE.run : PACE.walk, .5 + L * 3.2); if (path.length > 1) { const q = path[1], bend = 1 - (dx * (q[0] - p[0]) + dz * (q[1] - p[1])) / (d * Math.hypot(q[0] - p[0], q[1] - p[1]) || 1); want = Math.min(want, 1.7 + d * 3 + 3.4 * Math.max(0, 1 - bend * 1.4)); } } if (P.after && Math.hypot(P.after.x - pos.x, P.after.z - pos.z) < P.after.r * .8) P.path = [];
+          if (d < (path.length > 1 && Math.abs(path[1][2] - p[2]) > .2 ? .07 : .14 + (path.length > 1 ? P.speed * .05 : 0))) path.shift(); else { mx = dx / d; mz = dz / d; steer = true; want = Math.min(L > 4.5 || (P.speed > 2.6 && L > 1.4) ? PACE.run : PACE.walk, .5 + L * 3.2); if (path.length > 1) { const q = path[1], bend = 1 - (dx * (q[0] - p[0]) + dz * (q[1] - p[1])) / (d * Math.hypot(q[0] - p[0], q[1] - p[1]) || 1); want = Math.min(want, 1.7 + d * 3 + 3.4 * Math.max(0, 1 - bend * 1.4)); } } if (P.after && Math.hypot(P.after.x - pos.x, P.after.z - pos.z) < P.after.r * .8 && reachable(G.chapter,pos,P.after)) P.path = [];
         }
-        if (P.after && !P.path.length) { const a = P.after; P.after = null; if (Math.hypot(a.x - pos.x, a.z - pos.z) < a.r + .25) { P.look(a); a.f(); } }
+        if (P.after && !P.path.length) { const a = P.after; P.after = null; if (!P.air && reachable(G.chapter,pos,a)) { P.look(a); a.f(); want = 0; } else if (G.chapter.stage && a.t()) G.ui.say('Move closer to the open side.', 2); }
         if (P.cap) { want = Math.min(want, P.cap); P.jump = 0; } if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
       }
       const exitGround = G.chapter.exitGround;
@@ -47,7 +48,7 @@ export function makePlayer(G) {
     fadeMark(dt) { const m = mark.userData; m.t = Math.max(0, (m.t || 0) - dt * (P.path.length ? .5 : 2.5)); mark.visible = m.t > 0; mark.material.opacity = m.t; mark.scale.setScalar(1.5 - m.t * .5); },
     // the closest thing within reach, and its prompt
     notice(live) {
-      let near = null, bd = 9; if (live) for (const o of G.chapter.things) { const d = Math.hypot(o.x - pos.x, o.z - pos.z); if (d < o.r && d < bd && Math.abs(o.y - pos.y) < 2.6 && o.t()) { bd = d; near = o; } } P.near = near;
+      const near = live && !P.air && P.busy <= 0 ? pickNear(G.chapter,pos,P.face,P.near) : null; P.near = near;
       const e = G.$('prompt'), tx = near ? near.t() : ''; if (tx !== shown) { shown = tx; e.className = tx ? 'on' : ''; if (tx) G.$('ptext').textContent = tx; }
     },
     movePrompt() { const o = P.near; if (!o) return; const { W, H, cam } = G.E; v3.set(o.x, o.y + 1.45, o.z).project(cam); const el = G.$('prompt'); if (el.dataset.for !== shown + W) { el.dataset.for = shown + W; half = el.offsetWidth / 2; } el.style.transform = `translate(-50%,-50%) translate(${clamp((v3.x + 1) / 2 * W, half + 8, Math.max(half + 8, W - half - 8))}px,${clamp((1 - v3.y) / 2 * H, 130, H - 90)}px)`; },
