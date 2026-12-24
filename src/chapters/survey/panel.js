@@ -38,16 +38,16 @@ export function makePanel(G, me, { fits, marked, save }) {
   function go() { const s = me(); if (page !== 'fit' || s.aligned) return close();
     if (!s.pin) { if (!pin(s)) { tell(MAP.missed); snd.knock(.25); return; } snd.note?.(1, .05); snd.knock(.4); save(); lay(); return show('fit'); }
     if (!trace(s)) { tell(MAP.wrong); snd.knock(.25); return; } snd.memory(.05); snd.paper(); lay(); show('fit'); ink(1); fits(); }
-  function choose(n) { if (n !== 'rock') { tell(MAP.no[n]); snd.knock(.2); return; } const s = me(); s.marked = true; snd.memory(.05); show('route'); ink(1); marked(); }
+  function choose(n) { if (page !== 'route' || me().marked || !Object.hasOwn(TREES,n)) return; if (n !== 'rock') { tell(MAP.no[n]); snd.knock(.2); return; } const s = me(); s.marked = true; snd.memory(.05); show('route'); ink(1); marked(); }
   function nudge(x, y) { const s = me(); if (s.aligned || page !== 'fit') return false; if (s.pin) spin(x + y > 0 ? 1 : -1); else { move(s, s.x + x * 14, s.y + y * 14); lay(); save(); } return true; }
   // dragging: take hold of the paper anywhere on it, or press the map and it comes there
   const at = e => { const r = sheet.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
   sheet.onpointerdown = e => { const s = me(); if (page !== 'fit' || s.pin || drag) return; const p = at(e), on = rub.contains(e.target); drag = { id: e.pointerId, x: on ? p[0] - s.x : 0, y: on ? p[1] - s.y : 0 }; sheet.setPointerCapture?.(e.pointerId); rub.classList.add('held'); under.classList.add('held'); snd.paper?.(); sheet.onpointermove(e); };
   sheet.onpointermove = e => { if (drag?.id !== e.pointerId) return; const p = at(e); move(me(), p[0] - drag.x, p[1] - drag.y); lay(); }; sheet.onpointerup = sheet.onpointercancel = e => { if (drag?.id !== e.pointerId) return; drag = null; rub.classList.remove('held'); under.classList.remove('held'); save(); };
   function key(e) {
-    const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.code]; if (e.code === 'Escape') { e.preventDefault(); return close(); } if (e.code === 'KeyR') { e.preventDefault(); if (me().pin) spin(e.shiftKey ? -1 : 1); else tell(MAP.first); return; } if (e.code === 'KeyH' && easy()) return hint();
+    const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.code]; if (e.code === 'Escape') { e.preventDefault(); return close(); } if (e.code === 'KeyR' && page==='fit' && !me().aligned) { e.preventDefault(); if (me().pin) spin(e.shiftKey ? -1 : 1); else tell(MAP.first); return; } if (e.code === 'KeyH' && easy() && !(page==='fit' ? me().aligned : me().marked)) return hint();
     if (d) { e.preventDefault(); if (page === 'route') { const l = [...box.querySelectorAll('.tree')], i = l.indexOf(document.activeElement); l[(i + (d[0] + d[1] > 0 ? 1 : l.length - 1)) % l.length]?.focus(); return; } nudge(...d); return; }
-    if (/Enter|Space|KeyE/.test(e.code) && !e.repeat) { const f = document.activeElement; if (box.contains(f) && f.tagName === 'BUTTON') { if (e.code === 'KeyE') { e.preventDefault(); if (f.classList.contains('tree')) f.click(); else go(); } return; } e.preventDefault(); page === 'route' && !me().marked ? 0 : go(); }
+    if (/Enter|Space|KeyE/.test(e.code) && !e.repeat) { const f = document.activeElement; if (box.contains(f) && f.tagName === 'BUTTON') { if (e.code === 'KeyE') { e.preventDefault(); f.click(); } return; } e.preventDefault(); page === 'route' && !me().marked ? 0 : go(); }
   }
   let after = null; function hide() { cancelAnimationFrame(frame); clearTimeout(timer); page = null; drag = null; box.classList.remove('on'); }
   function close() { if (!page) return; const f = after; after = null; hide(); talk.endSheet(); snd.paper(); save(); f?.(); }

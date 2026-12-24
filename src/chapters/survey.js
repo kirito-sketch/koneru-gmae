@@ -1,5 +1,6 @@
 // Level 3, A Story Nobody Remembers. A map nobody asked about, an old woman who knows the shape of it, and a lamp to tell it by.
 // It begins where Level 2 ended, with long shadows, and ends after dark.
+import { journey } from '../journey.js';
 import { U, clamp, lerp, smooth } from '../kit.js';
 import stage, { BESIDE, turn, DOOR } from './village/stage.js';
 import { WELL, FORK, MARKER, dug, walk } from './village/plan.js';
@@ -89,15 +90,39 @@ export default {
       sheet.visible = !!s.seen.laid && !s.aligned; const hand = s.found && !s.seen.laid, bag = s.aligned; roll.visible = hand || bag; if (hand) { if (roll.parent !== hero.root) hero.root.add(roll); const R = hero.hands.R; if (R) { roll.position.set(R[0] - .02, R[1] - .20, R[2] + .02); roll.rotation.set(.35, 0, .12); } } else if (bag && roll.parent !== hero.bones.bag) { hero.bones.bag.add(roll); roll.position.set(.03, -.14, -.05); roll.rotation.set(-.30, 0, -.10); }
     }
 
+    function destination() {
+      const s=me();
+      if (s.done || S.busy) return null;
+      if (S.inside) {
+        if (s.aligned) return ['Outside','Leave by the blue door.',198,1.3];
+        if (!s.found) return ['Boxes','Read the labels on the boxes.',201.1,.1];
+        return ['Desk','The desk is beside the window.',199.7,-.75];
+      }
+      if (!s.aligned) return ['House','Go to Raghava’s blue door.',4.4,4.2];
+      if (s.told) return ['Well','Look for Kavya near the lantern.',2,.7];
+      if (!s.asked) return ['Last house','Follow the lane to Lakshmi Amma.',17,34.9];
+      if (!s.lamp) return ['Lamp','Look beside the door.',ASIDE[0]-.6,ASIDE[1]+.7];
+      return ['Courtyard','Go to the centre of the courtyard.',LAMP[0]-.7,LAMP[1]+.6];
+    }
+    const helper=journey ? (await import('./village/discovery.js')).routeButton(G,destination) : null;
     // ---------- pictures ----------
     const FLAME = () => [[glow.x, glow.y - .10 + .072, glow.z], -.62 + .5, .015, 1.36], YARD = [[...(p => [p[0], .80, p[1]])(yard(-.98, 3.85))], -.62 + .62, .20, 4.7], NIGHT = [[.1, 2.35, -.6], .20, -.03, 8.2], HILL = [-94, -302];
     const between = (a, b, u) => a.flat().map((v, i) => lerp(v, b.flat()[i], u));
     return S.chapter({
       sun: SUN, moving: [...S.pots.own, ...S.folk.map(p => p.root), lamp, roll, cup, own.lantern], things, start: { at: AFTER, face: -1.2 }, afresh: true, own, panel, lights, get tale() { return tale; },
       showAll() { const k = room.g.visible; room.g.visible = true; sheet.visible = roll.visible = true; damp.wet(1); return () => { room.g.visible = k; place(); }; },
-      reset() { panel.close(); tale?.stop(); tale = null; S.reset(); glide = null; walked = DOWN; idle = hinted = 0; bus = -1; opening = 0; dim = 0; again = false; motor.stop(); if (coil.parent !== suri.root) { suri.root.add(coil); coil.scale.setScalar(1); } }, restore() { S.eve = 0; S.eve = hour(); S.restore(); place(); S.eve = want = hour(); },
+      reset() { helper?.hide(); panel.close(); tale?.stop(); tale = null; S.reset(); glide = null; walked = DOWN; idle = hinted = 0; bus = -1; opening = 0; dim = 0; again = false; motor.stop(); if (coil.parent !== suri.root) { suri.root.add(coil); coil.scale.setScalar(1); } }, restore() { S.eve = 0; S.eve = hour(); S.restore(); place(); S.eve = want = hour(); },
       outdoors() { if (me().aligned) { place(); if (!me().seen.dusk) { me().seen.dusk = true; bus = 0; } } }, resume(first) { if (S.inside) V.home(); if (first || !me().seen.start) { me().seen.start = true; if (Math.hypot(P.pos.x - MARKER[0], P.pos.z - MARKER[1]) < 5) { walked = 0; const [x, z, a] = down[0]; S.at(kavya, x, world.groundAt(x, z, .4), z, a); } soon(() => tell(SAY.start, 5), 1.0); } return false; },
-      goal() { const s = me(), g = s.done ? 'done' : s.told ? 'kavya' : s.marked ? 'tell' : s.heard ? 'mark' : s.lamp === 2 ? 'sit' : s.lamp === 1 ? 'set' : s.asked ? 'fetch' : s.aligned ? 'lakshmi' : s.found ? 'desk' : S.inside ? 'box' : 'house'; return { title: 'A Story Nobody Remembers', text: w(GOALS[g]), done: s.done }; },
+      goal() { const s = me();
+        if(journey && !s.done) {
+          let text;
+          if(S.inside && s.aligned) text='Take the survey outside.';
+          else if(!S.inside && !s.aligned) text='Return to Raghava’s blue door.';
+          else if(S.inside && s.seen.laid) text='Match the rubbing to the fork on the survey.';
+          else if(s.asked && s.lamp===2 && !s.heard && s.second>1) text='Resume the story beside the lamp.';
+          if(text) return {title:'A Story Nobody Remembers',text,done:false};
+        }
+        const g = s.done ? 'done' : s.told ? 'kavya' : s.marked ? 'tell' : s.heard ? 'mark' : s.lamp === 2 ? 'sit' : s.lamp === 1 ? 'set' : s.asked ? 'fetch' : s.aligned ? 'lakshmi' : s.found ? 'desk' : S.inside ? 'box' : 'house'; return { title: 'A Story Nobody Remembers', text: w(GOALS[g]), done: s.done }; },
       journal(add, signs, book) { S.notes(add, book); wellNotes(add, w, state.well); const s = me(), n = (k, extra) => add(w(JOURNAL[k][0]), w(JOURNAL[k][1]), extra); if (s.found) n(s.aligned ? 'hill' : 'survey', d => { const i = new Image(); i.src = panel.picture(); i.alt = 'Grandfather’s survey of Velaneri'; i.className = 'sketch'; d.prepend(i); }); if (s.heard) n('tale'); if (s.marked) n('marked'); return ''; },
       next() { const f = S.film; if (f === 'lamp' && S.fT > 2.3 && S.fT < 6.4 && !glide) S.fT = 6.4; else if (f === 'back' && S.fT > .3) S.fT = 9; else if (f === 'night' && S.fT > .5) S.fT = 9; },
       film(k) {
@@ -112,14 +137,20 @@ export default {
         if (S.film === 'night') { if (f > 1.1 && coil.parent === suri.root) { suri.M.carry(0); hang(); snd.paper(); } if (f > 5.6) { if (coil.parent === suri.root) { suri.M.carry(0, true); hang(); } for (const p of [kavya, suri]) p.gaze = null; S.roll(null); V.clearCut(); V.behind(true); ui.finish(w(END.title), w(END.text)); } }
       },
       step(dt, t) {
+        helper?.refresh();
         const s = me(); want = hour(); if (want > S.eve) S.eve = Math.min(want, S.eve + dt * .04); life.night = S.eve; S.step(dt, t); lit += ((s.lit ? 1 : 0) - lit) * (1 - Math.exp(-dt * 2.6)); if (dim) U.uGiT.value.multiplyScalar(1 - .88 * dim); if (!S.inside) { lights.step(S.eve, t, P.pos); damp.step(dt, true); } held();
         flames.halo.value = 1; if (hero.kneeling > .5 && !S.film && P.speed > .25) { hero.kneel(0); hero.carry(0); }
         if (!G.playing) return; if (bus >= 0) { bus += dt; const d = 16 + Math.abs(bus - 1) * 13; motor.set(4 + bus * 1.2, d); if (bus > .8 && bus - dt <= .8) life.cap('bus', { x: -26, y: 1, z: -48 }, 1); if (bus > 9) { bus = -1; motor.stop(); if (!talk.on && !S.film) tell(SAY.dusk, 4.5); } }
+        if(journey && (ui.panel || S.busy)) return;
+        if (journey && S.inside && !talk.on && !S.film && easy()) {
+          idle+=dt;
+          if(idle>20 && !s.done) { idle=-10; ui.say(destination()[1],5); }
+        }
         if (S.inside || talk.on || S.film) return; if (walked < DOWN - .02) { walked = S.stroll(kavya, down, walked, true, dt, { pace: 1.35 }); if (walked >= DOWN - .02) kavya.want = S.facing(kavya, WELL); }
         if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) ui.goal();
-        idle += dt; if (P.speed > 1) idle = Math.min(idle, 20); if (easy() && idle > 34 && t > hinted) { hinted = t + 30; idle = 0; const h = s.done ? null : s.told ? 'kavya' : s.marked ? 'mark' : s.heard ? 'mark' : s.lamp === 2 ? 'sit' : s.lamp === 1 ? 'set' : s.asked ? 'fetch' : s.aligned ? 'lakshmi' : 'door'; if (h) tell(SAY.hint[h], 5); }
+        idle += dt; if (P.speed > 1) idle = Math.min(idle, 20); if (easy() && idle > 34 && t > hinted) { hinted = t + 30; idle = 0; const h = s.done ? null : s.told ? 'kavya' : s.marked ? null : s.heard ? 'mark' : s.lamp === 2 ? 'sit' : s.lamp === 1 ? 'set' : s.asked ? 'fetch' : s.aligned ? 'lakshmi' : 'door'; if (h) tell(SAY.hint[h], 5); }
       },
-      leave() { panel.dispose(); tale?.stop(); tale = null; motor.stop(); hero.carry(0, true); hero.kneel(0, true); for (const m of [lamp, roll, cup]) if (m.parent !== own) own.add(m); if (coil.parent !== suri.root) { suri.root.add(coil); coil.scale.setScalar(1); } lakshmi.sits = null; lakshmi.M.kneel(0, true); kavya.gaze = suri.gaze = null; for (const d of [disc, ...cloth.discs]) world.discs.splice(world.discs.indexOf(d), 1); world.covers.splice(world.covers.indexOf(cloth.cover), 1); for (let i = 0; i < 4; i++) U.uLamp.value[i].w = 0; A.feeder.position.y = A.feederDown; dug.feeder = false; A.gateAt(0); A.boardAt(false); S.queue(); S.eve = -1; life.night = 0; },
+      leave() { helper?.hide(); panel.dispose(); tale?.stop(); tale = null; motor.stop(); hero.carry(0, true); hero.kneel(0, true); for (const m of [lamp, roll, cup]) if (m.parent !== own) own.add(m); if (coil.parent !== suri.root) { suri.root.add(coil); coil.scale.setScalar(1); } lakshmi.sits = null; lakshmi.M.kneel(0, true); kavya.gaze = suri.gaze = null; for (const d of [disc, ...cloth.discs]) world.discs.splice(world.discs.indexOf(d), 1); world.covers.splice(world.covers.indexOf(cloth.cover), 1); for (let i = 0; i < 4; i++) U.uLamp.value[i].w = 0; A.feeder.position.y = A.feederDown; dug.feeder = false; A.gateAt(0); A.boardAt(false); S.queue(); S.eve = -1; life.night = 0; },
       // for tests and the review pages
       jump: { find, lay, study, show, takeLamp, setLamp, sitDown, mark, steps, finish, returned, LAMP, ASIDE, HER, HIS, get lit() { return lit; }, get walked() { return walked; }, DOWN },
     });

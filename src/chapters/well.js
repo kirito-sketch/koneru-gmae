@@ -15,7 +15,8 @@ export default {
   stage,
   async level({ G, root: own }, S) {
     const { E, V, P, ui, snd, state, hero, talk } = G, { A, lakshmi, suri, kavya, pots, room, life, w, tell, T, soon } = S, me = () => state.well, easy = () => state.mode !== 'seek', [FX, FZ] = FORK, edge = (k, r = TRAY) => [FX + SLOT[k][0] * r, FZ + SLOT[k][1] * r];
-    const comparison = journey ? (await import('./village/discovery.js')).compare : null;
+    const discovery = journey ? await import('./village/discovery.js') : null;
+    const comparison = discovery?.compare;
     const rope = makeRope(own, A.bucket), cup = makeCup(own), leaf = makeLeaf(own), weeds = makeWeeds(own, A.mat.weed, cut), dust = makeDust(own, 40);
     // the way the water can go. The lane side runs on into the dry channel that serves the houses
     const way = laneWay(own), field = strip(own, slope([edge('field', .40), ...ARMS.field.slice(0, 3), [-.75, -4.55]], .155, .02), .15), lip = strip(own, slope([edge('feeder', .30), edge('feeder', .62)], .29, .20), .13), tray = pool(own, FX, FZ, .41, .165, .262);
@@ -66,7 +67,21 @@ export default {
         tell(SAY[kind], 4); const attempt=s.pours;
         if (easy() && s.pours > 1) soon(() => { if (!talk.on && attempt===s.pours && !s.ran && !S.film) tell(SAY.hint[kind === 'leak' && s.gate ? 'leakGate' : kind], 5); }, 4.2); done(); }, journey ? 2.0 : 2.5);
     }
-    function ran() { const s = me(); S.roll(null); S.busy = false; s.ran = true; lip.wet(.4, 1); V.clearCut(); V.behind(); tell(SAY.right, 3.4); snd.memory(.05); ui.newNote(); done(); soon(() => { if (!s.lip && !talk.on) lipTalk(); }, 2.4); }
+    function ran() { const s = me(); S.roll(null); S.busy = false; s.ran = true; lip.wet(.4, 1); V.clearCut(); V.behind(); tell(SAY.right, 3.4); snd.memory(.05); ui.newNote(); done(); if (!journey) soon(() => { if (!s.lip && !talk.on) lipTalk(); }, 2.4); }
+    // The stone's three branches can be inspected in any order. Neither outlet
+    // costs a sample. Only following the inlet starts Kavya's discovery.
+    const branches = [
+      ['field', 'Examine the field channel', 'The bed slopes down towards the fields. This side carries water away.'],
+      ['lane', 'Examine the village channel', 'The leaf went downhill to the houses. The water entered somewhere else.'],
+      ['feeder', 'Examine the buried channel', ''],
+    ];
+    function examine([key,,text]) {
+      if (key==='feeder') return lipTalk();
+      const s=me(), first=!s.seen[key];
+      s.seen[key]=true; hero.reach('touch'); P.busy=.85;
+      if (first) ui.newNote();
+      ui.say(text,5); done();
+    }
     function lipTalk() { chat('lip', kavya, () => { S.roll('dust'); feet = 0; }, { hold: [[FX + .55, .72, FZ + .10], -1.95, .40, 4.8], at: () => S.facing(kavya, FORK), on: id => { if (id === 'older') kavya.M.reach('point'); } }); }
     // the old feeder comes up out of the dust
     const uncover = v => { A.feeder.position.y = A.feederDown * (1 - v); dug.feeder = v > .6; };
@@ -80,16 +95,20 @@ export default {
 
     // ---------- the marker stone ----------
     function clear() { hero.reach('brush'); P.busy = 1.9; S.busy = true; snd.paper(); soon(() => { me().cleared = true; }, 1.0); soon(() => { S.busy = false; done(); }, 1.9); }
-    function rub() { P.look({ x: MARKER[0], z: MARKER[1] }); own.sheet = openRub(G, () => { me().feederRubbing = true; own.sheet = null; ui.newNote(); done(); soon(() => { if (!talk.on) chat('survey', kavya, finish); }, .9); }); }
+    function rub() { P.look({ x: MARKER[0], z: MARKER[1] }); own.sheet = openRub(G, () => { me().feederRubbing = true; own.sheet = null; ui.newNote(); done(); soon(() => { if (!talk.on && (!journey || (G.playing && !ui.panel && !S.inside && !P.steered && S.near(kavya,2.5)))) chat('survey', kavya, finish); }, .9); }); }
     function finish() { me().done = true; S.roll('hill'); snd.memory(.05); done(); }
 
     const at = (p, r, t, f, y = .4) => ({ x: p[0], y, z: p[1], r, t: S.out(t), f }), hands = () => !flat(), news = k => !me().seen[k + (me().ran ? 2 : 1)], heardOf = k => { const n = me().ran ? 1 : 0; me().seen[k + (n + 1)] = true; tell(SAY[k][n], 5); G.save(); };
     const things = [
+      ...(journey ? branches.map(branch => ({
+        ...at(edge(branch[0],.97),1.62,()=>me().ran&&!me().lip&&branch[1],()=>examine(branch)),
+        priority:.5,
+      })) : []),
       { x: ROPE[0] - .1, y: 1.2, z: ROPE[2] + .25, r: 1.9, t: S.out(() => { const s = me(); return onRim() ? false : gripping ? (journey ? 'Haul the bucket' : 'Pull') : !flat() && (s.pulls ? 'Take the rope again' : 'Take the rope'); }), f: () => gripping ? pull() : take() },
       { x: WELL[0] - 1.1, y: .7, z: WELL[1] - .35, r: 1.75, t: S.out(() => { const s = me(); return onRim() && !settle && hands() && (!s.cuts ? 'Look at the wall behind the bucket' : !s.matched && 'Hold the notebook to the wall'); }), f: () => me().cuts ? match() : look() },
       { x: RIM[0] - .30, y: 1.15, z: RIM[2] - .25, r: 1.5, t: S.out(() => { const s = me(); return s.matched && !s.ran && s.cup === 0 && s.board !== 1 && 'Dip the cup'; }), f: dip },
       S.npc(suri, 2.0, () => hands() && !(onRim() && !me().matched) && (!over('suri') || (me().matched && !over('cup'))) && 'Talk to Suri', () => chat(over('suri') && me().matched ? 'cup' : 'suri', suri)),
-      S.npc(kavya, 2.5, () => { const s = me(); return hands() && (s.ran && !s.lip ? 'Look at the wet lip' : s.feederRubbing && !s.done ? 'Show Kavya the rubbing' : s.done && G.following() && 'Ask about the survey'); }, () => me().done ? G.onward() : me().lip ? chat('survey', kavya, finish) : lipTalk()),
+      S.npc(kavya, 2.5, () => { const s = me(); return hands() && (!journey && s.ran && !s.lip ? 'Look at the wet lip' : s.feederRubbing && !s.done ? 'Show Kavya the rubbing' : s.done && G.following() && 'Ask about the survey'); }, () => me().done ? G.onward() : me().lip ? chat('survey', kavya, finish) : lipTalk()),
       { ...at([FX + .1, FZ + .35], 1.55, () => me().cup === 1 && 'Pour the cup', pour), priority: 1.7 },
       at(edge('field', .62), 1.35, () => { const s = me(); return s.matched && !s.ran && s.cup !== 1 && (s.board === 1 ? 'Slide the board into the field slot' : s.board === 2 && 'Lift the board out'); }, () => me().board === 1 ? slot() : lift()),
       at(edge('lane', .66), 1.3, () => { const s = me(); return s.matched && !s.ran && s.board !== 1 && (s.gate ? 'Close the lane gate' : 'Open the lane gate'); }, gate),
@@ -109,15 +128,45 @@ export default {
     }
     function rest() { const [x, y, z, a] = way.at(way.length - .42); leaf.position.set(x + .03, y + .012, z); leaf.rotation.set(0, a + .5, 0); }
 
+    function destination() {
+      const s=me();
+      if (s.done || S.busy || gripping) return null;
+      if (S.inside) return ['Outside','The well is outside.',198,1.3];
+      if(s.feederRubbing) {
+        const p=kavya.root.position;
+        return ['Kavya','Show Kavya the rubbing.',p.x,p.z];
+      }
+      if (s.lip) return ['Stone','The channel climbs past the neem.',10.4,-6.3];
+      if (s.ran || s.cup || s.board===1) return ['Fork','Look around the round stone.',1.75,-2.4];
+      if (s.matched) return ['Cup','The cup is by the bucket.',2.55,-.75];
+      if (onRim()) return ['Cuts','Look behind the bucket.',2.85,.2];
+      return ['Rope','Stand by the rope.',2.9,-1.1];
+    }
+    const helper=discovery?.routeButton(G,destination);
     const views = { hill: [[MARKER[0] - .3, 1.45, MARKER[1] - .1], -1.22, .10, 6.2], dust: [[4.6, .1, -4.7], -.46, .50, 6.6] };
     return S.chapter({
       moving: [...pots.own, ...S.folk.map(p => p.root), A.bucket, ...rope.all, cup, leaf, A.gate, A.board], things, start: { at: [1.75, .575, -.45], face: Math.PI / 2 }, afresh: true, own, parts: { rope, way, field, lip, tray, leaf, cup, weeds },
       showAll() { const k = room.g.visible; room.g.visible = true; way.wet(1); field.wet(1); lip.wet(1); tray.fill(1); leaf.visible = cup.visible = weeds.g.visible = true; dust.puff(0, 1, 3, 1, .1); return () => { room.g.visible = k; place(); }; },
-      reset() { S.reset(); A.rope.visible = false; gripping = false; pulling = -1; settle = 0; glide = null; idle = hinted = moved = 0; said = -1; moving = 99; outcome = null; inTray = false; S.busy = false; own.sheet = null; G.$('match').className = G.$('rub').className = ''; }, restore() { S.restore(); place(); },
+      reset() { helper?.hide(); S.reset(); A.rope.visible = false; gripping = false; pulling = -1; settle = 0; glide = null; idle = hinted = moved = 0; said = -1; moving = 99; outcome = null; inTray = false; S.busy = false; own.sheet = null; G.$('match').className = G.$('rub').className = ''; }, restore() { S.restore(); place(); },
       resume(first) { if (S.inside) V.home(); if (first || (!me().seen.start && !me().pulls)) { me().seen.start = true; S.at(kavya, BESIDE[0], .575, BESIDE[1], turn(BESIDE, WELL)); moving = 0; soon(() => tell(SAY.start, 5), 1.0); } return false; },
-      goal() { const s = me(), g = s.done ? 'done' : s.feederRubbing ? 'talk' : s.cleared ? 'rub' : s.lip ? (Math.hypot(P.pos.x - MARKER[0], P.pos.z - MARKER[1]) < 3.2 ? 'weeds' : 'feeder') : s.ran ? 'lip' : s.matched ? (over('cup') || s.pours || s.cup ? 'pour' : 'cup') : s.cuts ? 'match' : s.pulls >= 4 ? 'wall' : 'rope'; const retry = journey && s.cup===2 && s.seen.sample && !s.ran;
+      goal() { const s = me();
+        if(journey && !s.done) {
+          let text;
+          if(S.inside) text='Return outside to the well.';
+          else if(s.feederRubbing) text='Show Kavya the rubbing.';
+          else if(s.ran && !s.lip) text='Which branch brings water into the fork?';
+          else if(!s.ran && s.board===1) text='Fit the board in the field slot.';
+          else if(!s.ran && s.matched && !s.cup) text='Take a sample from the bucket.';
+          if(text) return {title:'The Last Well',text,done:false};
+        }
+        const g = s.done ? 'done' : s.feederRubbing ? 'talk' : s.cleared ? 'rub' : s.lip ? (Math.hypot(P.pos.x - MARKER[0], P.pos.z - MARKER[1]) < 3.2 ? 'weeds' : 'feeder') : s.ran ? 'lip' : s.matched ? (over('cup') || s.pours || s.cup ? 'pour' : 'cup') : s.cuts ? 'match' : s.pulls >= 4 ? 'wall' : 'rope'; const retry = journey && s.cup===2 && s.seen.sample && !s.ran;
         return { title: 'The Last Well', text: retry ? (s.board===1 ? 'Fit the board in the field slot.' : 'Adjust the fork. Suri left another sample by the tray.') : w(GOALS[g]), done: s.done }; },
-      journal(add, signs, book) { S.notes(add, book); wellNotes(add, w, me()); return ''; },
+      journal(add, signs, book) { S.notes(add, book); wellNotes(add, w, me());
+        if(journey && me().ran) {
+          for (const [key,label,text] of branches) if(text && me().seen[key]) add(label.replace('Examine the ',''),text);
+          if(me().lip) add('The old feeder','Water comes down from the hill. Follow the channel uphill to find its source.');
+        }
+        return ''; },
       next() { const f = S.film, t = S.fT; if (f === 'match' && t > .6) matched(); else if (f === 'run' && t > 2.4) { S.fT = 99; } else if (f === 'dust' && t > .5) S.fT = 99; else if (f === 'hill' && t > .5) S.fT = 99; },
       film(k) {
         const wide = v => v.flat().map((q, i) => i === 5 ? q * k : q), cut0 = S.fT < .05 || (G.calm() && S.fT < .1); if (S.film === 'match') return [wide(wallView()), cut0]; if (S.film === 'hill') return [wide(views.hill), cut0]; if (S.film === 'dust') { const u = smooth(.4, 4.2, S.fT), v = views.dust; return [wide(G.calm() ? v : [[3.0 + 2.6 * u, .1, -3.4 - 2.1 * u], v[1], v[2], v[3]]), cut0]; }
@@ -129,9 +178,10 @@ export default {
         if (S.film === 'match' && f > 4.4) matched();
         if (S.film === 'run') { if (f > 99) { way.wet(way.length - .3, 1); rest(); } if (f > 99 || (f > 3 && way.head < 0 && !way.running)) { rest(); ran(); } }
         if (S.film === 'dust') { const k = clamp((f - .5) / 3.2); uncover(k); if (f < 3.7 && (feet += dt) > .09) { feet = 0; const [x, z] = up[Math.min(up.length - 1, Math.floor(k * up.length))] || up[0]; for (let i = 0; i < 2; i++) dust.puff(x - .3 + Math.random() * .8, .08, z - .9 + Math.random() * .5, .7, 1.5, (Math.random() - .5) * .8, (Math.random() - .5) * .8, .55); } if (f > 5) { uncover(1); S.roll(null); me().lip = true; me().walked = 0; V.clearCut(); V.behind(); done(); } }
-        if (S.film === 'hill' && f > 4.2) { S.roll(null); V.clearCut(); V.behind(true); ui.finish(w(END.title), w(END.text)); }
+        if (S.film === 'hill' && f > 4.2) { S.roll(null); V.clearCut(); V.behind(true); if (journey && G.following()) G.onward(); else ui.finish(w(END.title), w(END.text)); }
       },
       step(dt, t) {
+        helper?.refresh();
         const s = me(); S.watch = !s.lip && (s.cup === 1 || tray.level > .03 || way.running || field.running) ? { x: FX, z: FZ, y: -.9 } : gripping || pulling >= 0 ? { x: WELL[0], z: WELL[1], y: 0 } : null; S.step(dt, t); dust.step(dt, E.H * E.q); [way, field].forEach(q => q.step(dt)); lip.step(dt, s.ran && !s.lip); tray.step(dt);
         // the rope goes where his hands take it
         if (pulling >= 0 && (!journey || (G.playing && !ui.panel))) { pulling += dt; if (pulling >= 1.7) pulled(); } if (settle) { settle += dt; if (settle > 1.0) { settle = 0; landed(); } }
@@ -146,11 +196,17 @@ export default {
         if (moving < ASIDE_L - .02) { moving = S.stroll(kavya, aside, moving, true, dt, { pace: 1.0 }); if (moving >= ASIDE_L - .02) kavya.want = S.facing(kavya, WELL); } // she makes room at the rope
         // Kavya comes down to the fork once the marks match, and leads the way up the feeder. She never gets far ahead
         if (s.matched && !s.lip && feet < DOWNHILL - .02) { feet = S.stroll(kavya, path, feet, true, dt, { pace: 1.1 }); if (feet >= DOWNHILL - .02) kavya.want = S.facing(kavya, FORK); }
-        if (s.lip && !s.feederRubbing) { const d = Math.hypot(kavya.root.position.x - P.pos.x, kavya.root.position.z - P.pos.z), go = s.walked < LONG - .05 && (d < 2.9 || (moved && d < 4.2)); moved = go; s.walked = S.stroll(kavya, up, s.walked, go, dt, { pace: d < 1.5 ? 1.5 : 1.15 }); if (!go) kavya.want = s.walked >= LONG - .1 ? S.facing(kavya, MARKER) : S.facing(kavya, [P.pos.x, P.pos.z]); const k = s.walked > 6.5 ? 1 : s.walked > 2.4 ? 0 : -1; if (k > said) { said = k; tell(SAY.feeder[k], 5); } if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) ui.goal(); }
+        if (s.lip && !s.feederRubbing) { const d = Math.hypot(kavya.root.position.x - P.pos.x, kavya.root.position.z - P.pos.z), go = s.walked < LONG - .05 && (d < 2.9 || (moved && d < 4.2) || (journey && Math.hypot(P.pos.x-MARKER[0],P.pos.z-MARKER[1]) < 3)); moved = go; s.walked = S.stroll(kavya, up, s.walked, go, dt, { pace: d < 1.5 ? 1.5 : 1.15 }); if (!go) kavya.want = s.walked >= LONG - .1 ? S.facing(kavya, MARKER) : S.facing(kavya, [P.pos.x, P.pos.z]); const k = s.walked > 6.5 ? 1 : s.walked > 2.4 ? 0 : -1; if (k > said) { said = k; tell(SAY.feeder[k], 5); } if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) ui.goal(); }
         // a Wanderer who stands still for long is told where to look. A Seeker is left alone
-        idle += dt; if (easy() && idle > 34 && t > hinted) { hinted = t + 30; idle = 0; const h = s.done ? null : s.feederRubbing ? null : s.cleared ? 'rub' : s.lip ? (s.walked > LONG - 1 ? 'weeds' : 'feeder') : s.ran ? null : s.cup === 1 ? 'pour' : s.matched ? (s.cup===2 && journey ? null : s.pours ? outcome || 'dip' : 'dip') : s.cuts ? 'book' : s.pulls >= 4 ? 'wall' : 'rope'; if (h) tell(SAY.hint[h], 5); }
+        if (journey && (ui.panel || S.busy)) return;
+        idle += dt;
+        if (journey && s.ran && !s.lip && easy() && idle>18) {
+          ui.say('Look for a groove that climbs away from the fork. Water runs down it.',5);
+          idle=-10;
+        }
+        if (easy() && idle > 34 && t > hinted) { hinted = t + 30; idle = 0; const h = s.done ? null : s.feederRubbing ? null : s.cleared ? 'rub' : s.lip ? (s.walked > LONG - 1 ? 'weeds' : 'feeder') : s.ran ? null : s.cup === 1 ? 'pour' : s.matched ? (s.cup===2 && journey ? null : s.pours ? outcome || 'dip' : 'dip') : s.cuts ? 'book' : s.pulls >= 4 ? 'wall' : 'rope'; if (h) tell(SAY.hint[h], 5); }
       },
-      leave() { letGo(); hero.carry(0, true); if (cup.parent !== own) own.attach(cup); if (A.board.parent !== S.root) S.root.attach(A.board); A.boardAt(false); A.gateAt(0); A.rope.visible = true; life.wheel = 0; A.bucket.position.set(WELL[0], A.bucketY, WELL[1] + .02); A.bucket.rotation.set(0, 0, 0); uncover(0); wetWall(0); own.sheet = null; talk.stop(); G.$('match').className = G.$('rub').className = ''; },
+      leave() { helper?.hide(); letGo(); hero.carry(0, true); if (cup.parent !== own) own.attach(cup); if (A.board.parent !== S.root) S.root.attach(A.board); A.boardAt(false); A.gateAt(0); A.rope.visible = true; life.wheel = 0; A.bucket.position.set(WELL[0], A.bucketY, WELL[1] + .02); A.bucket.rotation.set(0, 0, 0); uncover(0); wetWall(0); own.sheet = null; talk.stop(); G.$('match').className = G.$('rub').className = ''; },
       jump: { take, pull, look, match, matched, dip, pour, lift, slot, gate, clear, rub, finish, way: up, LONG, get gripping() { return gripping; }, get pulling() { return pulling; }, ROPE, SIDE },
     });
   },

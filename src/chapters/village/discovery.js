@@ -91,14 +91,15 @@ export function memoryFrame() {
 export function routeButton(G, current) {
   const b=document.createElement('button');
   b.style.cssText='pointer-events:auto;grid-column:2;justify-self:start;padding:0 14px;min-height:44px;margin-top:5px;font-size:16px;color:#ffebba;background:#21180dd9;border:1px solid #ddbd78;border-radius:8px';
-  let walking=false, name='';
+  let walking=false, name='', route=null;
   function hide(){ b.remove(); walking=false; }
   function refresh() {
     const goal=current();
     if (!goal || G.state.mode==='seek' || !G.playing || G.talk.on || G.ui.panel || G.chapter.filming || G.V.cut) return hide();
     const [title,,x,z]=goal, p=G.P;
     if (x===undefined || (!walking && Math.hypot(p.pos.x-x,p.pos.z-z)<1.65)) return hide();
-    if (name!==title || !p.path.length) walking=false;
+    if (walking && name!==title && p.path===route) p.halt();
+    if (name!==title || !p.path.length || route!==p.path) walking=false;
     name=title;
     const label=walking?'Stop walking':'Walk there';
     if(b.textContent!==label) b.textContent=label;
@@ -112,7 +113,7 @@ export function routeButton(G, current) {
       G.P.route(goal[2],goal[3]);
       if (!G.P.path.length) G.ui.say(goal[1],4);
     }
-    walking=!!G.P.path.length; G.$('view').focus(); refresh();
+    route=G.P.path; walking=!!route.length; G.$('view').focus(); refresh();
   };
   return {hide,refresh};
 }
