@@ -13,8 +13,9 @@ Written after the Stage 1 audit of repository commit `517ec21` against the campa
 | 3. Village environment and NPC systems | Second version: ambience with captions, Lakshmi lowers her pot, Suri mends rope, Kavya's own head |
 | 4. Level 1, Homecoming | Playable from the bus to Kavya's call. Waiting for review |
 | 5. [Level 2, The Last Well](LEVEL_02_THE_LAST_WELL.md) | Playable from start to rubbing, connected to Level 1. Waiting for review |
-| Level 3 survey puzzle | Built separately by Codex. Registration and the Level 2 to 3 connection wait for integration |
-| [The Last House](CINEMATIC_STORYBOARD.md) | Isolated preview at `#legend`, with an entry point for Level 3 |
+| [Level 3, A Story Nobody Remembers](LEVEL_03_A_STORY_NOBODY_REMEMBERS.md) | Playable from the marker stone to the well after dark, connected to Level 2. Codex's survey puzzle fitted to the shared village. Waiting for review |
+| [The Last House](CINEMATIC_STORYBOARD.md) | Plays at Lakshmi Amma's lamp in Level 3. `#legend` stays for looking at it beat by beat |
+| Level 4 and combat | Not started, on purpose |
 | 6 to 9 | Not started |
 | Levels 6 to 15 | Not started, on purpose |
 
@@ -46,14 +47,14 @@ One old fault turned up: the contact-shading pass sampled between pixel rows and
 
 ## 4. Missing 3D assets
 
-The tracker lists every one. The largest gaps for the first five levels: field terrain and the second well view (L02), the lamp-lit night room and map table (L03), forest path, survey camp and marker stones (L04). For later levels, everything except the court, the twelve GLB prototypes and the village still has to be built.
+The tracker lists every one. The largest gaps for the first five levels: field terrain and the second well view (L02), forest path, survey camp and marker stones (L04). For later levels, everything except the court, the twelve GLB prototypes and the village still has to be built.
 
 ## 5. Missing character animations
 
 | Who | Missing |
 | --- | --- |
 | Vinay | Opening a door by hand, fitting map pieces, climbing, wading, boarding a raft, talking gestures. Two-handed lift and lower, hauling, dipping, pouring, clearing and rubbing exist since Level 2 |
-| Lakshmi Amma | Sitting and telling the story, lighting the lamp |
+| Lakshmi Amma | Gestures while she talks. She kneels, lights the lamp and sits since Level 3 |
 | Kavya | Writing notes, measuring |
 | Suri | Hauling the rope himself (Vinay does it) |
 | Nerali | Everything. She is a puppet and a reflection so far. She needs a full figure by Level 9 |

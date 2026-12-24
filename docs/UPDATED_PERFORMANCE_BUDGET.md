@@ -2,6 +2,50 @@
 
 Targets from the brief: desktop 60 frames a second, phones 30, Low near 150,000 visible triangles and 100 draw calls, first download under 10 MB compressed.
 
+## Levels 1 to 3, before and after Level 3
+
+*Before* is commit `ff7b3b2`, Levels 1 and 2. *Now* is the integrated campaign, drawn by the real game at 1280 x 720 from the same places. The later hours are Level 3's.
+
+| View | Low before: calls, triangles | Low, late afternoon | Low, after dark | High before | High, late afternoon | High, after dark |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arrival | 91, 132,193 | 96, 134,991 | 94, 131,321 | 96, 177,517 | 102, 182,915 | 96, 174,041 |
+| At the well | 70, 84,909 | 71, 80,285 | 69, 73,745 | 75, 118,033 | 75, 110,809 | 71, 104,265 |
+| In the lane | 48, 62,037 | 60, 74,431 | 59, 74,891 | 52, 87,929 | 64, 100,323 | 61, 100,779 |
+| Last house, looking back | 98, 134,984 | 93, 127,561 | 93, 128,867 | 104, 182,908 | 99, 175,485 | 95, 171,587 |
+| Raghava's room | 51, 44,919 | 55, 45,019 | 54, 45,479 | 53, 49,053 | 57, 49,153 | 56, 49,613 |
+| The stone fork | 85, 103,357 | 97, 117,729 | 95, 114,059 | 90, 145,190 | 102, 159,562 | 97, 153,288 |
+| The courtyard (new) | | 55, 70,068 | 54, 70,528 | | 59, 90,973 | 56, 91,429 |
+
+**Every Low view stays under 150,000 triangles and 100 draw calls.** The afternoon counts were taken before the unlit lamps and windows were hidden by day, which saves two or three more calls.
+
+**On a real graphics chip**, Apple M4, Chrome, 1654 x 947 at 2x, High, scale 1.22, through the private preview, `#measure`:
+
+| | Before, Levels 1 and 2 | Now, Levels 1 to 3 |
+| --- | ---: | ---: |
+| Frames | 4,351 | 8,598 |
+| Middle, 95% | 16.7 ms, 18.1 ms | 16.7 ms, 18.1 ms |
+| Over 25 ms | 1 | 4 |
+| Longest | 67 ms, on the way into Level 2 | 300 ms, on the way into Level 3, behind its card |
+| Into Level 2 | 2.0 s | 1.2 s |
+| Game logic a frame | 0.27 ms | 0.19 ms |
+| Script memory at the title, at the end | 56 MB, 49 MB | 47 MB, 49 MB |
+
+The other three slow frames: 50 ms once while running in Level 1, 150 ms when the survey is unrolled for the first time, and one more on the way into Level 3. Dusk, the lamp, the shadow play and the walk after dark had none. "Lifting the pot" recorded no frames in this run because the window was covered for a moment.
+
+| Loading | Before | Now |
+| --- | ---: | ---: |
+| First load, own files | 5.3 MB | 5.3 MB |
+| Fetched for Level 3 | | 0.1 MB of code. No new pictures or models |
+| Fetched when he sits down by the lamp, and not before | | 2.2 MB: recording, puppets, captions, theatre code |
+| Mac, second visit | 1.4 s | 1.9 s, of which 0.7 s waiting for the host's first byte |
+| Mac, first opening after the preview was updated | 2.9 to 4.1 s | **17.5 s**, of which 13.3 s for page and scripts although only 0.8 MB came over the network |
+
+The slow first opening came right after the update and did not repeat. I have one measurement of it and no explanation beyond the host still preparing the new files, so it stays on the list of open points.
+
+Ten trips between Levels 2 and 3, and hearing the story four times, leave the same number of shapes, pictures, programs, colliders and page elements behind as the second time.
+
+# Levels 1 and 2, as measured before
+
 ## Low and High, before and after
 
 Drawn by the real game at 1280 x 720. Triangles include the moving shadows, which draw nearby people twice. *Before* is commit `69e287d`, the first village prototype.
@@ -71,7 +115,7 @@ Apple M4, Chrome, window 1654 x 947 at 2x, High, scale 1.22, through the private
 
 ## What has not been measured
 
-- **Any phone.** Open the preview with `#measure` at the end of the address, hold still for about two minutes, and send a screenshot of the table. No claim of 30 frames a second is made until then.
+- **Any phone.** Open the preview with `#measure` at the end of the address, hold still for about four minutes, and send a screenshot of the table. No claim of 30 frames a second is made until then.
 - Any other computer.
 
 ## Budgets for the next levels

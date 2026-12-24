@@ -17,7 +17,7 @@ Lakshmi Amma tells this story by lamplight after Vinay aligns the rubbing and su
 | 83.4–89.6 | The departure | She turns. The spring recedes. Hold the bare steps until the last question. |
 | 89.6–96.8 | The last house | Dissolve from the child’s pot to the pot at Lakshmi’s door. Return to the lamp. |
 
-**State: built as an isolated preview.** Open the game with `#legend`. The page can jump to each beat, scrub, slow down, switch captions, sound and Reduced Motion, and run the tale exactly as a level will call it. How to call it: [Level 2 notes](LEVEL_02_THE_LAST_WELL.md#playing-the-last-house). It is not connected to any level yet, and the game never fetches any of it at the start.
+**State: plays at the lamp in [Level 3](LEVEL_03_A_STORY_NOBODY_REMEMBERS.md#from-the-lamp-to-the-theatre-and-back).** To look at it by itself, open the game with `#legend`. The page can jump to each beat, scrub, slow down, switch captions, sound and Reduced Motion, and run the tale exactly as the level calls it. How to call it: [Level 2 notes](LEVEL_02_THE_LAST_WELL.md#playing-the-last-house). It is not connected to any level yet, and the game never fetches any of it at the start.
 
 | Decision | Why |
 | --- | --- |

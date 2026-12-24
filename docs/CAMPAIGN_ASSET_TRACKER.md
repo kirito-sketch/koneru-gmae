@@ -9,7 +9,7 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Asset | Reference | Level | Exists | How it is made | Triangles | Textures | Movement | Reused | Status |
 | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
 | Vinay | characters/vinay-p | all | Yes | Lofted from the sheet, `tools/vinay/build.py` | 11,936, far 1,652 | vinay.webp | 28 bones, full set, two-handed work | all levels | Rebuilt. Waiting for review |
-| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, bend, walk, carry, lower | bystanders | Done |
+| Lakshmi Amma | npcs/lakshmi…, new/portraits | 1 2 3 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, bend, walk, carry, lower, kneel, light a lamp, sit | bystanders | Done |
 | Suri | npcs/lakshmi…, new/portraits | 1 2 15 | Yes | Sculpted, one view | 7,000 | one sheet | stand, look, coil and tie rope | bystanders | Done. One drawing, so his profile is the weakest view |
 | Kavya | characters/kavya, new/portraits | 1 2 3 4 5 11 15 | Yes | Sculpted, three views | 7,000 | body + own head sheet | stand, look, point, walk | all levels | Done. Head rebuilt from her front and side drawing |
 | Bystanders (6) | as above | 1 2 3 15 | Yes | Lighter shape, other colours | 2,600 each | shared | sit, breathe, look | all village levels | Done, first version |
@@ -35,7 +35,7 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Granite hills | new/home | 1 2 4 15 | Yes | Code | 12,000 | shared noise |  | 4 8 | Done, first version |
 | Bus | new/home, new/kit | 1 | Yes | Code | 3,300 | colour only | wheels, dust |  | Done, first version |
 | Water pots, milk cans | new/kit, GLB | 1 6 14 15 | Yes | GLB pot, colour variants. Pale seam on hers | 600 each | colour only | carried | all pot scenes | Done, first version |
-| Raghava’s room | new/desk | 1 3 | Yes | Code + GLB journal | 10,400 | shared | lamp flicker | 3 | Done, first version. Night version for Level 3 |
+| Raghava’s room | new/desk | 1 3 | Yes | Code + GLB journal | 10,400 | shared | lamp flicker | 3 | Done. Darkens with the evening in Level 3 |
 | Power poles and wires | new/home | 1 2 15 | Yes | Code | 900 |  |  |  | Done, first version |
 | Loading picture | new/home | 1 | Yes | Painting at 1280 px, 192 KB |  | one | slow drift |  | Done |
 
@@ -59,9 +59,12 @@ Production methods: **Sculpt** is `tools/village/people.py`. **Paint** is `tools
 | Stone fork, feeder, marker, three cuts | new/kit, bible 8 | 2 | Yes | Code | 6,400 | shared | water front, weeds, gate, board |  | Done. The fields are still the ones of Level 1 |
 | Rope, knots, coil, turning wheel | new/kit | 2 | Yes | Code, wheel cut from the well GLB | 900 |  | hauling | 8 | Done |
 | Rubbing | bible 8 | 2 | Yes | Drawn by code | 0 (interface) | none | rub by dragging or pressing | 3 11 | Done |
-| Survey map pieces | new/desk | 3 | Codex | Separate work | 0 (interface) | | fit pieces | 11 | In progress elsewhere |
-| Oil lamp, cloth, puppet frame | new/puppet | 3 | Lamp | Code | 2,000 |  | lamp light |  | Missing |
-| Puppet film | [Storyboard](CINEMATIC_STORYBOARD.md), new/legend, new/puppet, puppets/… | 3 | Preview | Canvas, `src/theatre/house.js` | 0 | puppet sheets | 10 beats | `playLastHouse()` | Built, at `#legend`. To be placed at the lamp in Level 3 |
+| Raghava's survey | new/desk, Codex's prototype | 3 | Yes | Drawn by code from `village/plan.js`, `survey/map.js` | 0 (interface), 144 on the desk | none | rubbing slides, pins, turns; line and ring ink themselves | 4 11 | Done |
+| Survey roll, on his bag or in his hand | new/desk | 3 | Yes | Code | 400 | colour only | follows the bag | 4 | Done |
+| Brass lamp, flames | new/puppet | 3 | Yes | Code; the flame has the theatre's shape | 1,300 | none | carried, flickers | 4 11 | Done |
+| Cloth on its line | new/puppet | 3 | Yes | Code | 1,000 | none | moves a little |  | Done |
+| Door lamps, lit windows, lantern | new/home | 3 | Yes | Code, one mesh each | 1,900 | none | come on one by one | 15 | Done |
+| Puppet film | [Storyboard](CINEMATIC_STORYBOARD.md), new/legend, new/puppet, puppets/… | 3 | Yes | Canvas, `src/theatre/house.js` | 0 | puppet sheets | 10 beats | `playLastHouse()` | Done. Plays at the lamp, controls in `survey/tale.js` |
 | Girl, sage, praying king and spring | [new/legend.png](koneru/new/legend.png) | 3 | Yes | `tools/puppets/legend.py` | 0 | legend.webp, 341 KB | 20 jointed pieces | 4 landmark | Cut, hidden parts painted in, pinned |
 | Upland path, forest, streambed | new/camp, new/jungle | 4 7 | No | Height field, painted trees | 120,000 | new forest sheet | wind | 7 | Missing |
 | Survey camp | new/camp | 4 | No | Code | 12,000 | cloth |  | 11 | Missing |

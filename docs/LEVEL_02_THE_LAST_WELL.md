@@ -34,22 +34,17 @@ The cup can be dipped as often as he likes, the board comes out again and the ga
 - The change happens in place: the village, people and sounds stay, only the level's own parts are made. He keeps standing where he was.
 - If the download or the building fails, the previous level and checkpoint are put back and a panel offers **Try Again**, **Stay Here** and **Return to Title**.
 - **Start This Level Again** is in Pause while Level 2 is open. Level 1 is not touched by it.
-- The end panel of Level 2 has no Continue. It appears by itself once a next level is registered.
+- The end panel offers **Continue to A Story Nobody Remembers**, **Keep Exploring** and **Return to Title**.
 
-## For Level 3
+## For later levels
 
-The survey, its registration and the way from Level 2 to 3 are left for integration review. Everything it needs is already saved:
+`state.well.feederRubbing` is true from the moment the rubbing is taken and is only set back by starting Level 2 again. `state.well.done` is true after Kavya has seen it. [Level 3](LEVEL_03_A_STORY_NOBODY_REMEMBERS.md) needs both. The rubbing's picture is `picture()` in `well/rub.js`, drawn from `village/mark.js`.
 
-```js
-state.well.feederRubbing   // true from the moment the rubbing is taken. It is never set back except by starting Level 2 again
-state.well.done            // true after Kavya has seen it
-```
+## Added with Level 3
 
-- A chapter definition reads it before anything is loaded: `ready: s => s.well.done` and, inside the level, `G.state.well.feederRubbing`.
-- The save is `koneru.campaign` in the browser, field `well`. `clean()` in `src/chapters/index.js` turns anything that is not a true flag into `false`, so an older or damaged save reads as "no rubbing yet", never as an error.
-- Add the definition after `well` in `CHAPTERS`. `G.following()` then finds it, and Continue appears in the panel, in Pause and in `END.on` of `src/chapters/well/words.js`. Nothing in Level 2 has to change.
-- If it is set in the village, give it `place: 'velaneri'` and default-export `{ stage, level }` like `src/chapters/well.js`. It then starts without rebuilding the street.
-- The rubbing's drawing can be shown again with `cutsTexture()` from `src/chapters/village/mark.js`.
+- The marker stone and the rubbing also show the channel dividing below the three cuts, so the rubbing has something to be pinned by.
+- Your four revised lines. The queue, the tea stall, Suri and Lakshmi Amma say something new once the water has run, and they look at the fork while it does.
+- The cup now stays in his hand and tips while he pours, and Suri works at his knots. Both had been written before and never showed, because the movement code reported "nothing in his hands" all the time.
 
 ## Playing The Last House
 
@@ -68,7 +63,7 @@ It fetches its picture, recording and captions only when called, follows the clo
 
 ## Words that need your approval
 
-Lines from `docs/koneru/data/lines.json` and the handoff are used word for word and marked `*` in the code. **63 short texts in `src/chapters/well/words.js` are mine**: the rest of the talks with Suri and Kavya, what is said at each knot and each pour, hints, objectives, journal notes and the end panel. In Level 1, 55 more are unmarked, most of them from the first prototype.
+Lines from `docs/koneru/data/lines.json` and the handoff are used word for word and marked `*` in the code. **About 65 short texts in `src/chapters/well/words.js` are mine**: the rest of the talks with Suri and Kavya, what is said at each knot and each pour, hints, objectives, journal notes and the end panel. In Level 1, 55 more are unmarked, most of them from the first prototype.
 
 ## Tests
 

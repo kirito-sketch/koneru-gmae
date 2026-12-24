@@ -60,7 +60,7 @@ Progress is saved in the browser. Choose **Continue** on the same device, browse
 
 **Level 1 prototype** · The game now opens in Velaneri: the bus leaves, Lakshmi Amma has two pots, and grandfather's door is blue. See the [campaign plan](docs/CAMPAIGN_DEVELOPMENT_PLAN.md). The Stepwell Court is on the title screen and at `#court`.
 
-**Campaign 2.1** · Vinay carries an empty pot to the last house in Velaneri. In Level 3, Lakshmi Amma tells how a king crossed the world in search of water, only to find the spring above his own village. The split rock in her story guides Vinay to the court in Level 5. The campaign spans 15 planned levels. Level 1 is in development.
+**Campaign 2.1** · Vinay carries an empty pot to the last house in Velaneri. In Level 3, Lakshmi Amma tells how a king crossed the world in search of water, only to find the spring above his own village. The split rock in her story guides Vinay to the court in Level 5. The campaign spans 15 planned levels. Levels 1 to 3 can be played as one journey: [Level 2](docs/LEVEL_02_THE_LAST_WELL.md), [Level 3](docs/LEVEL_03_A_STORY_NOBODY_REMEMBERS.md).
 
 [English narration](docs/koneru/audio/KONERU-The-Last-House.mp3) · [Script](docs/koneru/audio/Script.txt) · [Puppet storyboard](docs/CINEMATIC_STORYBOARD.md) · [2.1 update ZIP](docs/koneru/KONERU-English-Story-2.1.zip)
 
@@ -132,9 +132,9 @@ Append a fragment to the local game URL to start a diagnostic run.
 | --- | --- |
 | `#intro` | Watch the opening scene by scene and frame by frame, with skeletons, timing marks and the first version for comparison. |
 | `#animations` | Watch every movement Vinay has from any side, step through it, compare it with the first version, or drive him around a test floor. |
-| `#legend` | Watch The Last House, the English puppet performance for Level 3, beat by beat or as the game will play it. |
+| `#legend` | Watch The Last House, the English puppet performance of Level 3, beat by beat or as the game plays it. |
 | `#court` | Open the first prototype, the Stepwell Court on its own, with its own save. |
-| `#measure` | Levels 1 and 2 play themselves for about two minutes, then show what it cost on this device. Works on phones. |
+| `#measure` | Levels 1, 2 and 3 play themselves for about four minutes, then show what it cost on this device. Works on phones. |
 | `#measure-load` | Show where the time went between opening the address and being ready. Open it twice to compare a first and a second visit. |
 | `#record` | Run two scripted minutes of play, ending included, and list slow frames with the action taking place. |
 | `#parts` | Measure the cost of individual effects on the current device. |
