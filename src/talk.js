@@ -1,5 +1,7 @@
 // Conversations: a portrait, a name and one line at a time, as slowly as the player likes.
 // A talk is plain data (see chapters/village/words.js). What was said and asked is kept in the chapter's save, so he can walk away and pick it up again.
+import { makeSpeech } from './speech.js';
+import { classic } from './chapters/index.js';
 import { base } from './kit.js';
 
 // English unless there is a Telugu line for it and Telugu has been chosen
@@ -7,13 +9,14 @@ export const say = (o, opt) => typeof o === 'string' ? o : (opt?.voice !== 'Engl
 
 export function makeTalk(G) {
   const { $, body, ui, snd, opt } = G; let now = null, node = null, leafDone = null, sheet = null; const words = o => say(o, opt);
+  const speech = G.speech = classic ? null : makeSpeech(G,base);
   function show(id) {
     const { talk, names, mem, key } = now, n = node = talk.lines[id]; mem.at = id; $('tkName').textContent = words(names[n.who]); $('tkName').dataset.who = n.who; const f = $('tkFace'), src = base + 'assets/village/' + n.who + '.webp'; if (!f.src.endsWith(src)) f.src = src;
-    const l = $('tkLine'); l.textContent = words(n); l.classList.remove('new'); void l.offsetWidth; l.classList.add('new'); now.on?.(id);
+    const l = $('tkLine'); l.textContent = words(n); speech?.line(n.who,l.textContent); l.classList.remove('new'); void l.offsetWidth; l.classList.add('new'); now.on?.(id);
     $('tkPick').replaceChildren(...(n.pick || []).map(([to, t], i) => { const b = document.createElement('button'), used = mem.asked.includes(to); b.className = 'item' + (used ? ' done' : ''); b.textContent = words(t); b.dataset.do = 'pick'; b.dataset.to = to; return b; })); $('tkNext').hidden = !!n.pick; void key;
     (n.pick ? $('tkPick').querySelector('.item:not(.done)') : $('tkNext')).focus({ preventScroll: true }); G.save();
   }
-  function close() { $('talk').classList.remove('on'); body.remove('talking'); const d = now; now = node = null; G.V.hold = null; $('view').focus({ preventScroll: true }); d.closed?.(); }
+  function close() { speech?.stop(); $('talk').classList.remove('on'); body.remove('talking'); const d = now; now = node = null; G.V.hold = null; $('view').focus({ preventScroll: true }); d.closed?.(); }
   const T = {
     get on() { return !!now || !!leafDone || !!sheet; }, get id() { return now?.key; }, get line() { return now?.mem.at; },
     // o: { talk, names, mem: { at, asked, over }, does(what), closed(), on(line), hold: camera framing }

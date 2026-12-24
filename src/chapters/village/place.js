@@ -20,12 +20,12 @@ function materials(files) {
   for (const k of ['tile', 'tile_n', 'wash', 'wash_n']) { files[k].wrapS = files[k].wrapT = THREE.RepeatWrapping; files[k].anisotropy = 8; }
   // walls: limewash laid on along the wall whichever way it faces, dirt creeping up from the ground
   const wash = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .96 }), { uniforms: { uWash: { value: files.wash }, uWashN: { value: files.wash_n } }, fhead: 'uniform sampler2D uWash,uWashN; vec3 wT; vec2 wUv;\n',
-    fbody: `{ vec3 n=normalize(vWN); bool top=n.y>.7; wT=top?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-4,0.,0.)); wUv=(top?vWP.xz*1.4:vec2(dot(vWP,wT),vWP.y))*.30; vec3 w=texture2D(uWash,wUv).rgb; w*=w; float g=texture2D(uNoise,wUv*.9).r, k=texture2D(uNoise,vec2(wUv.x*1.7,wUv.y*.12)).a; diffuseColor.rgb*=w*1.12; float low=1.-smoothstep(.0,.55+.6*g,vWP.y); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.60,.42),low*.75); diffuseColor.rgb*=1.-smoothstep(.52,.85,k)*.22; }`, nbody: '{ vec2 q=texture2D(uWashN,wUv).rg*2.-1.; vec3 wn=normalize(vWN)+wT*q.x*.55+(normalize(vWN).y>.7?vec3(0.,0.,q.y*.55):vec3(0.,q.y*.55,0.)); normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz); }' });
-  const roof = patch(new THREE.MeshStandardMaterial({ map: files.tile, normalMap: files.tile_n, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .9 }), { fbody: '{ float g=texture2D(uNoise,vWP.xz*.07).r; diffuseColor.rgb*=.80+.45*g; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.17,.12),smoothstep(.62,.85,texture2D(uNoise,vWP.xz*.31+vWP.y*.2).a)*.35); }' });
+    fbody: `{ vec3 n=normalize(vWN); bool top=n.y>.7; wT=top?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-4,0.,0.)); wUv=(top?vWP.xz*1.4:vec2(dot(vWP,wT),vWP.y))*.30; vec3 w=texture2D(uWash,wUv).rgb; w*=w; float g=texture2D(uNoise,wUv*.9).r, k=texture2D(uNoise,vec2(wUv.x*1.7,wUv.y*.12)).a; diffuseColor.rgb*=mix(w,vec3(.73),.18)*1.12; float low=1.-smoothstep(.0,.55+.6*g,vWP.y); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.60,.42),low*.75); diffuseColor.rgb*=1.-smoothstep(.52,.85,k)*.22; }`, nbody: '{ vec2 q=texture2D(uWashN,wUv).rg*2.-1.; vec3 wn=normalize(vWN)+wT*q.x*.35+(normalize(vWN).y>.7?vec3(0.,0.,q.y*.35):vec3(0.,q.y*.35,0.)); normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz); }' });
+  const roof = patch(new THREE.MeshStandardMaterial({ map: files.tile, normalMap: files.tile_n, normalScale: new THREE.Vector2(.56, .56), vertexColors: true, roughness: .9 }), { fbody: '{ float g=texture2D(uNoise,vWP.xz*.07).r; diffuseColor.rgb*=.80+.45*g; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.17,.12),smoothstep(.62,.85,texture2D(uNoise,vWP.xz*.31+vWP.y*.2).a)*.35); }' });
   // red earth: r = packed road, g = field, b = leaf litter and shade
   const earth = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97 }), { fbody: `{ vec3 k=diffuseColor.rgb; vec2 p=vWP.xz; vec4 a=texture2D(uNoise,p*.031), b=texture2D(uNoise,p*.21); vec3 e=texture2D(uEarthA,p*.24).rgb, e2=texture2D(uEarthA,mat2(.8,.6,-.6,.8)*p*.083+.3).rgb; float l=dot(e,vec3(.3,.6,.1))*.65+dot(e2,vec3(.3,.6,.1))*.35;
-      vec3 road=mix(vec3(.375,.140,.078),vec3(.485,.205,.118),clamp(a.r*.7+b.r*.5-.1,0.,1.)), verge=mix(vec3(.33,.130,.070),vec3(.42,.200,.110),b.g), field=mix(vec3(.56,.37,.15),vec3(.42,.25,.11),b.r); float rr=smoothstep(.35,.65,k.r+(b.r-.5)*.35); vec3 c=mix(verge,road,rr); c=mix(c,field,smoothstep(.4,.6,k.g+(b.g-.5)*.2)); c*=.42+1.75*l;
-      float s=smoothstep(.55,.72,texture2D(uNoise,p*.9).r)*.5+smoothstep(.60,.75,texture2D(uNoise,p*2.3+.4).g)*.5; c=mix(c,mix(vec3(.30,.13,.05),vec3(.58,.33,.10),b.g)*(.6+b.r),s*k.b*.75); diffuseColor.rgb=c; }`, nbody: `{ vec2 q=texture2D(uEarthN,vWP.xz*.24).rg*2.-1.; normal=normalize((viewMatrix*vec4(normalize(normalize(vWN)+vec3(q.x,0.,q.y)*.75),0.)).xyz); }` });
+      vec3 road=mix(vec3(.375,.140,.078),vec3(.54,.238,.123),clamp(a.r*.7+b.r*.5-.1,0.,1.)), verge=mix(vec3(.33,.130,.070),vec3(.42,.200,.110),b.g), field=mix(vec3(.56,.37,.15),vec3(.42,.25,.11),b.r); float rr=smoothstep(.35,.65,k.r+(b.r-.5)*.35); vec3 c=mix(verge,road,rr); c=mix(c,field,smoothstep(.4,.6,k.g+(b.g-.5)*.2)); c*=.575+1.30*l;
+      float s=smoothstep(.55,.72,texture2D(uNoise,p*.9).r)*.5+smoothstep(.60,.75,texture2D(uNoise,p*2.3+.4).g)*.5; c=mix(c,mix(vec3(.30,.13,.05),vec3(.58,.33,.10),b.g)*(.6+b.r),s*k.b*.75); diffuseColor.rgb=c; }`, nbody: `{ vec2 q=texture2D(uEarthN,vWP.xz*.24).rg*2.-1.; normal=normalize((viewMatrix*vec4(normalize(normalize(vWN)+vec3(q.x,0.,q.y)*.48),0.)).xyz); }` });
   const hill = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), { fbody: '{ float a=texture2D(uNoise,vWP.xz*.021).r, b=texture2D(uNoise,vWP.xz*.11).a; diffuseColor.rgb*=(.62+.55*a+.30*b)*vec3(.50,.55,.60); }' });
   const lm = o => new THREE.MeshLambertMaterial({ map: files.leaves, alphaTest: .42, side: THREE.DoubleSide, ...o });
   return { wash, roof, earth, hill,
@@ -61,8 +61,29 @@ function house(o, kit, roofs, lines, world) {
   const k = new Kit(), w = k.of('wash'), st = k.of('stone'), wd = k.of('log'), dr = k.of('door'), tl = [], { w: W, d: D, h: H, base: B } = o, rise = D * .30;
   // rubble plinth
   const n = Math.ceil((W + .5) / .55), n2 = Math.ceil((D + .5) / .55); if (o.near) for (let r = 0; r < Math.round(B / .3); r++) { for (let i = 0; i < n; i++) for (const s of [1, -1]) rock(st, (i + .5 - n / 2) * (W + .5) / n + (r % 2 ? .1 : -.1), r * .3 - .03, s * (D / 2 + .12), .54, .33, .34); for (let i = 0; i < n2; i++) for (const s of [1, -1]) rock(st, s * (W / 2 + .12), r * .3 - .03, (i + .5 - n2 / 2) * (D + .3) / n2, .34, .33, .54); } st.box(0, -.1, 0, W + .32, B + .1, D + .32, 0xb0a08c, [0, 0, 0], .05);
-  const face = (y, h, c, g) => { w.box(0, y, D / 2 - .1, W + g, h, .2 + g, c); w.box(0, y, -D / 2 + .1, W + g, h, .2 + g, c); w.box(W / 2 - .1, y, 0, .2 + g, h, D + g - .02, c); w.box(-W / 2 + .1, y, 0, .2 + g, h, D + g - .02, c); };
+  // Bake the overhang and ground bounce into the facade vertices. The paint
+  // stays in one material and uses no extra texture or lighting pass.
+  const face = (y, h, c, g) => { const begin=w.parts.length; w.box(0, y, D / 2 - .1, W + g, h, .2 + g, c); w.box(0, y, -D / 2 + .1, W + g, h, .2 + g, c); w.box(W / 2 - .1, y, 0, .2 + g, h, D + g - .02, c); w.box(-W / 2 + .1, y, 0, .2 + g, h, D + g - .02, c);
+    for (const part of w.parts.slice(begin)) {
+      const {position:P,color:C}=part.attributes;
+      for(let i=0;i<P.count;i++){
+        const a=(P.getY(i)-y)/h;
+        const v=g ? .68+.32*a : 1.12-.30*a;
+        C.setXYZ(i,C.getX(i)*v,C.getY(i)*v,C.getZ(i)*(v+.065*a));
+      }
+    }
+  };
   face(B, H, WASH, 0); face(B, .62, RED, .022); const g = prism(W, rise, D); w.add(g, [0, B + H, 0], undefined, undefined, WASH);
+  if(o.near) for(const sign of [-1,1]){
+    // Burnt red fascia, sunlit lime edge and a narrow band of shade below the eaves.
+    const z=sign*(D/2+.023);
+    for(const [dy,h,tint] of [[-.49,.18,0xcbac83],[-.31,.17,0xa98161],[-.14,.1,0x7d4734]]){
+      const strip=new THREE.PlaneGeometry(W,h);
+      strip.rotateY(sign===1?0:Math.PI);
+      w.add(strip,[0,B+H+dy+h/2,z],undefined,undefined,tint);
+    }
+    w.box(0,B+.64,z,W,.038,.032,0xf7cf86);
+  }
   tiled(tl, W, D, rise, B + H - .02, .55, .32, o.tint || 0xffffff);
   for (let i = 0; i <= Math.round(W / .8); i++) for (const s of [1, -1]) { const x = (i / Math.round(W / .8) - .5) * (W + .2); wd.box(x, B + H - .19, s * (D / 2 + .22), .09, .10, .62, hue(WOOD), [s * .54, 0, 0]); } for (const x of [-W / 2 - .16, W / 2 + .16]) wd.box(x, B + H + rise - .16, 0, .5, .13, .13, WOOD);
   const z = D / 2; if (o.door !== null) { const x = o.door; w.box(x, B, z - .06, 1.26, 2.12, .16, 0x2d2a26); for (const s of [-1, 1]) dr.box(x + s * .60, B, z + .05, .12, 2.16, .14, 0x426f84, [0, 0, 0], .02); dr.box(x, B + 2.06, z + .05, 1.34, .13, .15, 0x426f84, [0, 0, 0], .02); if (!o.open) door(dr, x, B, z + .035); for (let i = 0; i < (o.steps || 1); i++) for (let q = 0; q < 3; q++) st.box(x + (q - 1) * .56, -.05, z + .42 + (i + .5) * .36, .55, B - i * .3 + (o.steps ? 0 : -.0) - (o.steps ? 0 : 0) + .02 - (o.steps ? .28 : .02), .40, hue(0xe6ddd0), [0, 0, 0], .045); }

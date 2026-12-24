@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { M, Build, U, patch, rnd, setSeed, base } from '../../kit.js';
+import { doorZ } from './arrival.js';
 import { IN } from './plan.js';
 import { door } from './place.js';
 
@@ -9,16 +10,53 @@ const CREAM = 0xf3e6c4, RED = 0xb5382c, DARK = 0x2a2623, box = (b, x, y, z, w, h
 // ---------- the district bus, 8.6 m long. The front looks towards +z of its own space ----------
 export function makeBus(mat) {
   const body = new Build(), dark = new Build(), glass = new Build(), g = new THREE.Group(), L = 8.6, W = 2.34, wheels = [];
-  const shell = (y, h, c, w = W, l = L, v = .12) => box(body, 0, y, 0, w, h, l, c, [0, 0, 0], v); shell(.62, .84, RED); shell(1.44, .14, CREAM, W + .02, L + .02, .03); shell(1.56, 1.16, CREAM, W - .06, L - .06, .10); shell(2.68, .24, CREAM, W - .02, L - .02, .12); shell(2.88, .10, CREAM, W - .36, L - .4, .05); shell(.50, .16, DARK, W - .2, L - .3, .03);
-  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) { const z = 3.0 - i * 1.02; if (s > 0 && i === 0) continue; box(glass, s * (W / 2 - .045), 1.72, z, .06, .80, .84, 0x31474c, [0, 0, 0], .01); box(body, s * (W / 2 - .012), 2.10, z, .03, .035, .84, 0xd8cba8); } box(body, s * (W / 2 + .005), 1.10, 0, .03, .06, L - .3, CREAM); } // windows with a sliding bar, and the painted line
-  box(dark, W / 2 - .03, .74, 3.0, .08, 1.86, .86, 0x1c1a18); box(dark, W / 2 + .05, .62, 3.0, .22, .06, .74, 0x4c443c);                                                                                       // open door on the kerb side, with its step
+  // Split the panels at both jambs. Keep the step well empty all the way to the roof.
+  const shell = (y,h,c,w=W,l=L,v=.05) => {
+    const a=doorZ-.56,b=doorZ+.56;
+    box(body,0,y,(a-l/2)/2,w,h,a+l/2,c,[0,0,0],v);
+    box(body,0,y,(b+l/2)/2,w,h,l/2-b,c,[0,0,0],v);
+    box(body,w/2-.13,y,doorZ,.26,h,1.12,c);
+  };
+  shell(.58,.84,RED); shell(1.42,.09,CREAM); shell(1.51,1.16,CREAM,W-.06,L-.06);
+  box(body,0,2.64,0,W,.24,L,CREAM,[0,0,0],.12);
+  box(body,0,2.84,0,W-.29,.10,L-.36,0xe1ceac,[0,0,0],.05);
+  shell(.48,.14,DARK,W-.2,L-.3);
+  for(const s of [-1,1]){
+    for(let i=0;i<7;i++){
+      const z=3-i*1.02; if(s<0 && i===0)continue;
+      box(glass,s*1.147,1.69,z,.045,.82,.87,0x335965,[0,0,0],.012);
+      box(body,s*1.18,2.12,z,.025,.025,.86,0xdbcfac);
+      box(glass,s*1.173,2.32,z,.012,.14,.83,0x719799);
+    }
+    for(const [y,h,tint] of [[1.1,.052,CREAM],[.75,.032,0xffb340]])
+      box(body,s*1.174,y,s<0?-.72:0,.022,h,s<0?6.91:8.28,tint);
+  }
+  box(dark,.28,.38,doorZ,.08,2.28,1.12,0x1c1a18);
+  for(const s of [-1,1]){
+    box(dark,-.46,.25,doorZ+s*.555,1.45,2.41,.04,0x362926);
+    box(body,-1.185,.50,doorZ+s*.51,.045,1.69,.045,0xe6b646);
+  }
+  for(const [x,y,w] of [[-.25,.54,1.06],[-1,.27,.44]]){
+    box(dark,x,y-.08,doorZ,w,.08,1.06,0x474445);
+    box(body,x-w/2,y-.05,doorZ,.022,.045,1.055,0xffc449);
+  }
   for (const x of [-.56, .56]) box(glass, x, 1.62, L / 2 - .035, .96, .92, .06, 0x3a5358, [0, 0, 0], .01); box(glass, 0, 1.74, -L / 2 + .035, 1.7, .72, .06, 0x31474c, [0, 0, 0], .01); for (const x of [-.29, .29]) box(body, x, 1.74, -L / 2 + .012, .05, .72, .03, 0xd8cba8);
   for (let i = 0; i < 6; i++) box(dark, 0, .82 + i * .08, L / 2 + .01, 1.15, .035, .05, 0x5b2019); box(dark, 0, .50, L / 2 + .06, W, .17, .12, 0x57504a, [0, 0, 0], .03); box(dark, 0, .50, -L / 2 - .06, W, .17, .12, 0x57504a, [0, 0, 0], .03); box(body, 0, .56, L / 2 + .13, .52, .12, .02, 0xe2b13a); box(body, .55, .74, -L / 2 - .02, .46, .11, .02, 0xe2b13a);
   for (const x of [-.86, .86]) { dark.add(new THREE.CylinderGeometry(.12, .12, .06, 14), [x, .92, L / 2 + .02], [Math.PI / 2, 0, 0], undefined, 0xfff0c8); for (const y of [.86, 1.06]) box(body, x * 1.1, y, -L / 2 - .02, .16, .13, .03, y < 1 ? 0xd2301c : 0xe08a1e, [0, 0, 0], .02); }
   for (const s of [-1, 1]) { box(dark, s * .80, 3.10, -.5, .04, .04, 5.6, 0x3d3833); for (let i = 0; i < 6; i++) box(dark, s * .80, 2.94, -3.2 + i * 1.08, .04, .18, .04, 0x3d3833); } for (let i = 0; i < 8; i++) box(dark, 0, 3.08, -3.2 + i * .78, 1.62, .03, .05, 0x3d3833); // roof rack, bundles and a ladder
   box(body, -.2, 3.10, -1.9, .95, .42, .8, 0x8a7a5a, [0, .2, 0], .10); box(body, .34, 3.10, -.7, .6, .34, 1.0, 0x5d6b72, [0, -.15, 0], .08); box(body, -.3, 3.10, .5, .7, .28, .6, 0xa5643c, [0, .1, 0], .06); for (const x of [-.98, -.62]) box(dark, x, .8, -L / 2 - .1, .04, 2.35, .04, 0x3d3833); for (let i = 0; i < 7; i++) box(dark, -.8, .95 + i * .33, -L / 2 - .1, .36, .03, .03, 0x3d3833);
-  for (const z of [2.45, -2.55]) for (const s of [-1, 1]) { const b = new Build(), q = [0, 0, Math.PI / 2]; b.add(new THREE.CylinderGeometry(.47, .47, .27, 20), [0, 0, 0], q, undefined, 0x1d1b1a); b.add(new THREE.CylinderGeometry(.27, .27, .29, 14), [0, 0, 0], q, undefined, 0x9b8d78); b.add(new THREE.CylinderGeometry(.10, .10, .33, 10), [0, 0, 0], q, undefined, 0x5b5348); for (let i = 0; i < 6; i++) box(b, 0, -.02, 0, .30, .04, .5, 0x74685a, [i * Math.PI / 3, 0, 0]); box(dark, s * (W / 2 - .06), .50, z, .16, .72, 1.12, 0x171513, [0, 0, 0], .2); const w = b.mesh(M.plain); w.position.set(s * (W / 2 - .10), .47, z); g.add(w); wheels.push(w); }
-  g.add(body.mesh(mat.paint), dark.mesh(M.plain), glass.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .14, metalness: .5 }))); let spun = 0; return { g, roll(d) { spun += d / .47; for (const w of wheels) w.rotation.x = spun; } };
+  for (const z of [2.13, -2.55]) for (const s of [-1, 1]) { const b = new Build(), q = [0, 0, Math.PI / 2]; b.add(new THREE.CylinderGeometry(.47, .47, .27, 20), [0, 0, 0], q, undefined, 0x1d1b1a); b.add(new THREE.CylinderGeometry(.27, .27, .29, 14), [0, 0, 0], q, undefined, 0x9b8d78); b.add(new THREE.CylinderGeometry(.10, .10, .33, 10), [0, 0, 0], q, undefined, 0x5b5348); for (let i = 0; i < 6; i++) box(b, 0, -.02, 0, .30, .04, .5, 0x74685a, [i * Math.PI / 3, 0, 0]); box(dark, s * (W / 2 - .06), .50, z, .16, .72, 1.12, 0x171513, [0, 0, 0], .2); const w = b.mesh(M.plain); w.position.set(s * (W / 2 - .10), .47, z); g.add(w); wheels.push(w); }
+  // One moving panel masks the passenger until the bus has fully stopped.
+  const panel=new Build();
+  box(panel,0,.29,0,.058,2.35,1.16,RED,[0,0,0],.015);
+  box(panel,-.04,1.31,0,.036,1.22,1.08,CREAM);
+  box(panel,-.063,1.44,0,.02,.97,.87,0x304858);
+  box(panel,-.05,.65,0,.055,.55,.86,0x9b312a);
+  box(panel,-.09,.95,.45,.035,.42,.04,0xe8ba52);
+  const sliding=panel.mesh(mat.paint);g.add(sliding);
+  const slide=k=>{sliding.position.set(-1.213,.0,doorZ-1.17*k);};
+  slide(0);
+  g.add(body.mesh(mat.paint), dark.mesh(M.plain), glass.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .14, metalness: .5 }))); let spun = 0; return { g, slide, roll(d) { spun += d / .47; for (const w of wheels) w.rotation.x = spun; } };
 }
 
 // soft dust: a few dozen discs that swell and fade. One draw call

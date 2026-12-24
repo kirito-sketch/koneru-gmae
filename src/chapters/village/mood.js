@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, smooth } from '../../kit.js';
 const c = (r, g, b) => new THREE.Color(r, g, b);
-const NOON = { zen: c(.15, .40, .80), hor: c(1.02, .82, .64), haze: c(.40, .54, .74), sun: c(1.14, .84, .58), gi: c(1.58, 1.34, 1.28), key: c(1.12, .82, .58), power: 5.2, fog: .0019, dry: .28, eve: 0, shaft: .9, dusk: 0 };
+const NOON = { zen: c(.115, .415, .84), hor: c(1.02, .82, .64), haze: c(.36, .57, .80), sun: c(1.14, .84, .58), gi: c(1.52, 1.38, 1.45), key: c(1.12, .82, .58), power: 5.2, fog: .0019, dry: .15, eve: 0, shaft: .9, dusk: 0 };
 // the same evening at four moments: the long shadows, the last of the sun, the blue after it, and dark
 const EVENING = [[0, { zen: c(.17, .36, .68), hor: c(1.30, .84, .50), haze: c(.62, .55, .55), sun: c(1.50, .84, .42), gi: c(1.42, 1.17, 1.06), key: c(1.25, .74, .40), power: 5.0, fog: .0022, dry: .24, eve: .30, shaft: 1, dusk: .15 }],
   [.45, { zen: c(.15, .24, .50), hor: c(1.42, .68, .32), haze: c(.62, .42, .40), sun: c(1.35, .54, .20), gi: c(1.12, .92, .96), key: c(1.22, .54, .23), power: 3.6, fog: .0028, dry: .16, eve: .75, shaft: .9, dusk: .6 }],

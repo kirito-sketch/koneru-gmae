@@ -1,3 +1,4 @@
+import { softenNormals } from './paint-normal.js';
 // The villagers. Each one is a skinned shape sculpted from the supplied character sheets by tools/village/people.py.
 // They share Vinay's skeleton, so they stand, look, walk and carry with the same planted feet.
 import * as THREE from 'three';
@@ -12,7 +13,7 @@ export async function loadPerson(name, far) {
   const [d, map] = await Promise.all([fetch(base + FILES + name + (far ? '_far' : '') + '.json').then(r => { if (!r.ok) throw Error(name); return r.json(); }), far ? Promise.resolve(far).then(f => f.map) : loadTexture(FILES + name + '_skin.webp', { srgb: true })]);
   const buf = Uint8Array.from(atob(d.data), c => c.charCodeAt(0)).buffer, n = d.n; let at = 0; delete d.data; const take = (T, k) => { const a = new T(buf.slice(at, at + k * T.BYTES_PER_ELEMENT)); at += k * T.BYTES_PER_ELEMENT; return a; };
   const p = Float32Array.from(take(Int16Array, n * 3), v => v / 16000), ix = take(Uint16Array, d.t * 3), si = take(Uint8Array, n * 4), sw = take(Uint8Array, n * 4), nn = take(Int8Array, n * 3), g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); const head = d.head && await Promise.all([fetch(base + FILES + name + '_head.json').then(r => r.json()), loadTexture(FILES + name + '_head.webp', { srgb: true, flip: false })]); return { d, g, map, head: head && { g: skinShape(head[0]), m: paint(head[1]) } };
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); if (!far) softenNormals(g); g.computeBoundingSphere(); const head = d.head && await Promise.all([fetch(base + FILES + name + '_head.json').then(r => r.json()), loadTexture(FILES + name + '_head.webp', { srgb: true, flip: false })]); return { d, g, map, head: head && { g: skinShape(head[0]), m: paint(head[1]) } };
 }
 const f = x => x.toFixed(6), rgb = c => { const k = new THREE.Color(c); return new THREE.Vector4(k.r, k.g, k.b, 1); };
 // cloth, hair: another colour for the parts of the picture marked as cloth or hair

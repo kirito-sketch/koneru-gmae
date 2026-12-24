@@ -30,7 +30,7 @@ function cover(def) { const c = def.card, box = $('lcard'); $('loading').classLi
 // ---------- what lasts the whole visit ----------
 // G is the one object the parts share: engine, Vinay, camera, interface, progress, and whichever chapter is open.
 // covered: something fills the whole window (the shadow theatre), so the world behind it is not drawn
-const snd = makeSound(!classic), voice = makeVoice(snd), state = fresh('wander'), art = {}; snd.set(opt.sound); if (!voice.names.includes(opt.voice)) opt.voice = 'English';
+const snd = makeSound(!classic), voice = makeVoice(snd), state = fresh('wander'), art = {}; snd.set(opt.sound); if (!classic) voice.names = ["English", "Off"]; if (!voice.names.includes(opt.voice)) opt.voice = 'English';
 const G = {
   $, body, opt, touch, snd, voice, state, art, chapter: null, took: {}, marks: {}, mark(n) { G.marks[n] ??= Math.round(performance.now()); }, stay: null, covered: false, playing: false, moving: false, calm: () => opt.motion === 'Reduced',
   // where he stands always belongs to the chapter he stands in, whether he is playing or on the title screen
@@ -124,8 +124,8 @@ const click = {
   turn() { talk.on ? talk.next() : opening.arrive(); }, more() { talk.next(); }, leave() { talk.leave(); }, pick(b) { talk.pick(b.dataset.to); }, rub() { talk.next(); }, onward() { ui.shut(); G.onward(); }, retry() { const l = lost; ui.shut(); if (l) travel(l.id, l.then, l); }, afresh() { const def = chapter(G.chapter.id); ui.shut(); state[def.id] = Object.assign(def.fresh(), { opened: true }); state.at = null; arrange(); play(true); },
   // the first prototype and the campaign are two addresses of one page, each with its own save
   classic() { if (G.playing) G.save(); location.hash = classic ? '' : '#court'; }, beat() { G.chapter.next(); }, back() { ui.shut(); }, resume() { ui.shut(); }, skip() { opening.end(); },
-  sound() { opt.sound = !opt.sound; snd.set(opt.sound); ui.options(); }, voice() { opt.voice = cyc(voice.names, opt.voice); ui.options(); }, gfx() { E.bad = 0; opt.gfx = cyc(['Low', 'Medium', 'High'], opt.gfx); E.auto = 1; E.size(); ui.options(); }, motion() { opt.motion = cyc(['Full', 'Reduced'], opt.motion); ui.options(); }, caps() { opt.captions = opt.captions === 'Off' ? 'On' : 'Off'; ui.options(); },
-  title() { ui.shut(); G.playing = false; snd.court(false); G.save(); body.remove('play'); menu(); $('mAgain').focus(); },
+  sound() { G.speech?.stop(); opt.sound = !opt.sound; snd.set(opt.sound); ui.options(); }, voice() { G.speech?.stop(); opt.voice = cyc(voice.names, opt.voice); ui.options(); }, gfx() { E.bad = 0; opt.gfx = cyc(['Low', 'Medium', 'High'], opt.gfx); E.auto = 1; E.size(); ui.options(); }, motion() { opt.motion = cyc(['Full', 'Reduced'], opt.motion); ui.options(); }, caps() { opt.captions = opt.captions === 'Off' ? 'On' : 'Off'; ui.options(); },
+  title() { G.speech?.stop(); ui.shut(); G.playing = false; snd.court(false); G.save(); body.remove('play'); menu(); $('mAgain').focus(); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !G.moving) { snd.start(); snd.pick(); click[b.dataset.do](b); } });
 

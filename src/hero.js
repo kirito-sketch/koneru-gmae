@@ -1,3 +1,4 @@
+import { softenNormals } from './paint-normal.js';
 // The explorer. Shape, skin weights and picture come from tools/vinay/build.py, which builds him from the turnaround sheet part by part.
 // How he moves is in vinay/: gaits.js holds the authored poses, motion.js plants the feet and puts it all together.
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ import { makeMotion } from './vinay/motion.js';
 const V3 = THREE.Vector3;
 export function skinShape({ n, t, data }) {
   const buf = Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer, g = new THREE.BufferGeometry(); let at = 0; const take = (T, k) => { const a = new T(buf.slice(at, at + k * T.BYTES_PER_ELEMENT)); at += k * T.BYTES_PER_ELEMENT; return a; }, set = (name, a, k, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(a, k, norm));
-  set('position', Float32Array.from(take(Int16Array, n * 3), v => v / 16000), 3); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, t * 3), 1)); set('skinIndex', take(Uint8Array, n * 4), 4); set('skinWeight', take(Uint8Array, n * 4), 4, true); set('normal', take(Int8Array, n * 3), 3, true); if (buf.byteLength - at >= n * 4) set('uv', take(Uint16Array, n * 2), 2, true); g.computeBoundingSphere(); return g;
+  set('position', Float32Array.from(take(Int16Array, n * 3), v => v / 16000), 3); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, t * 3), 1)); set('skinIndex', take(Uint8Array, n * 4), 4); set('skinWeight', take(Uint8Array, n * 4), 4, true); set('normal', take(Int8Array, n * 3), 3, true); if (buf.byteLength - at >= n * 4) set('uv', take(Uint16Array, n * 2), 2, true); if (g.attributes.uv) softenNormals(g); g.computeBoundingSphere(); return g;
 }
 // a plain copy of somebody that only the moving shadow sees: a shadow does not need fingers or eyelids
 export function shadowOf(mesh, shape) { const s = new THREE.SkinnedMesh(shape, mesh.material); s.bind(mesh.skeleton, mesh.bindMatrix); s.layers.set(MOVES); s.frustumCulled = false; s.userData.caster = true; mesh.userData.airy = true; return s; }

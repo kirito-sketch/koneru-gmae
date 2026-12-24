@@ -33,13 +33,14 @@ export function makePlayer(G) {
         if (P.after && !P.path.length) { const a = P.after; P.after = null; if (Math.hypot(a.x - pos.x, a.z - pos.z) < a.r + .25) { P.look(a); a.f(); } }
         if (P.cap) { want = Math.min(want, P.cap); P.jump = 0; } if (P.jump && body.leap()) { P.jump = 0; snd.jump(); }
       }
-      body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked });
+      const exitGround = G.chapter.exitGround;
+      if (!exitGround) body.step(dt, { x: mx, z: mz, want, steer, ground: groundAt, blocked });
       if (want && !P.air && blocked(pos.x, pos.z, pos.y)) { const o = world.out(pos.x, pos.z, pos.y); if (o) { const d = Math.hypot(o[0] - pos.x, o[1] - pos.z), k = Math.min(1, 1.1 * dt / (d || 1)); pos.x += (o[0] - pos.x) * k; pos.z += (o[1] - pos.z) * k; } } // never held fast by something he has come too close to
       if (P.path.length && want && Math.hypot(pos.x - old.x, pos.z - old.z) < P.speed * dt * .15 + .0004) { stuck += dt; if (stuck > .6) { stuck = 0; P.path = again-- > 0 && P.goal ? world.route(pos, ...P.goal) : []; } } // held up by a corner: look for the way once more else stuck = 0;
       if (body.landed) { hero.land(body.landed); phys.puff(pos.x, pos.y + .05, pos.z, 8, 0xcbb59a, .8, .25, .1); }
       vel.copy(pos).sub(old).divideScalar(Math.max(dt, .001)); if (vel.length() > 12) vel.set(0, 0, 0);
       const root = hero.root; root.position.copy(pos); root.rotation.y = P.face; root.updateMatrixWorld();
-      hero.update(dt, { air: P.air, look: P.glance || 0, ground: (x, z) => { const g = groundAt(x, z, pos.y + .25); return g < -90 ? pos.y : g; } }); U.uFeet.value.copy(pos);
+      hero.update(dt, { air: P.air, look: P.glance || 0, ground: exitGround || ((x, z) => { const g = groundAt(x, z, pos.y + .25); return g < -90 ? pos.y : g; }) }); U.uFeet.value.copy(pos);
     },
     before(dt) { P.busy = Math.max(0, P.busy - dt); P.jump = Math.max(0, P.jump - dt); old.copy(pos); },
     fadeMark(dt) { const m = mark.userData; m.t = Math.max(0, (m.t || 0) - dt * (P.path.length ? .5 : 2.5)); mark.visible = m.t > 0; mark.material.opacity = m.t; mark.scale.setScalar(1.5 - m.t * .5); },
