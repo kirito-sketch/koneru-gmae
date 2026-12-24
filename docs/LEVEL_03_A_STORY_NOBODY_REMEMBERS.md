@@ -79,7 +79,7 @@ What he did in Level 2 stays done: the board is in its slot, the lane gate is up
 
 ## Words that need your approval
 
-The lines marked `*` in `src/chapters/survey/words.js` are the campaign's own and are used word for word: "I know that turn…", "What did he want with a map of a dry ditch?", "Dry? We used to lose our slippers in it. Fetch me that lamp.", "Your grandfather went looking for those steps too." and "I'll stay by the gauges. You take the map." Everything else there is mine.
+The lines marked `*` in `src/chapters/survey/words.js` are the campaign's own and are used word for word: "I know that turn…", "What did he want with a map of a dry ditch?", "Dry? We used to lose our slippers in it. Fetch me that lamp.", "Your grandfather went looking for those steps too." and "I'll stay by the gauges. You take the map." The other 99 short texts there are mine: the rest of the talks, hints, objectives, what the survey answers, journal notes, buttons and the end panel.
 
 Your four revisions are in Level 2 exactly as written.
 

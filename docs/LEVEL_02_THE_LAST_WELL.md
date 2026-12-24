@@ -63,7 +63,7 @@ It fetches its picture, recording and captions only when called, follows the clo
 
 ## Words that need your approval
 
-Lines from `docs/koneru/data/lines.json` and the handoff are used word for word and marked `*` in the code. **About 65 short texts in `src/chapters/well/words.js` are mine**: the rest of the talks with Suri and Kavya, what is said at each knot and each pour, hints, objectives, journal notes and the end panel. In Level 1, 55 more are unmarked, most of them from the first prototype.
+Lines from `docs/koneru/data/lines.json` and the handoff are used word for word and marked `*` in the code. **63 short texts in `src/chapters/well/words.js` are mine**: the rest of the talks with Suri and Kavya, what is said at each knot and each pour, hints, objectives, journal notes and the end panel. In Level 1, 55 more are unmarked, most of them from the first prototype.
 
 ## Tests
 
