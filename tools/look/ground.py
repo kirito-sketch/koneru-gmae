@@ -28,7 +28,7 @@ near = np.min([block(o, .25) for o in P['houses']], 0); edge = np.maximum(edge, 
 loose = np.clip(edge * (.72 + .30 * soft(7, 3)) + between * (.6 + .5 * soft(9, 4)) + .16 * ss(.8, 1.9, soft(16, 5)), 0, 1) * (1 - worn * .85); loose = np.maximum(loose, bed * np.clip(.62 + .3 * soft(12, 6), .2, 1))
 # leaves gather in the shade of the neem and catch against stone
 n = P['neem']; d = np.hypot(x - n[0] + 1.2, z - n[1] - 1.2); shade = 1 - ss(5.0, 10.5, d + soft(30, 7) * .6); litter = np.clip(shade * (.20 + .25 * soft(10, 8) + .9 * edge + .8 * bed * (soft(9, 9) * .3 + .7)), 0, 1) * (1 - .9 * worn); litter = np.maximum(litter, bed * np.clip(.42 + .30 * soft(8, 21), 0, .9)); litter = np.maximum(litter, .52 * edge * ss(.1, 1.4, soft(11, 22)) * (1 - worn))
-o = np.stack([worn, loose, litter], 2); o = cv2.GaussianBlur(o, (0, 0), .8); f = np.minimum(np.minimum(x - X0, X0 + L - x), np.minimum(z - Z0, Z0 + L - z)); f = ss(0, 2.2, f)[..., None]
+o = np.stack([worn, loose, litter], 2); o[..., 0] = cv2.GaussianBlur(o[..., 0], (0, 0), 2.6); o = cv2.GaussianBlur(o, (0, 0), .8); f = np.minimum(np.minimum(x - X0, X0 + L - x), np.minimum(z - Z0, Z0 + L - z)); f = ss(0, 2.2, f)[..., None]
 o[..., :1] = o[..., :1] * f + .30 * (1 - f) * 0; o[..., 1:] *= f; cv2.imwrite(ROOT + '/assets/look/walk.webp', np.round(o[..., ::-1] * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82]); cv2.imwrite('/tmp/walk.png', np.round(o[..., ::-1] * 255))
 # ---- packed earth: laid on in broad dabs, with a few pressed-in pebbles and hair cracks. Repeats every 2.6 m
 def dabs(seed, n, l, w, ang): # overlapping brush marks
