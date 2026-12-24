@@ -30,7 +30,10 @@ for i in range(14):
     bake(high, low, col, 'EMIT', .035, 1); bake(high, low, nor, 'NORMAL', .035, 4); bake(high, low, occ, 'AO', .035, 48); low.hide_render = True; parts[('slab' if slab else 'stone') + str(i - 12 if slab else i)] = low; [bpy.data.objects.remove(x) for x in (base, high)]; print(i, len(low.data.polygons), round(time.time() - t0, 1), flush=True)
 c, n, a = pixels(col), pixels(nor), pixels(occ).mean(2, keepdims=True); np.save(OUT + '/stones.npy', np.concatenate([c, n, a], 2)); c = c * (.42 + .58 * a) if False else c
 cv2.imwrite(OUT + '/stones_col.png', (srgb(np.asarray(c)) if c.max() <= 1.01 and False else np.clip(c, 0, 1))[..., ::-1] * 255); cv2.imwrite(OUT + '/stones_nor.png', n[..., ::-1] * 255); cv2.imwrite(OUT + '/stones_occ.png', a * 255)
-json.dump({k: pack(shape(o), np.abs(verts(o)).max()) for k, o in parts.items()}, open(OUT + '/stones.json', 'w')); only(*parts.values())
+far = {} # the same stones again with a third of the faces, on the same picture: for the far wall, for crumbs, and for Low
+for k, o in list(parts.items()):
+    if k.startswith('stone'): q = copy(o, k + 'l'); lighter(q, 62); smooth(q); far[k + 'l'] = pack(shape(q), np.abs(verts(q)).max()); bpy.data.objects.remove(q)
+json.dump({**{k: pack(shape(o), np.abs(verts(o)).max()) for k, o in parts.items()}, **far}, open(OUT + '/stones.json', 'w')); only(*parts.values())
 # a look at them under the village's sun before they go anywhere near the game
 for j, o in enumerate(parts.values()): o.hide_render = False; o.location = ((j % 7) * 1.35, -(j // 7) * 1.5, 0)
 def show(t, out): d = t.nodes.new('ShaderNodeBsdfDiffuse'); i = t.nodes.new('ShaderNodeTexImage'); i.image = col; n = t.nodes.new('ShaderNodeTexImage'); n.image = nor; m = t.nodes.new('ShaderNodeNormalMap'); t.links.new(i.outputs[0], d.inputs[0]); t.links.new(n.outputs[0], m.inputs['Color']); t.links.new(m.outputs[0], d.inputs['Normal']); t.links.new(d.outputs[0], out.inputs[0])

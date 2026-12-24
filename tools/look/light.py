@@ -15,7 +15,7 @@ shutil.copy(ROOT + '/tools/bake/bake.c', TMP); subprocess.check_call(['gcc', '-O
 L = np.fromfile(TMP + '/light.bin', np.float32).reshape(n[2], n[1], n[0], 7); bad = L[..., 6] > .30; i = ni.distance_transform_edt(bad, return_distances=False, return_indices=True); L = L[i[0], i[1], i[2], :6]; w = (~bad).astype(np.float32)
 for c in range(6): L[..., c] = ni.gaussian_filter(L[..., c], .6)
 rad = L[..., :3] * np.pi; y = (np.arange(n[1]) + .5) / n[1] * (hi[1] - lo[1]) + lo[1]; open_ = rad[-14:, (y > 1) & (y < 3), 4:16].reshape(-1, 3).mean(0); k = .70 / open_.mean(); print('open road', open_, 'scaled by', k); L[..., :3] *= k # out on the road it matches the flat light the village already has
-lum = np.maximum(L[..., :3].mean(-1, keepdims=True) * np.pi, 1e-4); lift = .70 * (lum / .70) ** .46 / lum; L[..., :3] *= np.where(lum < .70, lift, (lum / .70) ** -.35) # shade as a painter keeps it: half as deep as the traced answer, its colour untouched
+lum = np.maximum(L[..., :3].mean(-1, keepdims=True) * np.pi, 1e-4); lift = .70 * (lum / .70) ** .38 / lum; L[..., :3] *= np.where(lum < .70, lift, (lum / .70) ** -.35) # shade as a painter keeps it: well under half as deep as the traced answer, its colour untouched
 m = L[..., :3].mean(-1, keepdims=True); L[..., :3] = m + (L[..., :3] - m) * .55
 a = np.sqrt(np.clip(L[..., :3] * np.pi / 6, 0, 1)); d = np.clip(L[..., 3:] * .5 + .5, 0, 1); cols = 8; rows = -(-n[2] // cols)
 def sheet(x, name):
