@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { M, Build, rnd } from '../../kit.js';
 import { FORK, TRAY, SLOT, ARMS, MARKER, BOARD, WELL, LEDGE, walk } from './plan.js';
-import { cutsTexture } from './mark.js';
+import { cutsTexture, stoneTexture } from './mark.js';
 
 const OLD = [0x9b9084, 0x8d8377, 0xa79b8c, 0x857c72], NEW = [0xe2dbd0, 0xd3ccc2, 0xc4bdb4];
 export const WHEEL = [WELL[0], 2.685, WELL[1]], GROOVE = .14, PIPE = .17;                                    // middle of the pulley and how far out the rope lies on it. PIPE: half width of a small channel's bed
@@ -18,10 +18,10 @@ export function buildFork({ A, kit, mat, add, world, rock, hue }) {
   arm(st, ARMS.field.slice(0, 3), NEW); arm(st, ARMS.lane, NEW); arm(old, ARMS.feeder, OLD, true);
   const floor = (line, y0 = .13) => { const P = [], K = [], I = [], w = walk(line, .3); w.forEach(([x, z, a], i) => { for (const s of [-1, 1]) { P.push(x + Math.cos(a) * s * .24, Math.max(.022, y0 - i * .035), z - Math.sin(a) * s * .24); K.push(0, 0, .9); } if (i) { const e = i * 2; I.push(e - 2, e, e - 1, e - 1, e, e + 1); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); return g; };
   const beds = [floor(ARMS.field), floor(ARMS.lane)]; A.beds = beds.map(g => { const m = add(new THREE.Mesh(g, mat.earth)); m.receiveShadow = true; return m; }); { const m = new THREE.Mesh(floor(ARMS.feeder), mat.earth); m.receiveShadow = true; A.feeder = add(old.mesh(mat.rubble)); A.feeder.add(m); A.feeder.name = 'feeder'; A.feederDown = -.115; A.feeder.position.y = A.feederDown; }
-  // ---------- the marker stone at the far end, leaning a little, with the same three cuts under the weeds ----------
+  // ---------- the marker stone at the far end, leaning a little, with the same three cuts under the weeds, and below them the channel dividing ----------
   { const [x, z] = MARKER; rock(st, x, -.1, z, .26, .98, .74, .28, 0x9b9084); rock(st, x + .06, -.05, z - .52, .30, .30, .30, .5, 0x8d8377); world.block(x, z, .34, .8, .28, -1, 1.2); }
-  A.cutsMap = cutsTexture(); const sign = (x, y, z, ry, w, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 1.5), new THREE.MeshLambertMaterial({ map: A.cutsMap, transparent: true, opacity: o, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false })); m.position.set(x, y, z); m.rotation.y = ry; return add(m); };
-  st.box(WELL[0] + .755, .98, WELL[1], .10, .42, .66, 0xe6dccd, [0, 0, 0], .02); A.cuts = sign(WELL[0] + .702, 1.19, WELL[1], -Math.PI / 2, .56, .62); A.mark = sign(MARKER[0] - .175, .56, MARKER[1] - .03, -Math.PI / 2 + .28, .74, .95);
+  A.cutsMap = cutsTexture(); const sign = (x, y, z, ry, w, o, map = A.cutsMap) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 1.5), new THREE.MeshLambertMaterial({ map, transparent: true, opacity: o, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false })); m.position.set(x, y, z); m.rotation.y = ry; return add(m); };
+  st.box(WELL[0] + .755, .98, WELL[1], .10, .42, .66, 0xe6dccd, [0, 0, 0], .02); A.cuts = sign(WELL[0] + .702, 1.19, WELL[1], -Math.PI / 2, .56, .62); A.mark = sign(MARKER[0] - .175, .56, MARKER[1] - .03, -Math.PI / 2 + .28, .80, .95, stoneTexture());
   { const b = new Build(); b.add(new THREE.TorusGeometry(.158, .007, 5, 14, Math.PI), [0, .27, 0], undefined, undefined, 0x4c443c); A.bucket.add(b.mesh(M.plain, false)); } // the bucket's handle
   // ---------- boards, the pulley and Suri's rope ----------
   const plank = (w, h, grip) => { const b = new Build(); for (let i = 0; i < 2; i++) b.box((i - .5) * w * .5, 0, 0, w * .49, h, .035, i ? 0x9a7350 : 0xa98260, [0, 0, 0], .006); for (const y of [.18, .72]) b.box(0, h * y, .024, w * .96, .035, .016, 0x7a5a3c, [0, 0, 0], .004); if (grip) { b.box(0, h, 0, .05, .17, .04, 0x7a5a3c, [0, 0, 0], .01); b.box(0, h + .15, 0, .22, .045, .05, 0x8a6846, [0, 0, 0], .012); } const m = b.mesh(mat.log); m.castShadow = m.receiveShadow = true; return add(m); }, stand = (m, k, y) => { const [x, z] = SLOT[k]; m.position.set(X + x * TRAY, y, Z + z * TRAY); m.rotation.set(0, Math.atan2(x, z), 0); };
