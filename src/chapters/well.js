@@ -148,7 +148,7 @@ export default {
       moving: [...pots.own, ...S.folk.map(p => p.root), A.bucket, ...rope.all, cup, leaf, A.gate, A.board], things, start: { at: [1.75, .575, -.45], face: Math.PI / 2 }, afresh: true, own, parts: { rope, way, field, lip, tray, leaf, cup, weeds },
       showAll() { const k = room.g.visible; room.g.visible = true; way.wet(1); field.wet(1); lip.wet(1); tray.fill(1); leaf.visible = cup.visible = weeds.g.visible = true; dust.puff(0, 1, 3, 1, .1); return () => { room.g.visible = k; place(); }; },
       reset() { helper?.hide(); S.reset(); A.rope.visible = false; gripping = false; pulling = -1; settle = 0; glide = null; idle = hinted = moved = 0; said = -1; moving = 99; outcome = null; inTray = false; S.busy = false; own.sheet = null; G.$('match').className = G.$('rub').className = ''; }, restore() { S.restore(); place(); },
-      resume(first) { if (S.inside) V.home(); if (first || (!me().seen.start && !me().pulls)) { me().seen.start = true; S.at(kavya, BESIDE[0], .575, BESIDE[1], turn(BESIDE, WELL)); moving = 0; soon(() => tell(SAY.start, 5), 1.0); } return false; },
+      resume(first) { if (S.inside) V.home(); if (first || (!me().seen.start && !me().pulls)) { me().seen.start = true; S.at(kavya, BESIDE[0], .575, BESIDE[1], turn(BESIDE, WELL)); moving = 0; if (!me().pulls) soon(() => tell(SAY.start, 5), 1.0); } return false; },
       goal() { const s = me();
         if(journey && !s.done) {
           let text;

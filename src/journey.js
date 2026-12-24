@@ -1,5 +1,6 @@
 // Reversible prototype with its own local progress. Reload after changing the hash.
-export const journey = /^#journey\b/.test(globalThis.location?.hash || '');
+export const arrival = /^#diary\b/.test(globalThis.location?.hash || '');
+export const journey = arrival || /^#journey\b/.test(globalThis.location?.hash || '');
 
 export function traceChoice(seen, lane) {
   if (seen.flow) return 'done';

@@ -1,5 +1,5 @@
 // Level 1, Homecoming. The last bus drops him in a dry village, an old neighbour has two pots, and his grandfather's door is blue.
-import { journey, guideFor, traceChoice } from '../journey.js';
+import { arrival, journey, guideFor, traceChoice } from '../journey.js';
 import * as THREE from 'three';
 import { clamp, lerp, smooth } from '../kit.js';
 import stage, { LOADED, BESIDE, turn } from './village/stage.js';
@@ -16,7 +16,8 @@ export default {
     const { E, V, P, ui, snd, state, hero, talk } = G, { root, world, A, lakshmi, suri, kavya, folk, pots, room, w, tell, T, soon } = S, me = () => state.village;
     const bus = makeBus(A.mat), dust = makeDust(own), motor = makeEngineSound(snd); own.add(bus.g); bus.g.visible = false;
 
-    const pilot = journey ? await createPilot() : null;
+    const opening = arrival ? (await import('./village/trail.js')).trail(G,S,own,finish) : null;
+    const pilot = journey && !arrival ? await createPilot() : null;
     async function createPilot() {
       const [{ grooves, memoryFrame, routeButton }, { strip }, { makeLeaf }] = await Promise.all([
         import('./village/discovery.js'), import('./well/water.js'), import('./well/props.js')]);
@@ -93,7 +94,7 @@ export default {
     }
     function placeFolk() {
       const s = me(); if (s.step === 0) S.at(lakshmi, HOME[0], .575, HOME[1], -.1); else { if (s.step >= 3) s.walked = LONG; const u = s.walked, q = onWay(u); S.at(lakshmi, q[0], world.groundAt(q[0], q[1], .9), q[1], s.step >= 3 ? turn(q, LEDGE) : q[2]); }
-      S.at(suri, .35, 0, -3.1, -1.1); suri.M.carry(1, true, 'coil'); if (s.called) wait([1, 3]); else S.away(kavya); if (s.step === 1 || s.step === 2) lakshmi.disc.x = -99; // walking with him, she is never in his way
+      S.at(suri, .35, 0, -3.1, -1.1); suri.M.carry(1, true, 'coil'); if (opening || s.called) wait([1, 3]); else S.away(kavya); if (s.step === 1 || s.step === 2) lakshmi.disc.x = -99; // walking with him, she is never in his way
     }
 
     // ---------- conversations ----------
@@ -114,10 +115,12 @@ export default {
     function check() { ui.goal(); if (!ready() || S.inside) return; wait(); calledAt = T() + .9; }
     function wait(to = [2.6, 5]) { S.at(kavya, BESIDE[0], .575, BESIDE[1], turn(BESIDE, to)); }
     function call() { me().called = true; calledAt = -1; tell(SAY.call, 5); kavya.want = S.facing(kavya, [P.pos.x, P.pos.z]); kavya.M.tap(); beckon = T() + 5; snd.note(4, .05); ui.goal(); G.save(); }
-    function finish() { const s = me(); S.roll('well'); match = 0; s.done = true; ui.goal(); G.save(); snd.memory(.05); }
+    function finish() { const s = me();
+      if(opening && !state.well.opened) state.well.pulls=4;
+      S.roll('well'); match = 0; s.done = true; ui.goal(); G.save(); snd.memory(.05); }
     const once = f => S.out(() => !holding() && f());
 
-    const things = [
+    const things = opening?.things ?? [
       ...(pilot ? [
         {x:1.62,y:.575,z:1.50,r:2.25,priority:2,
           t:S.out(()=>!me().step && (me().seen.flow ? 'Ask Lakshmi about the pot' : me().seen.damp ? 'Inspect the grooves' : 'Steady the pot')),
@@ -146,26 +149,33 @@ export default {
       if (!bus.g.visible) return; if(S.film !== 'bus') busAt += busV * dt; busTo(busAt); bus.roll(busV * dt); puffT -= dt; if (busV > 1.5 && puffT <= 0 && bus.g.position.z > -46) { puffT = .09; trail(1, 1.7); } motor.set(busV, Math.hypot(bus.g.position.x - E.cam.position.x, bus.g.position.z - E.cam.position.z)); if (busAt > limit) { bus.g.visible = false; motor.stop(); } }
     function arrive() { S.roll('bus'); bus.slide(0); bus.g.visible = true; [busAt,busV] = busMotion(0); hero.root.visible = false; P.set(START, FACE); drive(0); S.fade = 1; }
     function landed() { pilot?.hide(); // the dust thins, and he is standing where the painting has him
-      S.roll(null); const s = me(), v = S.OUT; hero.root.visible = true; if (!s.arrived) { s.arrived = true; P.set(START, FACE); if(pilot) ui.say('I came to pack Grandfather’s house. Then I saw the queue.',5); else tell(SAY.start, 4.6); } if (busAt < STOP + 4) { bus.g.visible = false; motor.stop(); } V.pit = v.pit; V.dist = v.dist; V.behind(); V.free = true; G.save(); ui.goal(); }
+      S.roll(null); const s = me(), v = S.OUT; hero.root.visible = true; if (!s.arrived) { s.arrived = true; P.set(START, opening ? turn([START[0],START[2]],WELL) : FACE); if(opening) opening.landed(); else if(pilot) ui.say('I came to pack Grandfather’s house. Then I saw the queue.',5); else tell(SAY.start, 4.6); } if (busAt < STOP + 4) { bus.g.visible = false; motor.stop(); } V.pit = v.pit; V.dist = v.dist; V.behind(!!opening); V.free = true; G.save(); ui.goal(); }
     // the last picture of the level: over the rim to the wall behind the bucket, and beside it the dots he drew at nine
     const shots = { door: [[-3.67, 1.38, 7.12], 1.96, .065, 5.95], mark: [[0, 1.67, 7], 0, .035, 7.2], well: [[WELL[0] + .72, 1.24, WELL[1]], -Math.PI / 2 - .30, .42, 2.7] };
 
     return S.chapter({
-      moving: [bus.g, ...pots.own, ...folk.map(p => p.root)], things, bus,
+      moving: [...(opening?.moving || []), bus.g, ...pots.own, ...folk.map(p => p.root)], things, bus,
       showAll() { const k = room.g.visible; room.g.visible = true; bus.g.visible = true; kavya.root.visible = true; dust.puff(0, 1, 3, 1, .1); return () => { room.g.visible = k; bus.g.visible = false; kavya.root.visible = me().called; }; },
-      reset() { S.reset(); pilot?.reset(); said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); G.$('match').className = ''; A.bucket.position.y = A.bucketY; A.rope.visible = true; },
-      restore() { S.restore(); layPots(); placeFolk(); pilot?.restore(); if (ready() && !S.inside) { wait(); calledAt = T() + 1.5; } },
-      outdoors() { if (ready()) { wait(); calledAt = T() + 1.1; } else if (me().step === 0 && me().note) soon(() => { S.life.clay(pots.own[0].position, 1); snd.knock(.2); tell(SAY.clink, 5); }, 1.2); }, noted() { if(pilot) ui.say('In the margin, in Raghava’s hand… “The well is not the source.”',6); soon(check, .1); },
-      resume() { if (S.inside) V.home(); if (me().arrived) return false; arrive(); return true; },
+      reset() { S.reset(); pilot?.reset(); said = -1; calledAt = -1; bus.g.visible = false; motor.stop(); G.$('match').className = ''; A.bucket.position.y = A.bucketY; A.rope.visible = true; opening?.reset(); },
+      restore() { S.restore(); layPots(); placeFolk(); opening?.restore(); pilot?.restore(); if (ready() && !S.inside) { wait(); calledAt = T() + 1.5; } },
+      outdoors() { if(opening) return; if (ready()) { wait(); calledAt = T() + 1.1; } else if (me().step === 0 && me().note) soon(() => { S.life.clay(pots.own[0].position, 1); snd.knock(.2); tell(SAY.clink, 5); }, 1.2); }, noted() {
+        if(opening) {
+          // While Vinay is indoors, Lakshmi and the queue take the pots home.
+          const s=me(); s.step=3; s.called=true; layPots(); placeFolk(); G.save(); ui.goal(); return;
+        }
+        if(pilot) ui.say('In the margin, in Raghava’s hand… “The well is not the source.”',6); soon(check, .1); },
+      resume() { if (S.inside) V.home(); if (me().arrived) return false; if(opening && opening.begin(arrive)) return true; arrive(); return true; },
       journal(add, signs, book) {
         S.notes(add,book);
+        if(opening) add('Homecoming','Grandfather disappeared twelve days ago. His diary led me through a passage under our family house to a ticket for Velaneri. Three taps at the well. Then his field notebook, behind the blue door.');
+        if(opening && me().seen.answered) add('Three knocks','I tapped three times. Something below answered. Grandfather and I used to do that through the wall.');
         if (!pilot) return '';
         add('Tuesday • Kavya’s photograph','The water reached the lip on Tuesday. By the time my bus arrived, the bucket was down in the dark.');
         if (me().seen.damp) add('The repaired pot',me().seen.flow ? 'A trickle ran towards the last house. Enough to carry a leaf, too little to fill a pot.' : 'The inside was dry. Water beaded under the base.');
         if(me().note) add('Raghava’s margin','The well is not the source.');
         return '';
       },
-      goal() { const s = me(), hint=pilot && guideFor(s,S.inside);
+      goal() { const s = me(), hint=opening ? opening.goal() : pilot && guideFor(s,S.inside);
         if(hint) return { title:'Homecoming', text:hint[0], done:false };
         const g = s.done ? 'done' : s.called ? 'well' : s.step === 1 ? 'carry' : s.step === 2 ? 'lift' : S.inside && !s.note ? 'desk' : s.step >= 3 ? (s.note ? 'out' : 'door') : s.note ? 'pot' : 'both'; return { title: 'Homecoming', text: w(GOALS[g]), done: s.done }; },
       next() { if (S.film === 'bus' || S.film === 'photo') landed(); else if (S.film === 'well' && S.fT > .4) S.fT = 9; },
@@ -189,20 +199,20 @@ export default {
           if(f>=appear){
             const {x,y,z,face}=exitPose(f);
             if(was<appear){P.set([x,y,z],face);hero.root.visible=true;}
-            P.pos.set(x,y,z); P.face=face;
+            P.pos.set(x,y,z); P.face=opening ? lerp(face,turn([START[0],START[2]],WELL),smooth(3.5,end,f)) : face;
           }
           if(f>end)landed();
         }
-        if (S.film === 'well' && !paused) { S.fT += dt; const f = S.fT; if (!pilot && match === 0 && f > 1.3) { match = 1; G.$('match').className = 'on'; snd.paper(); } if (f > (pilot ? 1.5 : 5.2)) { S.roll(null); G.$('match').className = ''; V.clearCut(); V.behind(true); if(pilot && G.following()) G.onward(); else ui.finish(w(END.title), w(END.text)); } }
+        if (S.film === 'well' && !paused) { S.fT += dt; const f = S.fT; if (!opening && !pilot && match === 0 && f > 1.3) { match = 1; G.$('match').className = 'on'; snd.paper(); } if (f > (journey ? 1.5 : 5.2)) { S.roll(null); G.$('match').className = ''; V.clearCut(); V.behind(true); if(journey && G.following()) G.onward(); else ui.finish(w(END.title), w(END.text)); } }
       },
       step(dt, t) {
-        S.step(dt, t); if (!S.inside) { if(S.film!=='photo') drive(S.film==='bus' && ui.panel ? 0 : dt); dust.step(dt, E.H * E.q); } hands(); pilot?.update(dt);
+        S.step(dt, t); if (!S.inside) { if(S.film!=='photo') drive(S.film==='bus' && ui.panel ? 0 : dt); dust.step(dt, E.H * E.q); } hands(); opening?.update(dt); pilot?.update(dt);
         if (calledAt >= 0 && t > calledAt && !talk.on && !S.film && S.fade === 1 && !S.inside) call(); if (G.playing && !S.inside) guide(dt);
         // small things they do on their own: she fusses with her pots until he comes near, and Kavya beckons until he does
         if (me().step === 0 && !talk.on && t > fuss) { fuss = t + 6 + 3 * Math.sin(t * 7); if (!S.near(lakshmi, 2.6)) { lakshmi.M.reach('pick'); soon(() => S.life.clay(pots.own[0].position, .5), .5); } }
         if (me().called && !me().done && !talk.on && t > beckon) { beckon = t + 5.5; if (!S.near(kavya, 3.2)) kavya.M.tap(); }
       },
-      leave() { pilot?.hide(); motor.stop(); G.$('match').className = ''; hero.carry(0, true); lakshmi.M.carry(0, true); P.cap = 0; },
+      leave() { opening?.leave(); pilot?.hide(); motor.stop(); G.$('match').className = ''; hero.carry(0, true); lakshmi.M.carry(0, true); P.cap = 0; },
       // for tests and the review pages
       jump: { door: () => { P.set([4.1, .3, 4.2], Math.PI / 2); }, through: S.through, drop, help: () => take(true), read: S.read, lift: () => take(false), way, LONG, get step() { return me().step; } },
     });

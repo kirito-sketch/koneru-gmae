@@ -94,7 +94,7 @@ export default {
       },
       // both of Lakshmi Amma's pots once they are home. The one he carried stays exactly here until the last level fills it
       home() { S.setDown(pots.own[0], LEDGE[0], .06, LEDGE[1], .6); const q = A.at.last(1.9, 2.55); S.setDown(pots.own[1], q[0], 0, q[1], 1); },
-      notes(addNote, [head, body]) { const s = vil(); if (s.note) addNote(head, body, d => { const i = new Image(); i.src = 'assets/notebook.webp'; i.alt = 'A pencil drawing of three round stones in a court, with three crooked dots beneath'; i.className = 'sketch'; d.prepend(i); }); if (s.step >= 3) addNote(w(JOURNAL.pot[0]), w(JOURNAL.pot[1])); if (s.seen.photo) addNote(w(JOURNAL.photo[0]), w(JOURNAL.photo[1])); },
+      notes(addNote, [head, body]) { const s = vil(); if (s.note) addNote(head, body, d => { const i = new Image(); i.src = 'assets/notebook.webp'; i.alt = 'A pencil drawing of three round stones in a court, with three crooked dots beneath'; i.className = 'sketch'; d.prepend(i); }); if (s.step >= 3 && !s.seen.answered) addNote(w(JOURNAL.pot[0]), w(JOURNAL.pot[1])); if (s.seen.photo) addNote(w(JOURNAL.photo[0]), w(JOURNAL.photo[1])); },
 
       // ---------- someone walking a line of [x, z, direction] at their own pace. u: how far along, in metres ----------
       stroll(p, line, u, go, dt, { pace = 1.05, step = .2, off = null } = {}) {

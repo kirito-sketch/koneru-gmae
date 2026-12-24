@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as T from 'three';
-globalThis.location={hash:'#journey'};
+const diary=process.argv.includes('--diary');
+globalThis.location={hash:diary?'#diary':'#journey'};
 const noop=()=>{};
 const noopApi = o=>new Proxy(o,{get:(a,k)=> k in a?a[k]:noop});
 const gradient=()=>({addColorStop:noop});
@@ -33,7 +34,7 @@ const world=makeWorld(village.stage.world), root=new T.Group();
 const files=Object.fromEntries(['leaves','trees','tile','tile_n','wash','wash_n'].map(k=>[k,new T.Texture()]));
 const state=fresh(process.argv.includes('--seek')?'seek':'wander'), hero=await makeHero(), notes=[];
 let sheet, dialogue, onward=false;
-const G={state,hero,playing:true,opt:{},art:{},calm:()=>false,body:noopApi({}),
+const G={state,hero,playing:true,opt:{},art:{},calm:()=>process.argv.includes('--calm'),body:noopApi({}),
   $:id=>els[id]??=element(id),snd:noopApi({on:false}),ui:noopApi({panel:null,say:t=>notes.push(t)}),
   following:()=>true,onward:()=>{onward=true;},save(){save(state);},
   E:{scene:new T.Scene(),cam:new T.PerspectiveCamera(),rip:{},sun:new T.DirectionalLight(),PU:{focus:{},dry:{},eve:{},blur:{},shaft:{}},H:500,W:900,q:1},
@@ -81,10 +82,53 @@ block.block(0,.8,1,.1,.3,0,2);
 assert.ok(!reachable({stage,world:block},pos,obj));
 const ring={...obj,priority:3},drop={...obj,z:1.3,priority:-3};
 assert.equal(pickNear({stage,world:{},things:[drop,ring]},pos,0,drop),ring);
-v.resume(true);tick(1.5);v.next();assert.equal(stage.film,null);
+function select(label){
+ const page=document.body.children.at(-1).children.at(-1);
+ const button=page.children.find(x=>x.tag==='button' && x.textContent===label);
+ assert.ok(button && !button.disabled,label);button.click();
+}
+v.resume(true);
+if(diary){select('Skip prologue');select('Keep playing');select('Skip prologue');select('Go to Velaneri');}
+tick(1.5);v.next();assert.equal(stage.film,null);
 assert.equal(document.body.children.length,0);
 Object.assign(state,fresh(state.mode));v.reset();v.restore();
-v.resume(true);tick(1.4);assert.equal(stage.film,'photo');
+v.resume(true);
+if(diary){
+  select('Guard right');assert.ok(!state.village.seen.past_guard);
+  select('Guard left');select('Guard right');select('Well');select('House');select('Well');select('Hill');
+  select('Open his diary');select('Slide the bookcase aside');
+  assert.ok(load().village.seen.past_page);
+  sheet.gone();sheet=null;Object.assign(state,load());v.reset();v.restore();v.resume(true);
+  select('House');assert.ok(!state.village.seen.past_wall);
+  select('Hill');select('Well');select('House');select('Take the lamp downstairs');
+  const page=document.body.children.at(-1).children.at(-1);
+  const find=page.children.find(x=>x.textContent==='Examine the well');
+  assert.ok(find.disabled);
+  for(let i=0;i<14;i++)sheet.key({code:'ArrowRight',preventDefault:noop});
+  select('Examine the well');select('Take the bus');assert.ok(!sheet);
+}
+tick(1.4);
+if(diary){
+  assert.equal(stage.film,'bus');tick(3.5);assert.ok(state.village.arrived);
+  assert.equal(v.goal().text,'Knock three times at the well.');
+  assert.ok(Math.abs(P.face-2.37)<.1);
+  tick(14);
+  if(state.mode==='wander')assert.equal(els.quest.children.at(-1).textContent,'Walk there');
+  else assert.ok(!els.quest?.children.length);
+  go(2.75,.24);use('Knock three times');tick(.5);
+  assert.equal(!!V.hold,!G.calm());assert.ok(!load().village.seen.signal);
+  G.ui.panel='pause';tick(3);G.ui.panel=null;assert.ok(P.busy>2);assert.ok(!state.village.seen.signal);
+  tick(3);assert.ok(!V.hold);
+  assert.ok(load().village.seen.signal);assert.ok(!state.village.seen.answered);
+  Object.assign(state,load());v.reset();v.restore();tick(.4);
+  go(2.9,-1.1);use('Raise the bucket');tick(3.5);
+  assert.ok(load().village.seen.answered);assert.ok(stage.A.bucket.position.y>1.6);
+  go(1.5,-.4);use('Talk to Kavya');complete();tick(1);
+  assert.ok(load().village.seen.heard);
+  assert.ok(!store.has('koneru.journey'));
+  console.log('Bus, diary, resume and reply passed');
+}else{
+assert.equal(stage.film,'photo');
 tick(9);assert.ok(state.village.arrived);assert.equal(document.body.children.length,0);
 if(state.mode==='wander'){const helper=els.quest.children.at(-1);
 helper.click();tick(.4);assert.ok(P.path.length);helper.click();assert.equal(P.path.length,0);}else assert.ok(!els.quest?.children.length);
@@ -96,16 +140,17 @@ use('Inspect the grooves');choose('Clear the dark seam');tick(4);
 assert.ok(load().village.seen.flow);use('Ask Lakshmi about the pot');complete();tick(2);
 assert.equal(state.village.step,1);
 go(17,33.95);tick(2);use('Set the pot by the ring');tick(2);
-assert.equal(load().village.step,3);assert.equal(store.get('koneru.campaign'),'unchanged');
+assert.equal(load().village.step,3);}
+assert.equal(store.get('koneru.campaign'),'unchanged');
 go(4.4,4.2);assert.equal(pickNear(v,P.pos,P.face,null)?.t(),'Open the blue door');
 assert.ok(reachable(v,new T.Vector3(199.7,0,-.75),{x:200.63,y:.9,z:-1.68,r:1.85,t:()=>true}));
 use('Open the blue door'); tick(1.2);
 go(199.7,-.75); use('Open the notebook'); tick(.7);
 assert.ok(load().village.note);
-go(198,1.3); use('Go outside'); tick(3); go(1.5,-.4);use('Talk to Kavya');complete();tick(2);
+go(198,1.3); use('Go outside'); tick(3); go(1.5,-.4);if(diary)use('Show Kavya the notebook');else{use('Talk to Kavya');complete();}tick(2);
 assert.ok(onward); v.leave();
 const w=await chapter(well);w.resume(true);tick(3);
-go(2.9,-1.1);use('Take the rope');tick(2);complete();use('Haul the bucket');tick(8.3);
+if(!diary){go(2.9,-1.1);use('Take the rope');tick(2);complete();use('Haul the bucket');tick(8.3);}else go(2.85,.2);
 assert.equal(state.well.pulls,4);assert.equal(load().well.pulls,4);
 console.log('Journey through the bucket passed');
 tick(3);if(!dialogue)use('Look at the wall behind the bucket');complete();tick(1);
