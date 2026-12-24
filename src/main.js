@@ -160,5 +160,6 @@ window.koneru = Object.assign(get({
   set(o) { if ('yaw' in o) V.yaw = o.yaw; if ('pit' in o) V.pit = o.pit; if ('dist' in o) V.dist = o.dist; if ('auto' in o) E.auto = o.auto; },
 });
 body.add('loaded'); G.mark('ready'); window.__ready = performance.now(); const tool = location.hash;
+if (tool === '#look') await (await import('./review/look.js')).look(window.koneru);
 if (tool === '#parts') (await import('./bench.js')).parts(window.koneru);
 else if (!window.__still) { if (tool === '#measure-load') (await import('./review/village.js')).showLoading(G); if (tool === '#measure') setTimeout(async () => (await import('./review/village.js')).measure(window.koneru), 1200); if (tool === '#record') setTimeout(async () => (await import('./bench.js')).record(window.koneru, 'Play test'), 1500); requestAnimationFrame(loop); setTimeout(() => ($('mAgain').hidden ? $('mNew') : $('mAgain')).focus({ preventScroll: true }), 500); }

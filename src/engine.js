@@ -22,11 +22,12 @@ export function makeEngine(G) {
 
   const E = {
     sunAt, R, scene, cam, sun, rip, shade, post, PU: post.P, W: 0, H: 0, q: 1, auto: 1, shafts: 1, bad: 0,
+    fixed: 0, tier: null, // only #look sets these: a pixel budget that nothing may lower, and full or thin leaves regardless of it
     size() {
-      const W = E.W = innerWidth, H = E.H = innerHeight, gfx = GFX[G.opt.gfx], q = E.q = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(gfx[0] / (W * H))) * E.auto;
+      const W = E.W = innerWidth, H = E.H = innerHeight, gfx = GFX[G.opt.gfx], q = E.q = E.fixed ? Math.min(devicePixelRatio || 1, Math.sqrt(E.fixed / (W * H))) : Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(gfx[0] / (W * H))) * E.auto;
       cam.aspect = W / H; cam.updateProjectionMatrix(); post.size(Math.max(2, Math.round(W * q)), Math.max(2, Math.round(H * q)));
       E.shafts = E.auto > .62 ? gfx[1] : 0; E.auto > .55 ? post.skip.delete('bloom') : post.skip.add('bloom'); post.P.sharp.value = q < 1.2 ? .42 : .28;
-      const thin = G.opt.gfx === 'Low' || E.auto < .6; G.chapter?.thin(thin, thin ? .5 : G.opt.gfx === 'Medium' ? .8 : 1);
+      const thin = E.tier ?? (G.opt.gfx === 'Low' || E.auto < .6); G.chapter?.thin(thin, thin ? .5 : G.opt.gfx === 'Medium' ? .8 : 1);
     },
     draw() { const C = G.V.C; shade.step(C.x, C.y, C.z); post.draw(); },
 
@@ -47,7 +48,7 @@ export function makeEngine(G) {
         const ms = a.sort((x, y) => x - y)[1]; window.__cost = ms; if (ms < 11 || E.auto < .5) break; E.auto = Math.max(.45, E.auto * clamp(Math.sqrt(9.5 / ms), .6, .92)); E.size(); await breathe();
       }
     },
-    watch(raw) { if (raw < 300) { E.bad = E.bad * .97 + (raw > 21 ? 1 : 0); if (E.bad > 5 && E.auto > .5) { E.auto *= .86; E.bad = 0; E.size(); } } },
+    watch(raw) { if (raw < 300 && !E.fixed) { E.bad = E.bad * .97 + (raw > 21 ? 1 : 0); if (E.bad > 5 && E.auto > .5) { E.auto *= .86; E.bad = 0; E.size(); } } },
   };
   addEventListener('resize', E.size); return E;
 }
