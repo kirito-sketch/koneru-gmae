@@ -48,7 +48,18 @@ export function makeEngine(G) {
         const ms = a.sort((x, y) => x - y)[1]; window.__cost = ms; if (ms < 11 || E.auto < .5) break; E.auto = Math.max(.45, E.auto * clamp(Math.sqrt(9.5 / ms), .6, .92)); E.size(); await breathe();
       }
     },
-    watch(raw) { if (raw < 300 && !E.fixed) { E.bad = E.bad * .97 + (raw > 21 ? 1 : 0); if (E.bad > 5 && E.auto > .5) { E.auto *= .86; E.bad = 0; E.size(); } } },
+    // The released rule takes a slow beat for a slow machine: a browser that saves battery shows 30 frames a second however little is asked of it,
+    // so the picture is cut down for nothing, and never comes back. `wise` (only #look sets it, until it is approved) drops, looks whether that helped, and takes it back if not.
+    wise: null, mind(raw) {
+      if (raw > 300) return; const w = E.wise, top = w.top ??= E.auto; w.beat ??= 16.7; w.gaps.push(raw); w.calm += raw; if (raw > Math.max(21, w.beat * 1.3)) { E.bad = E.bad * .97 + 1; w.calm = 0; } else E.bad *= .97;
+      const mid = () => [...w.gaps].sort((a, b) => a - b)[w.gaps.length >> 1]; if (w.gaps.length > 90) w.gaps.shift();
+      if (w.trial && w.gaps.length >= 45) { // three steps down before judging: one alone seldom gains a whole beat of the screen
+        if (mid() < w.trial.mid * .8) { w.trial = null; } else if (++w.trial.n < 4) E.auto = Math.max(.5, E.auto * .86); else { E.auto = w.trial.auto; w.beat = mid(); w.trial = null; } // no better for it: that is the screen's own beat
+        E.bad = 0; w.gaps.length = 0; E.size(); return; }
+      if (w.trial) return; if (E.bad > 5 && w.gaps.length >= 60 && E.auto > .5) { w.trial = { auto: E.auto, mid: mid(), n: 1 }; E.auto *= .86; E.bad = 0; w.calm = 0; w.wait = Math.min(120e3, (w.wait || 10e3) * 2); w.gaps.length = 0; E.size(); }
+      else if (E.auto < top && w.calm > (w.wait || 20e3)) { E.auto = Math.min(top, E.auto / .86); w.calm = 0; w.gaps.length = 0; E.size(); } // a quiet stretch: try the better picture again
+    },
+    watch(raw) { if (E.wise && !E.fixed) return E.mind(raw); if (raw < 300 && !E.fixed) { E.bad = E.bad * .97 + (raw > 21 ? 1 : 0); if (E.bad > 5 && E.auto > .5) { E.auto *= .86; E.bad = 0; E.size(); } } },
   };
   addEventListener('resize', E.size); return E;
 }
