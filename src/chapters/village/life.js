@@ -27,22 +27,23 @@ export function makeLife(G, root, A) {
   function where(p, reach = 9) { const c = E.cam.position; v.set(p.x - c.x, 0, p.z - c.z); const d = Math.hypot(v.x, v.z, (p.y ?? 0) - c.y), a = Math.atan2(v.x, v.z) - (V.C.yaw + Math.PI); return [-Math.sin(a) * smooth(0, 3, d) * .85, 1 / (1 + (d / reach) ** 2), a]; }
   function cap(key, p, gap = 45) { const t = T(); if (opt.captions === 'Off' || t < (shown[key] ?? -1)) return; shown[key] = t + gap; const e = G.$('cap'), i = document.createElement('i'); e.textContent = say(CAPS[key], opt); if (p) { const a = where(p)[2]; i.style.transform = `rotate(${(a * -180 / Math.PI - 90).toFixed(0)}deg)`; e.append(i); } e.className = 'on'; hide = t + 3.4; }
   const L = {
-    wheel: 0, amb, crows, cap,
+    wheel: 0, amb, crows, cap, night: 0, // night: how far the evening has come. The crows go quiet, the wind drops and the crickets begin
+    roost(v) { crows.forEach((c, i) => { if (i === 2 && v) c.g.position.set(...ROOF); }); },
     clay(p, k = 1) { const [x, d] = where(p); amb.clay(x, k * Math.max(.12, d)); if (d < .8) cap('clay', p); },
     rope(p, k = 1, d) { const [x, q] = where(p); amb.rope(x, k * q, d); creak = T(); cap('rope', p, 60); },
     pour(p, d) { const [x, q] = where(p); amb.pour(x, q, d); },
-    inside(v2) { within = v2; }, quiet() { plan(); shown = {}; G.$('cap').className = ''; crows.forEach((c, i) => { c.fly = c.call = -1; c.g.position.set(...SEATS[i]); }); },
+    inside(v2) { within = v2; }, quiet() { L.night = 0; plan(); shown = {}; G.$('cap').className = ''; crows.forEach((c, i) => { c.fly = c.call = -1; c.g.position.set(...SEATS[i]); }); },
     step(dt, t) {
-      const x = NEEM[0] - P.pos.x, z = NEEM[1] - P.pos.z, gust = .6 + .4 * Math.sin(t * .35 + NEEM[0] * .03), wind = gust * (.35 + .65 / (1 + (Math.hypot(x, z) / 8) ** 2)); amb.level(G.playing ? wind : wind * .6, within); if (hide && t > hide) { hide = 0; G.$('cap').className = ''; } if (!next.caw) plan();
+      const x = NEEM[0] - P.pos.x, z = NEEM[1] - P.pos.z, gust = .6 + .4 * Math.sin(t * .35 + NEEM[0] * .03), wind = gust * (.35 + .65 / (1 + (Math.hypot(x, z) / 8) ** 2)); amb.level((G.playing ? wind : wind * .6) * (1 - .55 * L.night), within, G.playing ? smooth(.45, .85, L.night) : 0); if (hide && t > hide) { hide = 0; G.$('cap').className = ''; } if (!next.caw) plan();
       // the rope and its pulley give a little whenever they creak
       const k = Math.max(0, 1 - (t - creak) / 1.1); A.wheel.rotation.x = L.wheel + Math.sin((t - creak) * 5) * .16 * k;
       for (const c of crows) { // calling: chest down, throat out, beak open once for each caw
         const q = c.call >= 0 ? t - c.call : 9, beat = q < 1.5 ? Math.max(0, Math.sin(q * 6.283 / .5)) : 0; if (q > 1.6) c.call = -1; c.jaw.rotation.x = beat * .55; c.head.rotation.x = -beat * .25; c.head.position.z = .085 + beat * .025; if (c.fly < 0) { c.g.rotation.x = beat * .16; c.head.rotation.y = Math.sin(Math.floor(t * .7 + c.a * 3) * 2.4) * .8 * (1 - Math.min(1, beat * 2)); c.L.rotation.set(0, 1.52, -.30); c.R.rotation.set(0, Math.PI - 1.52, .30); c.L.scale.setScalar(.62); c.R.scale.setScalar(.62); }
         else { const u = clamp((t - c.fly) / 2.6), e = smooth(0, 1, u), f = Math.sin(t * 34) * .9 * (1 - .6 * u); c.g.position.lerpVectors(c.from, c.to, e); c.g.position.y += Math.sin(Math.PI * u) * .9; c.g.rotation.set(-.25 * (1 - u), Math.atan2(c.to.x - c.from.x, c.to.z - c.from.z), 0); c.L.scale.setScalar(1); c.R.scale.setScalar(1); c.L.rotation.set(0, 0, f); c.R.rotation.set(0, Math.PI, f); if (u >= 1) c.fly = -1; } } if (!within) flock.place();
       if (within || !G.playing) return;
-      if (t > next.caw) { next.caw = t + rnd(17, 34); const c = crows[Math.floor(rnd(0, 2.99))]; if (c.fly < 0) { c.call = t; const p = c.g.position, [a, d] = where(p, 14); amb.caw(a, d * .8, rnd(0, 1) > .5 ? 3 : 2); cap('crow', p, 50); } }
-      if (t > next.bell) { next.bell = t + rnd(70, 110); const p = { x: -12, y: 1, z: -26 }, [a] = where(p); amb.bicycle(a, .10); cap('bicycle', p); }
-      if (t > next.rope) { next.rope = t + rnd(22, 40); if (Math.hypot(P.pos.x - WELL[0], P.pos.z - WELL[1]) < 11) L.rope({ x: WELL[0], y: 2.4, z: WELL[1] }, .8); }
+      if (L.night < .55 && t > next.caw) { next.caw = t + rnd(17, 34) * (1 + L.night * 2); const c = crows[Math.floor(rnd(0, 2.99))]; if (c.fly < 0) { c.call = t; const p = c.g.position, [a, d] = where(p, 14); amb.caw(a, d * .8, rnd(0, 1) > .5 ? 3 : 2); cap('crow', p, 50); } }
+      if (L.night < .5 && t > next.bell) { next.bell = t + rnd(70, 110); const p = { x: -12, y: 1, z: -26 }, [a] = where(p); amb.bicycle(a, .10); cap('bicycle', p); }
+      if (L.night < .7 && t > next.rope) { next.rope = t + rnd(22, 40); if (Math.hypot(P.pos.x - WELL[0], P.pos.z - WELL[1]) < 11) L.rope({ x: WELL[0], y: 2.4, z: WELL[1] }, .8); }
       if (t > next.leaves) { next.leaves = t + 200; cap('leaves', { x: NEEM[0], y: 5, z: NEEM[1] }, 190); }
       // the one on the ground does not wait for him
       const c = crows[2]; if (c.fly < 0 && c.g.position.y < 1 && Math.hypot(c.g.position.x - P.pos.x, c.g.position.z - P.pos.z) < 2.9) { c.fly = t; c.from.copy(c.g.position); c.to.set(...ROOF); const [a, d] = where(c.from); amb.wings(a, d); cap('wings', c.from); }

@@ -61,7 +61,7 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
   function waterUnder({ origin: o, direction: d }) { if (!water) return null; const k = (Math.max(water.level.y, water.bed) - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k; return k > 0 && water.open(x, z) ? [x, z, k] : null; }
 
   return {
-    pads, walls, discs, blocks, water, shade, groundAt, blocked, out, route, floorUnder, waterUnder,
+    pads, walls, discs, blocks, covers, water, shade, groundAt, blocked, out, route, floorUnder, waterUnder,
     pad(x0, x1, z0, z1, t) { pads.push({ x0, x1, z0, z1, t }); },
     wall(x0, x1, z0, z1, y0 = -9, y1 = 9) { const w = { x0, x1, z0, z1, y0, y1 }; walls.push(w); return w; },
     // a wall, or a floor, turned by `ry` about its middle. w and d are full sizes
@@ -69,7 +69,7 @@ export function makeWorld({ grid, rooms = [], floors = [5, -10], levels = null, 
     deck(x, z, w, d, ry, t) { const b = { x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry) }, e = Math.abs(b.c), f = Math.abs(b.s), X = b.w * e + b.d * f, Z = b.w * f + b.d * e; pads.push({ x0: x - X, x1: x + X, z0: z - Z, z1: z + Z, t, turn: b }); },
     disc(x, z, r) { const d = { x, z, r }; discs.push(d); return d; },
     // something overhead that nobody walks into but the camera must stay out of: a palm roof, the crown of a tree
-    cover(x, z, w, d, ry, y0, y1) { covers.push({ x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry), y0, y1 }); },
+    cover(x, z, w, d, ry, y0, y1) { const b = { x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry), y0, y1 }; covers.push(b); return b; },
     // is this point in the air inside a wall? The camera asks, so it can move in front of it
     solid(x, y, z) { for (const b of blocks) if (y > b.y0 && y < b.y1 && turned(b, x, z, .22)) return true; for (const b of covers) if (y > b.y0 && y < b.y1 && turned(b, x, z, .1)) return true; return false; },
   };

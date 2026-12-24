@@ -45,7 +45,7 @@ function noiseTexture(N = 256) {
 
 // One set of uniforms, shared by every material, so the whole world changes light together.
 export const U = {
-  uTime: { value: 0 }, uNoise: { value: noiseTexture() },
+  uTime: { value: 0 }, uDusk: { value: 0 }, uNoise: { value: noiseTexture() },
   uSun: { value: new THREE.Vector3(.5, .2, -.8).normalize() }, uSunCol: { value: new THREE.Color() },
   uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
   uFogD: { value: .0031 }, uWY: { value: -6 }, uFlow: { value: 0 }, uFl: { value: new THREE.Vector4() }, uFront: { value: -9 }, uSpread: { value: 0 }, uLife: { value: 0 }, uName: { value: new THREE.Vector3() }, uGiT: { value: new THREE.Color(1, 1, 1) }, uFeet: { value: new THREE.Vector3(0, -99, 0) },
@@ -246,5 +246,5 @@ export async function loadTexture(url, { srgb = false, repeat = false, flip = tr
 }
 
 // Between chapters every shared input goes back to neutral, so nothing of one place shows up in the next.
-const NEUTRAL = Object.fromEntries(['uFogD', 'uWY', 'uFlow', 'uFl', 'uFront', 'uSpread', 'uLife', 'uName', 'uGiT', 'uTank', 'uTankY', 'uLifeAt', 'uG0', 'uG1', 'uGOn', 'uLamp', 'uLampC'].map(k => { const c = v => Array.isArray(v) ? v.map(c) : v?.clone ? v.clone() : v; return [k, c(U[k].value)]; }));
+const NEUTRAL = Object.fromEntries(['uDusk', 'uFogD', 'uWY', 'uFlow', 'uFl', 'uFront', 'uSpread', 'uLife', 'uName', 'uGiT', 'uTank', 'uTankY', 'uLifeAt', 'uG0', 'uG1', 'uGOn', 'uLamp', 'uLampC'].map(k => { const c = v => Array.isArray(v) ? v.map(c) : v?.clone ? v.clone() : v; return [k, c(U[k].value)]; }));
 export function neutral() { for (const k in NEUTRAL) { const n = NEUTRAL[k], v = U[k].value; if (Array.isArray(n)) n.forEach((q, i) => v[i].copy(q)); else if (n?.isVector2 || n?.isVector3 || n?.isVector4 || n?.isColor) v.copy(n); else U[k].value = n; } }
